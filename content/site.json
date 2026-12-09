@@ -1,0 +1,55 @@
+{
+  "contacts": {
+    "phone": "+998 95 604 70 10",
+    "telegram": "https://t.me/+998956047010",
+    "whatsapp": "https://wa.me/998956047010",
+    "mapQuery": "UMID Medical Centre, Bukhara ave 21A, Kogon, Bukhara region, Uzbekistan",
+    "coords": null
+  },
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "youtube": "",
+    "tiktok": ""
+  },
+  "site": {
+    "url": "https://umid-medical.uz"
+  },
+  "servicePrices": {},
+  "prices": {},
+  "doctors": [
+    {
+      "slug": "doctor-1",
+      "placeholder": true,
+      "visible": true,
+      "specialty": "therapy"
+    },
+    {
+      "slug": "doctor-2",
+      "placeholder": true,
+      "visible": true,
+      "specialty": "implantation"
+    },
+    {
+      "slug": "doctor-3",
+      "placeholder": true,
+      "visible": true,
+      "specialty": "orthodontics"
+    },
+    {
+      "slug": "doctor-4",
+      "placeholder": true,
+      "visible": true,
+      "specialty": "pediatric"
+    }
+  ],
+  "photos": {},
+  "reviews": [],
+  "reviewSources": {
+    "google": "",
+    "yandex": "",
+    "twogis": "",
+    "instagram": ""
+  },
+  "updatedAt": null
+}

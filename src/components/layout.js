@@ -4,7 +4,7 @@
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t, href, hrefLang, state, langMeta } from '../lib/core.js';
-import { CLINIC, LANGS, SERVICES, DOCUMENTS } from '../data/clinic.js';
+import { CLINIC, LANGS, SERVICES, DOCUMENTS, SOCIALS } from '../data/clinic.js';
 import { LOGO_MARK, LOGO_FULL } from '../lib/assets.js';
 import { btn, bookBtn } from './ui.js';
 
@@ -151,6 +151,9 @@ export function floaters() {
   </div>`;
 }
 
+/** Названия соцсетей — бренды, не переводятся */
+export const SOCIAL_LABELS = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', tiktok: 'TikTok' };
+
 /* ---------- Footer ---------- */
 export function footer() {
   const docs = DOCUMENTS.filter((d) => d.route);
@@ -172,6 +175,7 @@ export function footer() {
             <a class="icon-btn" href="${CLINIC.telegram}" target="_blank" rel="noopener" aria-label="Telegram">${icon('telegram')}</a>
             <a class="icon-btn" href="${CLINIC.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon('whatsapp')}</a>
             <a class="icon-btn" href="${CLINIC.phoneHref}" aria-label="${esc(t('common.call'))}">${icon('phone')}</a>
+            ${SOCIALS.map((s) => `<a class="icon-btn" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(SOCIAL_LABELS[s.id] || s.id)}">${icon(s.id)}</a>`).join('')}
           </div>
         </div>
 

@@ -30,7 +30,7 @@ export default {
       facts: [
         { t: '24/7', d: 'Accueil 24h/24, tous les jours' },
         { t: 'Kogon, 21A av. de Boukhara', d: 'À proximité du centre-ville' },
-        { t: '+998 95 604 70 10', d: 'Le secrétariat vous répond' }
+        { t: '{phone}', d: 'Le secrétariat vous répond' }
       ],
       stats: [
         { t: '24/7', d: 'Accueil 24h/24, tous les jours de la semaine' },
@@ -333,6 +333,8 @@ export default {
     card: { experience: 'Expérience', education: 'Formation', langs: 'Langues', focus: 'Domaines d’intervention', book: 'Prendre rendez-vous' },
     pending: 'À confirmer',
     langsValue: 'Russe, ouzbek',
+    years: { one: 'an', many: 'ans', other: 'ans' },
+    yearsLess: 'moins d’un an',
     profileTitle: 'Profil du spécialiste',
     profileLead: 'La fiche complète sera publiée dès que les informations seront confirmées par la clinique. Vous pouvez déjà prendre rendez-vous : le secrétariat choisira le praticien adapté.',
     photoNote: 'Emplacement réservé à la photo du praticien',
@@ -427,6 +429,7 @@ export default {
     emptyText: 'Nous ne publions pas d’avis inventés. Dès que la clinique aura activé ses profils sur les cartes et les réseaux sociaux, les avis apparaîtront ici avec le lien vers la source.',
     ratingLabel: 'Note moyenne',
     countLabel: 'avis',
+    source: 'Source',
     pending: 'En attente de publication',
     sourcesTitle: 'Plateformes d’avis',
     sourcesLead: 'Les liens vers les profils de la clinique apparaîtront une fois ceux-ci activés.',
@@ -439,7 +442,7 @@ export default {
   contacts: {
     title: 'Contact',
     lead: 'La clinique est ouverte 24h/24. Appelez, écrivez-nous ou laissez une demande : le secrétariat vous aidera à trouver un créneau.',
-    labels: { address: 'Adresse', phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', landmarks: 'Comment venir', form: 'Formulaire de rendez-vous' },
+    labels: { address: 'Adresse', phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', landmarks: 'Comment venir', form: 'Formulaire de rendez-vous', socials: 'Réseaux sociaux' },
     landmarksTitle: 'Repères et stationnement',
     landmarksText: 'Une description détaillée de l’entrée, du stationnement et de l’arrêt le plus proche sera ajoutée par la clinique. Si vous ne trouvez pas l’entrée, appelez-nous : le secrétariat vous guidera.',
     mapNote: 'Le point exact sur la carte apparaîtra dès que la clinique aura confirmé ses coordonnées. En attendant, vous pouvez ouvrir l’adresse dans le service de cartographie de votre choix.',
@@ -497,14 +500,14 @@ export default {
     serviceTitle: '{name} à Kogon et Boukhara — UMID Medical Centre',
     doctorTitle: 'Praticien de la clinique — UMID Medical Centre, Kogon',
     pages: {
-      home: { title: 'UMID Medical Centre — cabinet dentaire à Kogon et Boukhara, 24/7', description: 'Dentisterie familiale moderne à Kogon (région de Boukhara). Soins dentaires, implants, prothèses, orthodontie et dentisterie pédiatrique. Ouvert 24h/24 : +998 95 604 70 10.' },
+      home: { title: 'UMID Medical Centre — cabinet dentaire à Kogon et Boukhara, 24/7', description: 'Dentisterie familiale moderne à Kogon (région de Boukhara). Soins dentaires, implants, prothèses, orthodontie et dentisterie pédiatrique. Ouvert 24h/24 : {phone}.' },
       about: { title: 'La clinique — UMID Medical Centre, Kogon', description: 'Le déroulement des rendez-vous chez UMID Medical Centre : diagnostic, plan de traitement, tarifs transparents et ouverture 24h/24 à Kogon, région de Boukhara.' },
       services: { title: 'Soins dentaires à Kogon — UMID Medical Centre', description: 'Soins conservateurs, implants, prothèses, orthodontie, dentisterie pédiatrique, hygiène, chirurgie et blanchiment chez UMID Medical Centre à Kogon.' },
       prices: { title: 'Tarifs dentaires à Kogon et Boukhara — UMID Medical Centre', description: 'Tarifs indicatifs en soums pour les principaux soins dentaires. Le montant final est fixé après l’examen et le diagnostic.' },
       doctors: { title: 'Nos praticiens — UMID Medical Centre, Kogon', description: 'Les spécialistes du cabinet dentaire UMID Medical Centre : domaines d’intervention, formation et langues parlées.' },
       reviews: { title: 'Avis des patients — UMID Medical Centre', description: 'Avis authentiques sur le cabinet dentaire UMID Medical Centre à Kogon et liens vers les plateformes externes.' },
       patients: { title: 'Patients : rendez-vous, questions et documents — UMID Medical Centre', description: 'Préparer sa visite, réponses aux questions fréquentes, modes de règlement et documents de la clinique UMID Medical Centre à Kogon.' },
-      contacts: { title: 'Contact et adresse — UMID Medical Centre, Kogon', description: '21A avenue de Boukhara, ville de Kogon, région de Boukhara. Téléphone +998 95 604 70 10, Telegram et WhatsApp. Ouvert 24h/24.' },
+      contacts: { title: 'Contact et adresse — UMID Medical Centre, Kogon', description: '21A avenue de Boukhara, ville de Kogon, région de Boukhara. Téléphone {phone}, Telegram et WhatsApp. Ouvert 24h/24.' },
       privacy: { title: 'Politique de confidentialité — UMID Medical Centre', description: 'Comment UMID Medical Centre traite et protège les données personnelles des patients qui envoient une demande sur le site.' },
       terms: { title: 'Conditions de service — UMID Medical Centre', description: 'Règles de prise de rendez-vous, de règlement et de réalisation des soins dentaires au cabinet UMID Medical Centre, Kogon.' }
     }
@@ -522,7 +525,7 @@ export default {
         { h: 'Durée de conservation', p: 'Les données sont conservées le temps nécessaire à l’organisation du rendez-vous et à la tenue du dossier médical, conformément à la législation de la République d’Ouzbékistan.' },
         { h: 'Vos droits', list: ['Demander quelles données vous concernant sont conservées', 'Demander la correction d’informations inexactes', 'Retirer votre consentement au traitement des données', 'Demander la suppression des données en l’absence de base légale de conservation'] },
         { h: 'Cookies et mesure d’audience', p: 'Le site peut utiliser des cookies techniques et des services de mesure d’audience pour évaluer l’ergonomie des pages. Ces données sont anonymisées et ne permettent pas d’identifier un patient.' },
-        { h: 'Nous contacter', p: 'Pour toute question relative au traitement des données personnelles, appelez le +998 95 604 70 10 ou écrivez à la clinique sur Telegram ou WhatsApp.' }
+        { h: 'Nous contacter', p: 'Pour toute question relative au traitement des données personnelles, appelez le {phone} ou écrivez à la clinique sur Telegram ou WhatsApp.' }
       ]
     },
     terms: {
@@ -535,7 +538,7 @@ export default {
         { h: 'Règlement', p: 'Le règlement intervient une fois le plan de traitement validé. Les modes de règlement disponibles sont confirmés par le secrétariat.' },
         { h: 'Annulation ou report', p: 'Si vos projets changent, prévenez-nous à l’avance : nous pourrons proposer le créneau à un autre patient et vous trouver un horaire adapté.' },
         { h: 'Résultats médicaux', p: 'La clinique ne garantit pas un résultat médical précis : celui-ci dépend de la situation clinique, de l’état de santé et du respect des recommandations. Nous répondons de la qualité du travail réalisé et des méthodes employées.' },
-        { h: 'Retours', p: 'Pour toute question ou remarque sur le fonctionnement de la clinique, adressez-vous au secrétariat au +998 95 604 70 10 : nous examinerons la situation.' }
+        { h: 'Retours', p: 'Pour toute question ou remarque sur le fonctionnement de la clinique, adressez-vous au secrétariat au {phone} : nous examinerons la situation.' }
       ]
     }
   }

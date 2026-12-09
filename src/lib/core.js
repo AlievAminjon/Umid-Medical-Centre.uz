@@ -1,7 +1,8 @@
 /* ============================================================
    Ядро: утилиты, i18n, роутинг, SEO
    ============================================================ */
-import { LANGS, DEFAULT_LANG, SITE_URL, CLINIC, SERVICES, DOCTORS, mapLinks } from '../data/clinic.js';
+import { LANGS, DEFAULT_LANG, SITE_URL, CLINIC, SERVICES, DOCTORS, SOCIALS, REVIEW_SOURCES, mapLinks } from '../data/clinic.js';
+import { isPlaceholder, doctorName, doctorRole, doctorExperience, doctorLangs, doctorPhoto, pickText } from './content.js';
 import { DICT } from '../i18n/index.js';
 
 /* ---------------- DOM utils ---------------- */
@@ -14,7 +15,8 @@ export const on = (ev, sel, fn, root = document) => root.addEventListener(ev, (e
 });
 
 /* ---------------- i18n ---------------- */
-export const state = { lang: DEFAULT_LANG, route: { page: 'home', slug: null } };
+/* preview — предпросмотр черновика из админки (см. lib/preview.js) */
+export const state = { lang: DEFAULT_LANG, route: { page: 'home', slug: null }, preview: null };
 
 export const langCodes = LANGS.map((l) => l.code);
 export const isLang = (c) => langCodes.includes(c);
@@ -38,8 +40,20 @@ export function t(path, vars) {
   let val = read(state.lang);
   if (val === undefined) val = read(DEFAULT_LANG);
   if (val === undefined) { if (typeof console !== 'undefined') console.warn('[i18n] missing key:', path, state.lang); return ''; }
-  if (typeof val === 'string' && vars) {
-    return val.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{${k}}`));
+  /* {phone} подставляется везде — номер меняют в админке, а не в словарях */
+  return fillVars(val, vars ? { phone: CLINIC.phone, ...vars } : { phone: CLINIC.phone });
+}
+
+/** Подстановка {ключ} в строку, а также во все строки массивов и объектов словаря */
+function fillVars(val, vars) {
+  if (typeof val === 'string') {
+    return val.indexOf('{') === -1 ? val : val.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  }
+  if (Array.isArray(val)) return val.map((v) => fillVars(v, vars));
+  if (val && typeof val === 'object') {
+    const out = {};
+    Object.keys(val).forEach((k) => { out[k] = fillVars(val[k], vars); });
+    return out;
   }
   return val;
 }
@@ -107,7 +121,10 @@ export const hrefLang = (code, route = state.route) => toHref(pathFor(code, rout
 
 /** Файл из dist/assets: от корня сайта в режиме путей, иначе относительно HTML. */
 export const assetUrl = (p) => {
-  const rel = String(p).replace(/^\/+/, '');
+  const s = String(p);
+  /* blob:, data:, https: — уже готовые адреса (предпросмотр черновика из админки) */
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+  const rel = s.replace(/^\/+/, '');
   return usePaths() ? '/' + rel : rel;
 };
 
@@ -153,8 +170,23 @@ export function seoFor(route) {
     /* Описание собираем из короткого текста услуги + локальных сигналов для гео-SEO */
     desc = `${t(`services.items.${slug}.short`)} ${CLINIC.name}, ${t('common.city')}, ${t('common.region')}. ${t('common.hours')}. ${CLINIC.phone}`;
   } else if (page === 'doctors' && slug) {
-    title = t('seo.doctorTitle');
-    desc = `${t('doctors.placeholderLead')} ${CLINIC.name}, ${t('common.city')}.`;
+    const d = DOCTORS.find((x) => x.slug === slug);
+    if (d && !isPlaceholder(d)) {
+      /* «Алиева Нигора — Терапия — UMID Medical Centre» + стаж, языки и начало «о враче» */
+      const role = doctorRole(d);
+      title = `${doctorName(d)} — ${role} — ${CLINIC.name}`;
+      const exp = doctorExperience(d);
+      const bio = pickText(d.bio).replace(/\s+/g, ' ');
+      desc = [
+        `${role}. ${exp ? `${t('doctors.card.experience')}: ${exp}.` : ''}`.trim(),
+        doctorLangs(d) ? `${t('doctors.card.langs')}: ${doctorLangs(d)}.` : '',
+        bio ? (bio.length > 140 ? bio.slice(0, 137).replace(/\s+\S*$/, '') + '…' : bio) : '',
+        `${CLINIC.name}, ${t('common.city')}.`
+      ].filter(Boolean).join(' ');
+    } else {
+      title = t('seo.doctorTitle');
+      desc = `${t('doctors.placeholderLead')} ${CLINIC.name}, ${t('common.city')}.`;
+    }
   } else if (page === '404') {
     title = t('notFound.title') + ' — ' + CLINIC.name;
     desc = t('notFound.lead');
@@ -171,7 +203,7 @@ export function applySeo(route) {
   document.title = title;
   document.documentElement.lang = lm.htmlLang;
   meta('name', 'description', desc);
-  meta('name', 'robots', page404(route) ? 'noindex,follow' : 'index,follow');
+  meta('name', 'robots', state.preview ? 'noindex,nofollow' : page404(route) ? 'noindex,follow' : 'index,follow');
   meta('property', 'og:title', title);
   meta('property', 'og:description', desc);
   meta('property', 'og:type', 'website');
@@ -225,7 +257,7 @@ function injectJsonLd(route) {
     availableService: SERVICES.map((s) => ({ '@type': 'MedicalProcedure', name: t(`services.items.${s.slug}.name`) })),
     medicalSpecialty: 'Dentistry',
     availableLanguage: LANGS.map((l) => l.en),
-    sameAs: [CLINIC.telegram, CLINIC.whatsapp, CLINIC.instagram].filter(Boolean)
+    sameAs: [CLINIC.telegram, CLINIC.whatsapp, ...SOCIALS.map((x) => x.url), ...REVIEW_SOURCES.map((x) => x.url)].filter(Boolean)
   };
   /* Координаты добавляем только после подтверждения клиникой — не выдумываем точку. */
   if (CLINIC.coords) org.geo = { '@type': 'GeoCoordinates', latitude: CLINIC.coords[0], longitude: CLINIC.coords[1] };
@@ -239,6 +271,22 @@ function injectJsonLd(route) {
         { '@type': 'ListItem', position: 2, name: route.page === '404' ? t('notFound.title') : t(`nav.${route.page}`), item: absUrl(state.lang, route) }
       ]
     });
+  }
+  /* Карточка врача: Person с должностью и местом работы (только заполненные данные) */
+  const doc = route.page === 'doctors' && route.slug ? DOCTORS.find((x) => x.slug === route.slug) : null;
+  if (doc && !isPlaceholder(doc)) {
+    const photo = doctorPhoto(doc);
+    const person = {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: doctorName(doc),
+      jobTitle: doctorRole(doc),
+      worksFor: { '@id': SITE_URL + '/#clinic' },
+      url: absUrl(state.lang, route)
+    };
+    if (photo && !/^[a-z][a-z0-9+.-]*:/i.test(photo.src)) person.image = SITE_URL + '/' + String(photo.src).replace(/^\/+/, '');
+    if (Array.isArray(doc.langs) && doc.langs.length) person.knowsLanguage = doc.langs;
+    nodes.push(person);
   }
   if (route.page === 'patients' || route.page === 'home') {
     const faq = tl('patients.faq');

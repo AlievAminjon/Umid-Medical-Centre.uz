@@ -1,8 +1,9 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, href } from '../lib/core.js';
 import { CLINIC, DOCTORS } from '../data/clinic.js';
+import { isPlaceholder, pickText, doctorPhoto } from '../lib/content.js';
 import { btn, bookBtn, frame, pageHero, ctaBand, note, chip, maskLines, secHead } from '../components/ui.js';
-import { doctorCard, doctorsStage } from '../sections/doctors-stage.js';
+import { doctorCard, doctorsStage, doctorFacts, hasPlaceholders, STAGE_SIZE } from '../sections/doctors-stage.js';
 
 export function doctorsPage() {
   return pageHero({
@@ -14,7 +15,10 @@ export function doctorsPage() {
   <section class="section">
     <div class="container container--wide">
       ${doctorsStage()}
-      <div class="mt-5">${note(t('doctors.placeholderLead'), 'info')}</div>
+      ${DOCTORS.length > STAGE_SIZE ? `<div class="docs mt-5" data-stagger="90">
+        ${DOCTORS.slice(STAGE_SIZE).map((d, i) => doctorCard(d, i)).join('')}
+      </div>` : ''}
+      ${hasPlaceholders() || !DOCTORS.length ? `<div class="mt-5">${note(t('doctors.placeholderLead'), 'info')}</div>` : ''}
     </div>
   </section>
 
@@ -36,9 +40,23 @@ export function doctorsPage() {
 
 export function doctorPage(slug) {
   const d = DOCTORS.find((x) => x.slug === slug);
-  const name = d.name || t('doctors.placeholderName');
-  const spec = d.role || t(`services.items.${d.specialty}.name`);
+  const facts = doctorFacts(d);
+  const name = facts.name;
+  const spec = facts.role;
+  const ph = isPlaceholder(d);
+  const bio = pickText(d.bio);
+  const file = doctorPhoto(d);
   const others = DOCTORS.filter((x) => x.slug !== slug).slice(0, 3);
+  const row = (label, value) => value
+    ? `<div><b>${esc(label)}</b><div class="muted" style="white-space:pre-line">${esc(value)}</div></div>`
+    : '';
+  const rows = [
+    row(t('doctors.specialtyLabel'), spec),
+    row(t('doctors.card.experience'), facts.exp),
+    row(t('doctors.card.education'), facts.edu),
+    row(t('doctors.card.focus'), facts.focus),
+    row(t('doctors.card.langs'), facts.langs)
+  ].filter(Boolean);
 
   return pageHero({
     title: name,
@@ -48,27 +66,25 @@ export function doctorPage(slug) {
       { label: t('nav.doctors'), href: href('doctors') },
       { label: name }
     ],
-    meta: `${chip('award', `${t('doctors.card.experience')}: ${d.experience || t('doctors.pending')}`)}
-           ${chip('language', d.langs || t('doctors.langsValue'))}`
+    meta: `${facts.exp ? chip('award', `${t('doctors.card.experience')}: ${facts.exp}`) : ''}
+           ${facts.langs ? chip('language', facts.langs) : ''}`
   }) + `
   <section class="section">
     <div class="container container--wide">
       <div class="split split--wide">
-        <div data-reveal="clip">${frame('team', { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })}</div>
+        <div data-reveal="clip">${file
+          ? frame('team', { file, pos: d.photoPos, ratio: '4/4.6', shape: 'soft', title: name, sizes: '(max-width: 899px) 100vw, 45vw' })
+          : frame('team', { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })}</div>
         <div>
           <div class="eyebrow" data-reveal="fade">${esc(t('doctors.specialtyLabel'))}</div>
           <h2 data-reveal="fade">${maskLines([esc(t('doctors.profileTitle'))])}</h2>
-          <p class="lead mt-3" data-reveal="up" data-reveal-delay="3">${esc(t('doctors.profileLead'))}</p>
+          ${ph
+            ? `<p class="lead mt-3" data-reveal="up" data-reveal-delay="3">${esc(t('doctors.profileLead'))}</p>`
+            : bio ? `<p class="lead mt-3" data-reveal="up" data-reveal-delay="3" style="white-space:pre-line">${esc(bio)}</p>` : ''}
 
           <div class="card card--flat mt-4" style="border-color:var(--sky-200)" data-reveal="up">
             <div class="grid" style="gap:16px">
-              <div><b>${esc(t('doctors.specialtyLabel'))}</b><div class="muted">${esc(spec)}</div></div>
-              <hr class="divider">
-              <div><b>${esc(t('doctors.card.education'))}</b><div class="muted">${esc(d.education || t('doctors.pending'))}</div></div>
-              <hr class="divider">
-              <div><b>${esc(t('doctors.card.focus'))}</b><div class="muted">${esc(d.focus || t('doctors.pending'))}</div></div>
-              <hr class="divider">
-              <div><b>${esc(t('doctors.card.langs'))}</b><div class="muted">${esc(d.langs || t('doctors.langsValue'))}</div></div>
+              ${rows.join('<hr class="divider">')}
             </div>
           </div>
 

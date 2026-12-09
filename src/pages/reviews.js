@@ -1,10 +1,13 @@
 import { icon } from '../lib/icons.js';
-import { esc, t, href } from '../lib/core.js';
+import { esc, t, href, langMeta, state } from '../lib/core.js';
 import { CLINIC, REVIEWS } from '../data/clinic.js';
 import { btn, secHead, pageHero, ctaBand, stars, badge, maskLines } from '../components/ui.js';
-import { reviewsEmpty, reviewSources } from '../sections/reviews-strip.js';
+import { reviewsEmpty, reviewSources, averageRating } from '../sections/reviews-strip.js';
 
 export default function reviewsPage() {
+  const avg = averageRating();
+  /* 4.8 → «4,8» / «4.8» по правилам языка страницы */
+  const score = avg ? new Intl.NumberFormat(langMeta(state.lang).htmlLang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(avg) : '—';
   return pageHero({
     title: t('reviews.title'),
     lead: t('reviews.lead'),
@@ -15,14 +18,14 @@ export default function reviewsPage() {
     <div class="container container--wide">
       <div class="rating-hero" data-reveal="up">
         <div>
-          <div class="rating-hero__score">—</div>
+          <div class="rating-hero__score">${esc(score)}</div>
           <div class="small muted mt-2">${esc(t('reviews.ratingLabel'))}</div>
         </div>
         <div>
-          ${stars(0)}
+          ${stars(avg)}
           <div class="small muted mt-2">${REVIEWS.length} ${esc(t('reviews.countLabel'))}</div>
         </div>
-        <div style="margin-left:auto">${badge(t('reviews.pending'), 'badge--soon')}</div>
+        ${REVIEWS.length ? '' : `<div style="margin-left:auto">${badge(t('reviews.pending'), 'badge--soon')}</div>`}
       </div>
 
       <div class="mt-4">${reviewsEmpty()}</div>

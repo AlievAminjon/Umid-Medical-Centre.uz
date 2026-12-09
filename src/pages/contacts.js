@@ -21,7 +21,7 @@ export default function contactsPage() {
 
         <div>
           ${mapBlock()}
-          <div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>
+          ${CLINIC.coords ? '' : `<div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>`}
 
           <div class="card mt-4" data-reveal="up">
             <h3>${esc(t('contacts.formTitle'))}</h3>

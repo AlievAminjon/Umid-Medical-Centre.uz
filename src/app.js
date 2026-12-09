@@ -7,6 +7,7 @@ import { header, mobileMenu, footer, bottomBar, floaters } from './components/la
 import { bookingModal, bookingForm, validate, submitBooking, successView } from './components/booking.js';
 import { bookingCardInner } from './sections/booking-panel.js';
 import { initHeroVideo } from './sections/hero.js';
+import { previewRequested, readPreviewSnapshot, applyPreview, previewBar } from './lib/preview.js';
 
 import homePage from './pages/home.js';
 import aboutPage from './pages/about.js';
@@ -344,5 +345,17 @@ function closeLangMenus() {
   $$('.lang').forEach((l) => { l.dataset.open = 'false'; l.querySelector('.lang__toggle')?.setAttribute('aria-expanded', 'false'); });
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-else init();
+/* Предпросмотр черновика из админки: сначала применяем черновик, потом рисуем */
+function boot() {
+  if (!previewRequested()) { init(); return; }
+  readPreviewSnapshot()
+    .then((snap) => applyPreview(snap))
+    .catch(() => applyPreview(null))
+    .then(() => {
+      init();
+      document.body.insertAdjacentHTML('afterbegin', previewBar());
+    });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();

@@ -1,6 +1,7 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, href, money } from '../lib/core.js';
-import { PRICE_CATEGORIES, PRICES, CLINIC } from '../data/clinic.js';
+import { PRICES, CLINIC } from '../data/clinic.js';
+import { PRICE_CATEGORIES } from '../data/schema.js';
 import { btn, pageHero, ctaBand, note, chip, badge } from '../components/ui.js';
 
 const pricesApproved = () => Object.keys(PRICES).length > 0;

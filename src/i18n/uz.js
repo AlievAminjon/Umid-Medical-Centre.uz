@@ -30,7 +30,7 @@ export default {
       facts: [
         { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
         { t: 'Kogon, Buxoro shoh ko‘chasi, 21A', d: 'Shahar markaziga yaqin' },
-        { t: '+998 95 604 70 10', d: 'Administrator aloqada' }
+        { t: '{phone}', d: 'Administrator aloqada' }
       ],
       stats: [
         { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
@@ -333,6 +333,8 @@ export default {
     card: { experience: 'Ish staji', education: 'Ma’lumoti', langs: 'Qabul tillari', focus: 'Ish yo‘nalishlari', book: 'Shifokorga yozilish' },
     pending: 'Aniqlashtiriladi',
     langsValue: 'Rus, o‘zbek',
+    years: { one: 'yil', other: 'yil' },
+    yearsLess: 'bir yildan kam',
     profileTitle: 'Mutaxassis profili',
     profileLead: 'Shifokorning to‘liq kartochkasi ma’lumotlar klinika tomonidan tasdiqlangandan so‘ng chop etiladi. Qabulga hozir ham yozilishingiz mumkin — administrator vazifangizga mos mutaxassisni tanlaydi.',
     photoNote: 'Shifokor surati uchun joy',
@@ -427,6 +429,7 @@ export default {
     emptyText: 'Biz o‘ylab topilgan sharhlarni joylamaymiz. Klinika xaritalar va ijtimoiy tarmoqlardagi profillarni ulashi bilan sharhlar manba havolasi bilan birga shu yerda paydo bo‘ladi.',
     ratingLabel: 'O‘rtacha baho',
     countLabel: 'sharh',
+    source: 'Manba',
     pending: 'Chop etilishi kutilmoqda',
     sourcesTitle: 'Sharhlar platformalari',
     sourcesLead: 'Klinika profillariga havolalar ular ulangandan so‘ng paydo bo‘ladi.',
@@ -439,7 +442,7 @@ export default {
   contacts: {
     title: 'Aloqa',
     lead: 'Klinika kecha-yu kunduz ishlaydi. Qo‘ng‘iroq qiling, messenjerga yozing yoki ariza qoldiring — administrator qulay vaqtni tanlashga yordam beradi.',
-    labels: { address: 'Manzil', phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', landmarks: 'Qanday yetib borish mumkin', form: 'Yozilish shakli' },
+    labels: { address: 'Manzil', phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', landmarks: 'Qanday yetib borish mumkin', form: 'Yozilish shakli', socials: 'Ijtimoiy tarmoqlar' },
     landmarksTitle: 'Mo‘ljallar va to‘xtash joyi',
     landmarksText: 'Kirish, to‘xtash joyi va eng yaqin bekat haqidagi batafsil ma’lumot klinika tomonidan qo‘shiladi. Kirishni topa olmasangiz — qo‘ng‘iroq qiling, administrator yo‘lni aytadi.',
     mapNote: 'Xaritadagi aniq nuqta klinika koordinatalarni tasdiqlagandan so‘ng paydo bo‘ladi. Hozircha manzilni qulay xarita xizmatida ochish mumkin.',
@@ -497,14 +500,14 @@ export default {
     serviceTitle: 'Kogon va Buxoroda {name} — UMID Medical Centre',
     doctorTitle: 'Klinika shifokori — UMID Medical Centre, Kogon',
     pages: {
-      home: { title: 'UMID Medical Centre — Kogon va Buxoroda stomatologiya, 24/7', description: 'Kogondagi (Buxoro viloyati) butun oila uchun zamonaviy stomatologiya. Tish davolash, implantatsiya, protezlash, ortodontiya va bolalar stomatologiyasi. Kecha-yu kunduz: +998 95 604 70 10.' },
+      home: { title: 'UMID Medical Centre — Kogon va Buxoroda stomatologiya, 24/7', description: 'Kogondagi (Buxoro viloyati) butun oila uchun zamonaviy stomatologiya. Tish davolash, implantatsiya, protezlash, ortodontiya va bolalar stomatologiyasi. Kecha-yu kunduz: {phone}.' },
       about: { title: 'Klinika haqida — UMID Medical Centre, Kogon', description: 'UMID Medical Centre’da qabul qanday tashkil etilgan: tashxis, davolash rejasi, shaffof narx va Kogon shahridagi kecha-yu kunduzgi ish rejimi.' },
       services: { title: 'Kogonda stomatologiya xizmatlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre klinikasida terapiya, implantatsiya, protezlash, ortodontiya, bolalar stomatologiyasi, gigiyena, jarrohlik va oqartirish.' },
       prices: { title: 'Kogon va Buxoroda stomatologiya narxlari — UMID Medical Centre', description: 'Stomatologiyaning asosiy yo‘nalishlari bo‘yicha so‘mdagi taxminiy narxlar. Yakuniy narx — ko‘rik va tashxisdan so‘ng.' },
       doctors: { title: 'Klinika shifokorlari — UMID Medical Centre, Kogon', description: 'UMID Medical Centre stomatologiya klinikasi mutaxassislari: ish yo‘nalishlari, ma’lumoti va muloqot tillari.' },
       reviews: { title: 'Bemorlar sharhlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre stomatologiya klinikasi haqidagi haqiqiy sharhlar va tashqi platformalarga havolalar.' },
       patients: { title: 'Bemorlarga: qabul, savollar va hujjatlar — UMID Medical Centre', description: 'Tashrifga tayyorgarlik, ko‘p beriladigan savollarga javoblar, to‘lov usullari va Kogondagi UMID Medical Centre hujjatlari.' },
-      contacts: { title: 'Aloqa va manzil — UMID Medical Centre, Kogon', description: 'Buxoro shoh ko‘chasi, 21A, Kogon shahri, Buxoro viloyati. Telefon +998 95 604 70 10, Telegram va WhatsApp. Kecha-yu kunduz, dam olish kunlarisiz.' },
+      contacts: { title: 'Aloqa va manzil — UMID Medical Centre, Kogon', description: 'Buxoro shoh ko‘chasi, 21A, Kogon shahri, Buxoro viloyati. Telefon {phone}, Telegram va WhatsApp. Kecha-yu kunduz, dam olish kunlarisiz.' },
       privacy: { title: 'Maxfiylik siyosati — UMID Medical Centre', description: 'UMID Medical Centre saytda ariza qoldirgan bemorlarning shaxsiy ma’lumotlarini qanday qayta ishlaydi va himoya qiladi.' },
       terms: { title: 'Xizmat ko‘rsatish qoidalari — UMID Medical Centre', description: 'Kogon shahridagi UMID Medical Centre klinikasida yozilish, to‘lov va stomatologiya xizmatlarini ko‘rsatish qoidalari.' }
     }
@@ -522,7 +525,7 @@ export default {
         { h: 'Ma’lumotlar qancha saqlanadi', p: 'Ma’lumotlar qabulni tashkil etish va O‘zbekiston Respublikasi qonunchiligi talablariga muvofiq tibbiy hujjatlarni yuritish uchun zarur bo‘lgan muddatda saqlanadi.' },
         { h: 'Sizning huquqlaringiz', list: ['Siz haqingizda qanday ma’lumotlar saqlanayotganini so‘rash', 'Noaniq ma’lumotlarni tuzatishni so‘rash', 'Ma’lumotlarni qayta ishlashga rozilikni qaytarib olish', 'Saqlash uchun qonuniy asos bo‘lmasa, ma’lumotlarni o‘chirishni so‘rash'] },
         { h: 'Cookie fayllari va analitika', p: 'Sayt sahifalar qulayligini baholash uchun texnik cookie fayllari va veb-analitika xizmatlaridan foydalanishi mumkin. Bu ma’lumotlar shaxssizlantirilgan va aniq bemorni aniqlashga imkon bermaydi.' },
-        { h: 'Biz bilan qanday bog‘lanish mumkin', p: 'Shaxsiy ma’lumotlarni qayta ishlash bo‘yicha savollar uchun +998 95 604 70 10 raqamiga qo‘ng‘iroq qiling yoki klinikaning Telegram yoki WhatsAppiga yozing.' }
+        { h: 'Biz bilan qanday bog‘lanish mumkin', p: 'Shaxsiy ma’lumotlarni qayta ishlash bo‘yicha savollar uchun {phone} raqamiga qo‘ng‘iroq qiling yoki klinikaning Telegram yoki WhatsAppiga yozing.' }
       ]
     },
     terms: {
@@ -535,7 +538,7 @@ export default {
         { h: 'To‘lov', p: 'To‘lov davolash rejasi kelishilgandan so‘ng amalga oshiriladi. Mavjud to‘lov usullari klinika administratoridan aniqlashtiriladi.' },
         { h: 'Tashrifni bekor qilish va ko‘chirish', p: 'Rejalar o‘zgargan bo‘lsa, bu haqda oldindan xabar bering — shunda biz vaqtni boshqa bemorga taklif qilamiz, sizga esa qulay vaqtni tanlaymiz.' },
         { h: 'Tibbiy natijalar', p: 'Klinika aniq tibbiy natijani kafolatlamaydi: u klinik holatga, sog‘liq ahvoliga va shifokor tavsiyalariga rioya qilishga bog‘liq. Biz bajarilgan ish sifati va qo‘llanilgan usullar uchun javob beramiz.' },
-        { h: 'Fikr-mulohaza', p: 'Klinika ishi bo‘yicha savol yoki e’tirozingiz bo‘lsa, administratorga +998 95 604 70 10 raqami orqali bildiring — biz holatni ko‘rib chiqamiz.' }
+        { h: 'Fikr-mulohaza', p: 'Klinika ishi bo‘yicha savol yoki e’tirozingiz bo‘lsa, administratorga {phone} raqami orqali bildiring — biz holatni ko‘rib chiqamiz.' }
       ]
     }
   }

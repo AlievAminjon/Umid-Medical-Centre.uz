@@ -30,7 +30,7 @@ export default {
       facts: [
         { t: '24/7', d: 'Atención las 24 horas, todos los días' },
         { t: 'Kogon, Av. Bujará 21A', d: 'Cerca del centro de la ciudad' },
-        { t: '+998 95 604 70 10', d: 'Recepción siempre disponible' }
+        { t: '{phone}', d: 'Recepción siempre disponible' }
       ],
       stats: [
         { t: '24/7', d: 'Atención las 24 horas, todos los días' },
@@ -333,6 +333,8 @@ export default {
     card: { experience: 'Experiencia', education: 'Formación', langs: 'Idiomas', focus: 'Áreas de trabajo', book: 'Pedir cita con el doctor' },
     pending: 'A confirmar',
     langsValue: 'Ruso, uzbeko',
+    years: { one: 'año', many: 'años', other: 'años' },
+    yearsLess: 'menos de un año',
     profileTitle: 'Perfil del especialista',
     profileLead: 'La ficha completa se publicará cuando la clínica confirme los datos. Ya puedes pedir cita: recepción te asignará al profesional adecuado.',
     photoNote: 'Espacio reservado para la foto del doctor',
@@ -427,6 +429,7 @@ export default {
     emptyText: 'No publicamos opiniones inventadas. En cuanto la clínica active sus perfiles en mapas y redes sociales, las opiniones aparecerán aquí junto al enlace a la fuente.',
     ratingLabel: 'Valoración media',
     countLabel: 'opiniones',
+    source: 'Fuente',
     pending: 'Pendiente de publicación',
     sourcesTitle: 'Plataformas de opiniones',
     sourcesLead: 'Los enlaces a los perfiles de la clínica aparecerán cuando estén activos.',
@@ -439,7 +442,7 @@ export default {
   contacts: {
     title: 'Contacto',
     lead: 'La clínica abre las 24 horas. Llámanos, escríbenos o deja una solicitud: recepción te ayudará a encontrar una hora cómoda.',
-    labels: { address: 'Dirección', phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', landmarks: 'Cómo llegar', form: 'Formulario de cita' },
+    labels: { address: 'Dirección', phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', landmarks: 'Cómo llegar', form: 'Formulario de cita', socials: 'Redes sociales' },
     landmarksTitle: 'Referencias y aparcamiento',
     landmarksText: 'La clínica añadirá una descripción detallada de la entrada, el aparcamiento y la parada más cercana. Si no encuentras la entrada, llámanos y te guiamos.',
     mapNote: 'El punto exacto en el mapa aparecerá cuando la clínica confirme sus coordenadas. Mientras tanto puedes abrir la dirección en tu servicio de mapas preferido.',
@@ -497,14 +500,14 @@ export default {
     serviceTitle: '{name} en Kogon y Bujará — UMID Medical Centre',
     doctorTitle: 'Doctor de la clínica — UMID Medical Centre, Kogon',
     pages: {
-      home: { title: 'UMID Medical Centre — clínica dental en Kogon y Bujará, 24/7', description: 'Odontología familiar moderna en Kogon (provincia de Bujará). Tratamiento dental, implantes, prótesis, ortodoncia y odontopediatría. Abierto 24 horas: +998 95 604 70 10.' },
+      home: { title: 'UMID Medical Centre — clínica dental en Kogon y Bujará, 24/7', description: 'Odontología familiar moderna en Kogon (provincia de Bujará). Tratamiento dental, implantes, prótesis, ortodoncia y odontopediatría. Abierto 24 horas: {phone}.' },
       about: { title: 'La clínica — UMID Medical Centre, Kogon', description: 'Cómo son las citas en UMID Medical Centre: diagnóstico, plan de tratamiento, precios transparentes y atención 24 horas en Kogon, provincia de Bujará.' },
       services: { title: 'Servicios dentales en Kogon — UMID Medical Centre', description: 'Odontología conservadora, implantes, prótesis, ortodoncia, odontopediatría, higiene, cirugía y blanqueamiento en UMID Medical Centre, Kogon.' },
       prices: { title: 'Precios de odontología en Kogon y Bujará — UMID Medical Centre', description: 'Precios orientativos en sums para los principales tratamientos dentales. El importe final se fija tras la exploración y el diagnóstico.' },
       doctors: { title: 'Nuestros doctores — UMID Medical Centre, Kogon', description: 'Especialistas de la clínica dental UMID Medical Centre: áreas de trabajo, formación e idiomas de atención.' },
       reviews: { title: 'Opiniones de pacientes — UMID Medical Centre', description: 'Opiniones reales sobre la clínica dental UMID Medical Centre en Kogon y enlaces a plataformas externas.' },
       patients: { title: 'Pacientes: citas, preguntas y documentos — UMID Medical Centre', description: 'Preparación de la visita, preguntas frecuentes, formas de pago y documentos de la clínica UMID Medical Centre en Kogon.' },
-      contacts: { title: 'Contacto y dirección — UMID Medical Centre, Kogon', description: 'Avenida Bujará 21A, ciudad de Kogon, provincia de Bujará. Teléfono +998 95 604 70 10, Telegram y WhatsApp. Abierto 24/7.' },
+      contacts: { title: 'Contacto y dirección — UMID Medical Centre, Kogon', description: 'Avenida Bujará 21A, ciudad de Kogon, provincia de Bujará. Teléfono {phone}, Telegram y WhatsApp. Abierto 24/7.' },
       privacy: { title: 'Política de privacidad — UMID Medical Centre', description: 'Cómo trata y protege UMID Medical Centre los datos personales de los pacientes que envían una solicitud en la web.' },
       terms: { title: 'Condiciones del servicio — UMID Medical Centre', description: 'Normas de cita, pago y prestación de servicios odontológicos en la clínica UMID Medical Centre, Kogon.' }
     }
@@ -522,7 +525,7 @@ export default {
         { h: 'Cuánto tiempo se conservan', p: 'Se conservan el tiempo necesario para organizar la cita y mantener la documentación clínica conforme a la legislación de la República de Uzbekistán.' },
         { h: 'Tus derechos', list: ['Solicitar qué datos tuyos conservamos', 'Pedir la corrección de datos inexactos', 'Retirar el consentimiento al tratamiento de datos', 'Solicitar la supresión si no hay base legal para conservarlos'] },
         { h: 'Cookies y analítica', p: 'La web puede usar cookies técnicas y servicios de analítica para evaluar la usabilidad de las páginas. Esos datos están anonimizados y no permiten identificar a un paciente concreto.' },
-        { h: 'Cómo contactarnos', p: 'Para cuestiones sobre el tratamiento de datos personales, llama al +998 95 604 70 10 o escribe a la clínica por Telegram o WhatsApp.' }
+        { h: 'Cómo contactarnos', p: 'Para cuestiones sobre el tratamiento de datos personales, llama al {phone} o escribe a la clínica por Telegram o WhatsApp.' }
       ]
     },
     terms: {
@@ -535,7 +538,7 @@ export default {
         { h: 'Pago', p: 'El pago se realiza una vez acordado el plan de tratamiento. Los métodos disponibles se confirman en recepción.' },
         { h: 'Cancelación o cambio de cita', p: 'Si cambian tus planes, avísanos con antelación: así podremos ofrecer la hora a otro paciente y buscarte un hueco cómodo.' },
         { h: 'Resultados médicos', p: 'La clínica no garantiza un resultado médico concreto: depende de la situación clínica, del estado de salud y del seguimiento de las indicaciones. Respondemos de la calidad del trabajo realizado y de los métodos empleados.' },
-        { h: 'Sugerencias', p: 'Si tienes una duda o una queja sobre la clínica, comunícaselo a recepción en el +998 95 604 70 10 y lo revisaremos.' }
+        { h: 'Sugerencias', p: 'Si tienes una duda o una queja sobre la clínica, comunícaselo a recepción en el {phone} y lo revisaremos.' }
       ]
     }
   }
