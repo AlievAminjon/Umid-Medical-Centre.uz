@@ -11,6 +11,9 @@ import bookingHandler from './api/booking.js';
 const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8');
 const sitemap = readFileSync(new URL('./dist/sitemap.xml', import.meta.url), 'utf8');
 const robots = readFileSync(new URL('./dist/robots.txt', import.meta.url), 'utf8');
+const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
+/* Страниц в sitemap: 10 разделов + 8 услуг + видимые врачи — на каждом из 6 языков */
+const ROUTES_PER_LANG = 10 + 8 + content.doctors.filter((d) => d.visible !== false).length;
 const SITE = 'https://umid-medical.uz';
 const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
@@ -39,6 +42,17 @@ async function boot(url, { media = {}, saveData = false, before } = {}) {
   await new Promise((r) => (window.document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
   await wait();
   return window;
+}
+
+/** Текст страницы без содержимого скриптов (во встроенном скрипте есть словари и комментарии) */
+function visibleText(doc) {
+  const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+  let out = '';
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const tag = n.parentNode && n.parentNode.nodeName;
+    if (tag !== 'SCRIPT' && tag !== 'NOSCRIPT' && tag !== 'STYLE') out += n.nodeValue + ' ';
+  }
+  return out;
 }
 
 /* ---------- Проверки одной страницы ---------- */
@@ -80,6 +94,8 @@ function checkPage(window, label, { expectCanonical, pathMode = true } = {}) {
     const m = bodyHtml.match(/.{60}(undefined|\[object Object\]|NaN|Lorem ipsum).{60}/);
     fail(`BAD TOKEN at ${label}: ${m ? m[0].replace(/\s+/g, ' ') : ''}`);
   }
+  /* Видимый текст (без скриптов): токены {phone}/{name} не должны просачиваться */
+  if (/\{(phone|name)\}/.test(visibleText(doc))) fail(`TOKEN {phone}/{name} в тексте at ${label}`);
   doc.querySelectorAll('a[href]').forEach((a) => {
     const h = a.getAttribute('href');
     if (h === '#' || h === '' || h === 'undefined' || /\/undefined/.test(h)) fail(`BAD LINK at ${label}: ${h}`);
@@ -113,7 +129,8 @@ const click = (window, el) => el && el.dispatchEvent(new window.MouseEvent('clic
    1. sitemap.xml и robots.txt
    ============================================================ */
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (locs.length !== 132) fail(`SITEMAP: ожидалось 132 адреса (22 страницы × 6 языков), найдено ${locs.length}`);
+if (locs.length !== ROUTES_PER_LANG * 6) fail(`SITEMAP: ожидалось ${ROUTES_PER_LANG * 6} адресов (${ROUTES_PER_LANG} страниц × 6 языков), найдено ${locs.length}`);
+if (!/Disallow: \/admin/.test(robots)) fail('ROBOTS: /admin не закрыт');
 if (new Set(locs).size !== locs.length) fail('SITEMAP: повторяющиеся адреса');
 if ((sitemap.match(/<xhtml:link /g) || []).length !== locs.length * 7) fail('SITEMAP: у каждого адреса должно быть 7 hreflang');
 for (const l of locs) if (!l.startsWith(SITE + '/') || l.endsWith('/') || l.includes('#')) fail(`SITEMAP: плохой адрес ${l}`);
@@ -392,7 +409,78 @@ async function submitValid(doc, form) {
 win.close();
 
 /* ============================================================
-   10. Функция api/booking.js (без сети: fetch подменяется)
+   10. Заполненные данные (как после правок в админке): врачи,
+   отзывы, цены, соцсети, точка на карте, документы — на всех языках.
+   Данные подаются через тот же механизм, что предпросмотр админки.
+   ============================================================ */
+{
+  const filled = structuredClone(content);
+  filled.contacts.phone = '+998 90 111 22 33';
+  filled.contacts.coords = [39.72341, 64.55212];
+  filled.socials.instagram = 'https://www.instagram.com/umid.medical/';
+  filled.servicePrices = { therapy: 150000 };
+  filled.prices = { caries: 250000, implantPlacement: 4500000 };
+  const since = new Date().getFullYear() - 12;
+  filled.doctors = [
+    { slug: 'xayrulloyev-islom', placeholder: false, visible: true, specialty: 'therapy', name: { ru: 'Хайруллоев Ислом', latin: 'Xayrulloyev Islom' }, since, langs: ['ru', 'uz', 'en'], education: { ru: 'Бухарский медицинский институт', en: 'Bukhara Medical Institute' }, focus: { ru: 'Лечение каналов' }, bio: { ru: 'Врач-стоматолог.' }, photoPos: '50% 30%' },
+    { slug: 'doctor-2', placeholder: true, visible: true, specialty: 'implantation' },
+    { slug: 'skrytyy-vrach', placeholder: false, visible: false, specialty: 'surgery', name: { ru: 'Скрытый Врач' } }
+  ];
+  filled.reviews = [
+    { id: 'r1', author: 'Мадина', rating: 5, text: 'Отлично! <script>alert(1)</script>', source: 'google', date: '2026-10-12', url: 'https://maps.google.com/x' },
+    { id: 'r2', author: 'Aziz', rating: 4, text: 'Yaxshi', source: 'yandex', date: '2026-11-01' }
+  ];
+  filled.reviewSources.google = 'https://maps.google.com/?cid=1';
+  const snap = { content: filled, photos: { 'doctors/xayrulloyev-islom': { url: 'https://example.org/doc.webp' } }, docs: { license: { url: 'https://example.org/license.pdf' } } };
+  const YEARS = { ru: '12 лет', uz: '12 yil', en: '12 years', es: '12 años', fr: '12 ans', de: '12 Jahre' };
+
+  for (const l of LANGS) {
+    const w = await boot(`${SITE}/${l}/doctors/xayrulloyev-islom`, { before: (window) => { window.__UMID_PREVIEW__ = snap; } });
+    const d = checkPage(w, `filled ${l} doctor`, { expectCanonical: `${SITE}/${l}/doctors/xayrulloyev-islom` });
+    const name = l === 'ru' ? 'Хайруллоев Ислом' : 'Xayrulloyev Islom';
+    if (!d.title.startsWith(name)) fail(`FILLED ${l}: заголовок врача «${d.title}»`);
+    if (!visibleText(d).includes(YEARS[l])) fail(`FILLED ${l}: стаж «${YEARS[l]}» не найден`);
+    if (!d.querySelector('.split img[src="https://example.org/doc.webp"]')) fail(`FILLED ${l}: нет фото врача`);
+    if (!d.querySelector('.preview-bar')) fail(`FILLED ${l}: нет плашки предпросмотра`);
+    if (d.querySelector('meta[name="robots"]').content !== 'noindex,nofollow') fail(`FILLED ${l}: предпросмотр не закрыт от индексации`);
+    const person = [...d.querySelectorAll('script[data-jsonld]')].map((s) => JSON.parse(s.textContent)).find((x) => x['@type'] === 'Person');
+    if (!person || person.name !== name) fail(`FILLED ${l}: нет разметки Person`);
+    await go(w, `/${l}/doctors/skrytyy-vrach`);
+    if (/Скрытый/.test(visibleText(w.document))) fail(`FILLED ${l}: страница скрытого врача должна быть 404`);
+    await go(w, `/${l}/doctors`);
+    if (/Скрытый/.test(visibleText(w.document))) fail(`FILLED ${l}: скрытый врач виден в списке`);
+
+    await go(w, `/${l}/reviews`);
+    checkPage(w, `filled ${l} reviews`, { expectCanonical: `${SITE}/${l}/reviews` });
+    const score = w.document.querySelector('.rating-hero__score').textContent.trim();
+    if (!/^4[.,]5$/.test(score)) fail(`FILLED ${l}: средняя оценка «${score}»`);
+    if (w.document.querySelectorAll('.review').length !== 2) fail(`FILLED ${l}: должно быть 2 отзыва`);
+    if (w.document.querySelector('.review__q').innerHTML.includes('<script')) fail(`FILLED ${l}: текст отзыва не экранирован`);
+
+    await go(w, `/${l}/prices`);
+    checkPage(w, `filled ${l} prices`, { expectCanonical: `${SITE}/${l}/prices` });
+    const vals = [...w.document.querySelectorAll('.prow__val')].map((x) => x.textContent.replace(/\s+/g, ''));
+    if (vals.length !== 2 || !vals.some((v) => v.includes('250'))) fail(`FILLED ${l}: цены прайса ${vals.join(' | ')}`);
+
+    await go(w, `/${l}/contacts`);
+    checkPage(w, `filled ${l} contacts`, { expectCanonical: `${SITE}/${l}/contacts` });
+    if (!visibleText(w.document).includes('+998 90 111 22 33')) fail(`FILLED ${l}: нет нового телефона`);
+    if (!w.document.querySelector('a[href="https://www.instagram.com/umid.medical/"]')) fail(`FILLED ${l}: нет ссылки на Instagram`);
+    if (!/query=39\.72341%2C64\.55212/.test(w.document.querySelector('.map__actions a').getAttribute('href'))) fail(`FILLED ${l}: карта не по координатам`);
+
+    await go(w, `/${l}/patients`);
+    if (!w.document.querySelector('a.docitem[href="https://example.org/license.pdf"]')) fail(`FILLED ${l}: нет ссылки на лицензию`);
+
+    await go(w, `/${l}`);
+    checkPage(w, `filled ${l} home`, { expectCanonical: `${SITE}/${l}` });
+    const svc = [...w.document.querySelectorAll('.svc__price')].map((x) => x.textContent);
+    if (!svc.some((x) => /150/.test(x))) fail(`FILLED ${l}: нет цены «от» на карточке услуги`);
+    w.close();
+  }
+}
+
+/* ============================================================
+   11. Функция api/booking.js (без сети: fetch подменяется)
    ============================================================ */
 function fakeReq({ method = 'POST', body, headers = {} } = {}) {
   const raw = body === undefined ? '' : (typeof body === 'string' ? body : JSON.stringify(body));
