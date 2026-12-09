@@ -1,19 +1,27 @@
 /* ============================================================
-   UMID Medical Centre — единый источник правды по данным клиники.
-   Всё, что меняет администратор клиники, живёт здесь.
+   UMID Medical Centre — данные клиники для сайта.
+   ------------------------------------------------------------
+   Редактируемые значения (контакты, врачи, цены, отзывы, ссылки)
+   лежат в content/site.json — их меняют в админке (/admin).
+   Здесь они превращаются в структуры, которые читает вёрстка.
+   Каркас данных (слоты фото, позиции прайса, документы) — в
+   ./schema.js.
    ============================================================ */
+import CONTENT from '../../content/site.json' with { type: 'json' };
+import { SERVICE_SLUGS, PHOTO_SLOTS, DOCUMENT_LIST, REVIEW_SOURCE_IDS, SOCIAL_IDS, SLUG_RE } from './schema.js';
+import { DOC_FILES } from '../lib/assets.js';
 
 export const CLINIC = {
   name: 'UMID Medical Centre',
-  phone: '+998 95 604 70 10',
-  phoneHref: 'tel:+998956047010',
-  /* Telegram: заменить на @username клиники, когда он будет создан */
-  telegram: 'https://t.me/+998956047010',
-  whatsapp: 'https://wa.me/998956047010',
-  /* Instagram появится после подключения профиля: укажите ссылку строкой */
+  phone: '',
+  phoneHref: '',
+  telegram: '',
+  whatsapp: '',
+  /* Соцсети целиком — в SOCIALS; instagram оставлен здесь для совместимости */
   instagram: null,
-  mapSearch: 'UMID Medical Centre, Bukhara ave 21A, Kogon, Bukhara region, Uzbekistan',
-  /* Точная точка на карте появится после подтверждения координат клиникой */
+  /* Строка для поиска клиники на картах (кнопки «Открыть в Google/Яндекс Картах») */
+  mapSearch: '',
+  /* Точная точка на карте [широта, долгота] — задаётся в админке */
   coords: null,
   /* Куда отправлять заявку с формы: Vercel-функция api/booking.js пересылает
      её в Telegram клиники (нужны TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в
@@ -24,24 +32,17 @@ export const CLINIC = {
   currency: 'UZS'
 };
 
-export const mapLinks = {
-  google: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CLINIC.mapSearch),
-  yandex: 'https://yandex.com/maps/?text=' + encodeURIComponent(CLINIC.mapSearch)
-};
+/** Ссылки «Открыть в Google/Яндекс Картах»: по точке, если она задана, иначе по адресу */
+export const mapLinks = { google: '', yandex: '' };
 
 /* ---------------- Услуги ----------------
-   price: null → цена ещё не подтверждена клиникой, показывается «по запросу».
-   Как только прайс утверждён — впишите число в сумах, всё остальное подтянется. */
-export const SERVICES = [
-  { slug: 'therapy',      icon: 'tooth',    price: null, featured: true },
-  { slug: 'implantation', icon: 'implant',  price: null, featured: true },
-  { slug: 'prosthetics',  icon: 'crown',    price: null, featured: true },
-  { slug: 'orthodontics', icon: 'braces',   price: null, featured: true },
-  { slug: 'pediatric',    icon: 'kid',      price: null, featured: true },
-  { slug: 'hygiene',      icon: 'sparkle',  price: null, featured: true },
-  { slug: 'surgery',      icon: 'scalpel',  price: null, featured: true },
-  { slug: 'whitening',    icon: 'shine',    price: null, featured: true }
-];
+   price: null → цена не указана, на карточке «Уточнить цену».
+   Цены «от …» задаются в админке (раздел «Цены»). */
+const SERVICE_ICONS = {
+  therapy: 'tooth', implantation: 'implant', prosthetics: 'crown', orthodontics: 'braces',
+  pediatric: 'kid', hygiene: 'sparkle', surgery: 'scalpel', whitening: 'shine'
+};
+export const SERVICES = SERVICE_SLUGS.map((slug) => ({ slug, icon: SERVICE_ICONS[slug], price: null, featured: true }));
 
 /* Связанные услуги для перелинковки */
 export const RELATED = {
@@ -55,87 +56,29 @@ export const RELATED = {
   whitening: ['hygiene', 'prosthetics', 'therapy']
 };
 
-/* ---------------- Прайс ----------------
-   Структура категорий и позиций. Названия — в файлах локализации,
-   чтобы прайс был одинаковым на всех шести языках. */
-export const PRICE_CATEGORIES = [
-  { id: 'consult',     icon: 'stethoscope', items: ['examination', 'xrayTarget', 'xrayPano', 'plan'] },
-  { id: 'therapy',     icon: 'tooth',       items: ['caries', 'pulpitis1', 'pulpitisMulti', 'restoration'] },
-  { id: 'surgery',     icon: 'scalpel',     items: ['extractionSimple', 'extractionComplex', 'wisdom'] },
-  { id: 'implant',     icon: 'implant',     items: ['implantPlan', 'implantPlacement', 'implantCrown'] },
-  { id: 'prosthetics', icon: 'crown',       items: ['crownCeramic', 'crownZirconia', 'veneer', 'denture'] },
-  { id: 'ortho',       icon: 'braces',      items: ['orthoConsult', 'bracesMetal', 'bracesCeramic', 'aligners'] },
-  { id: 'kids',        icon: 'kid',         items: ['kidsConsult', 'kidsCaries', 'sealing'] },
-  { id: 'hygiene',     icon: 'sparkle',     items: ['hygieneComplex', 'airflow', 'whiteningOffice'] }
-];
-
-/* Цены в сумах. Пусто = «уточняется». Пример заполнения: { caries: 250000 } */
+/* Цены прайса в сумах: { caries: 250000 }. Пусто = «уточняется». */
 export const PRICES = {};
 
-/* ---------------- Врачи ----------------
-   Реальные карточки появятся после того, как клиника предоставит данные и фотосъёмку.
-   Структура готова: добавьте поля name/role/experience/education/langs — вёрстка не изменится. */
-export const DOCTORS = [
-  { slug: 'doctor-1', photo: null, specialty: 'therapy',      placeholder: true },
-  { slug: 'doctor-2', photo: null, specialty: 'implantation', placeholder: true },
-  { slug: 'doctor-3', photo: null, specialty: 'orthodontics', placeholder: true },
-  { slug: 'doctor-4', photo: null, specialty: 'pediatric',    placeholder: true }
-];
+/* Врачи — только те, что отмечены «Показывать на сайте».
+   placeholder: true — карточка-заготовка без данных. */
+export const DOCTORS = [];
 
 /* ---------------- Как проходит приём ---------------- */
 export const PROCESS = ['booking', 'consult', 'diagnostics', 'plan', 'cost', 'treatment', 'aftercare'];
 
-/* ---------------- Отзывы ----------------
-   Реальные отзывы подключаются после сбора с площадок. Ничего не выдумываем. */
+/* Отзывы — только реальные, со ссылкой на источник. Новые — сверху. */
 export const REVIEWS = [];
-export const REVIEW_SOURCES = [
-  { id: 'google',    url: null },
-  { id: 'yandex',    url: null },
-  { id: 'twogis',    url: null },
-  { id: 'instagram', url: null }
-];
+export const REVIEW_SOURCES = REVIEW_SOURCE_IDS.map((id) => ({ id, url: null }));
 
-/* ---------------- Документы ----------------
-   file: null → документ ещё не загружен, показывается статус «готовится». */
-export const DOCUMENTS = [
-  { id: 'license',  file: null },
-  { id: 'rules',    file: null },
-  { id: 'privacy',  route: 'privacy' },
-  { id: 'consent',  file: null },
-  { id: 'terms',    route: 'terms' },
-  { id: 'info',     file: null }
-];
+/* Соцсети клиники: [{ id: 'instagram', url }] — только заполненные */
+export const SOCIALS = [];
 
-/* ---------------- Места под фотографии ----------------
-   Как вставить фотографию (кода писать не нужно):
+/* Документы: route — страница сайта, file — загруженный файл (assets/docs/…) */
+export const DOCUMENTS = DOCUMENT_LIST.map((d) => ({ ...d, file: null }));
 
-     1. Назовите файл ключом слота из списка ниже — например facade.png
-     2. Положите его в  src/assets/photos/
-     3. Пересоберите:  npm run build
-
-   Сборка сама ужмёт картинку, переведёт в WebP и подставит вместо
-   заглушки. Подходят png, jpg, webp, avif любого размера.
-
-   Поле src нужно только в одном случае: если фотография лежит не в
-   репозитории, а на внешнем адресе — тогда впишите сюда ссылку строкой,
-   например  { src: 'https://cdn.example.com/facade.jpg', ratio: '4/3' }.
-   Значение src имеет приоритет над файлом из папки.
-
-   ratio — пропорции рамки. Фото кадрируется по центру (object-fit: cover),
-   поэтому лучше подбирать ratio под реальный снимок.                        */
-export const PHOTOS = {
-  facade:        { src: null, ratio: '4/3' },    /* фасад и вход с улицы */
-  reception:     { src: null, ratio: '4/3' },    /* ресепшен, встреча пациента */
-  cabinet:       { src: null, ratio: '3/4' },    /* кабинет врача (вертикальное) */
-  equipment:     { src: null, ratio: '4/3' },    /* оборудование, диагностика */
-  sterilization: { src: null, ratio: '4/3' },    /* стерилизационная */
-  team:          { src: null, ratio: '16/9' },   /* команда клиники */
-  hero:          { src: null, ratio: '4/4.4' },  /* главный экран, арка (вертикальное) */
-  entrance:      { src: null, ratio: '4/3' }     /* вход, навигация внутри здания */
-};
-
-/* Фотографии врачей подключаются так же: файл называется slug врача
-   из DOCTORS — doctor-1.jpg, doctor-2.jpg и так далее. */
+/* Места под фотографии: пропорции рамки и фокусная точка («50% 30%»).
+   Сами файлы — src/assets/photos/<ключ>.* (их загружает админка). */
+export const PHOTOS = Object.fromEntries(Object.entries(PHOTO_SLOTS).map(([key, ratio]) => [key, { ratio, pos: null }]));
 
 export const LANGS = [
   { code: 'ru', label: 'RU', native: 'Русский',  en: 'Russian',  htmlLang: 'ru' },
@@ -147,4 +90,97 @@ export const LANGS = [
 ];
 
 export const DEFAULT_LANG = 'ru';
-export const SITE_URL = 'https://umid-medical.uz'; /* заменить на реальный домен */
+
+/** Адрес сайта для canonical, hreflang и sitemap.xml — без слеша на конце */
+export const SITE_URL = siteUrlOf(CONTENT) || 'https://umid-medical.uz';
+
+/* ---------------- Применение данных ---------------- */
+
+function siteUrlOf(c) {
+  const raw = c && c.site && typeof c.site.url === 'string' ? c.site.url.trim() : '';
+  return /^https?:\/\/[^\s/]+$/i.test(raw.replace(/\/+$/, '')) ? raw.replace(/\/+$/, '') : '';
+}
+
+const str = (v) => (typeof v === 'string' ? v.trim() : '');
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+
+/** tel:-ссылка из номера в любом виде: «+998 95 604 70 10» → tel:+998956047010 */
+export function phoneToHref(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  return 'tel:' + (String(phone).trim().startsWith('+') ? '+' : '') + digits;
+}
+
+function validCoords(v) {
+  return Array.isArray(v) && v.length === 2
+    && v.every((x) => typeof x === 'number' && Number.isFinite(x))
+    && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180 ? [v[0], v[1]] : null;
+}
+
+/** Заменяет содержимое массива или объекта, сохраняя сам объект (на него ссылается вёрстка) */
+function refill(target, items) {
+  if (Array.isArray(target)) { target.splice(0, target.length, ...items); return; }
+  Object.keys(target).forEach((k) => delete target[k]);
+  Object.assign(target, items);
+}
+
+/**
+ * Применяет данные из content/site.json (или черновик из админки для
+ * предпросмотра). Структуры не пересоздаются, а заполняются заново —
+ * поэтому модули, которые их уже импортировали, видят новые значения.
+ */
+export function applyContent(c = {}) {
+  const contacts = c.contacts || {};
+  const socials = c.socials || {};
+
+  CLINIC.phone = str(contacts.phone);
+  CLINIC.phoneHref = phoneToHref(CLINIC.phone);
+  CLINIC.telegram = str(contacts.telegram);
+  CLINIC.whatsapp = str(contacts.whatsapp);
+  CLINIC.instagram = str(socials.instagram) || null;
+  CLINIC.mapSearch = str(contacts.mapQuery) || CLINIC.name;
+  CLINIC.coords = validCoords(contacts.coords);
+
+  if (CLINIC.coords) {
+    const [lat, lng] = CLINIC.coords;
+    mapLinks.google = `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
+    mapLinks.yandex = `https://yandex.com/maps/?pt=${lng}%2C${lat}&z=17&l=map`;
+  } else {
+    mapLinks.google = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CLINIC.mapSearch);
+    mapLinks.yandex = 'https://yandex.com/maps/?text=' + encodeURIComponent(CLINIC.mapSearch);
+  }
+
+  const servicePrices = c.servicePrices || {};
+  SERVICES.forEach((s) => { s.price = num(servicePrices[s.slug]); });
+
+  const prices = {};
+  Object.entries(c.prices || {}).forEach(([k, v]) => { if (num(v) !== null) prices[k] = v; });
+  refill(PRICES, prices);
+
+  refill(DOCTORS, (Array.isArray(c.doctors) ? c.doctors : [])
+    .filter((d) => d && d.visible !== false && SLUG_RE.test(d.slug || '')));
+
+  const reviews = (Array.isArray(c.reviews) ? c.reviews : []).filter((r) => r && str(r.text) && str(r.author));
+  /* Новые отзывы сверху; без даты — в конце, в исходном порядке */
+  refill(REVIEWS, reviews
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => (str(b.r.date) || '').localeCompare(str(a.r.date) || '') || a.i - b.i)
+    .map(({ r }) => r));
+
+  const sources = c.reviewSources || {};
+  REVIEW_SOURCES.forEach((s) => { s.url = str(sources[s.id]) || null; });
+
+  refill(SOCIALS, SOCIAL_IDS.filter((id) => str(socials[id])).map((id) => ({ id, url: str(socials[id]) })));
+
+  DOCUMENTS.forEach((d) => { d.file = d.route ? null : (DOC_FILES[d.id] || null); });
+
+  const photos = c.photos || {};
+  Object.keys(PHOTOS).forEach((key) => {
+    const pos = photos[key] && str(photos[key].pos);
+    PHOTOS[key].pos = pos || null;
+  });
+}
+
+/* Опубликованные данные. Предпросмотр черновика из админки применяет
+   свои поверх них — см. src/lib/preview.js. */
+applyContent(CONTENT);

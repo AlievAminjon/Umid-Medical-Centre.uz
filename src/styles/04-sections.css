@@ -724,6 +724,7 @@
 .stars{display:inline-flex;gap:4px}
 .stars svg{width:19px;height:19px;color:#E0A44A}
 .stars--empty svg{color:var(--sky-200)}
+.stars svg.is-off{color:var(--sky-200)}
 
 .reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
 @media (max-width:899px){.reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}

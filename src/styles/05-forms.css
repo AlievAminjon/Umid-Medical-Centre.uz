@@ -107,6 +107,16 @@
    иначе часть ботов его пропускает. */
 .hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 
+/* Плашка предпросмотра черновика из админки */
+.preview-bar{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);
+  padding:10px 16px;border-radius:14px;background:#1d1408;color:#ffe7b8;font:600 .84rem/1.35 var(--font-body,system-ui);
+  box-shadow:0 10px 30px rgba(0,0,0,.28)
+}
+.preview-bar a{color:#fff;text-decoration:underline;white-space:nowrap}
+@media (min-width:900px){.preview-bar{bottom:18px}}
+
 /* -------- Print -------- */
 @media print{
   .header,.bottombar,.floaters,.ctaband,.modal,.toast,.loader,.progress,.mmenu{display:none!important}

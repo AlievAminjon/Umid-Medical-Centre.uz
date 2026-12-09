@@ -6,7 +6,8 @@
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t } from '../lib/core.js';
-import { CLINIC, mapLinks } from '../data/clinic.js';
+import { CLINIC, SOCIALS, mapLinks } from '../data/clinic.js';
+import { SOCIAL_LABELS } from '../components/layout.js';
 import { btn, bookBtn, secHead, note, maskLines } from '../components/ui.js';
 
 export function mapBlock() {
@@ -44,6 +45,9 @@ export function contactInfo() {
       ${btn({ variant: 'tg', label: 'Telegram', icon: 'telegram', href: CLINIC.telegram, target: '_blank', size: 'sm' })}
       ${btn({ variant: 'wa', label: 'WhatsApp', icon: 'whatsapp', href: CLINIC.whatsapp, target: '_blank', size: 'sm' })}
     </div>`)}
+    ${SOCIALS.length ? item('heart', t('contacts.labels.socials'), `<div class="row mt-1">
+      ${SOCIALS.map((s) => btn({ variant: 'ghost', label: SOCIAL_LABELS[s.id] || s.id, icon: s.id, href: s.url, target: '_blank', size: 'sm' })).join('')}
+    </div>`) : ''}
     ${item('route', t('contacts.landmarksTitle'), '', t('contacts.landmarksText'))}
   </div>`;
 }
@@ -63,7 +67,7 @@ export function contactsSection() {
         </div>
         <div>
           ${mapBlock()}
-          <div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>
+          ${CLINIC.coords ? '' : `<div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>`}
         </div>
       </div>
     </div>

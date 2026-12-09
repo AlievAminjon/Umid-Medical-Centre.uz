@@ -30,7 +30,7 @@ export default {
       facts: [
         { t: '24/7', d: 'Round-the-clock care, every day' },
         { t: 'Kogon, 21A Bukhara Ave', d: 'Close to the city centre' },
-        { t: '+998 95 604 70 10', d: 'Our receptionist is available' }
+        { t: '{phone}', d: 'Our receptionist is available' }
       ],
       stats: [
         { t: '24/7', d: 'Round-the-clock care, every day of the week' },
@@ -333,6 +333,8 @@ export default {
     card: { experience: 'Experience', education: 'Education', langs: 'Languages', focus: 'Areas of work', book: 'Book with this doctor' },
     pending: 'To be confirmed',
     langsValue: 'Russian, Uzbek',
+    years: { one: 'year', other: 'years' },
+    yearsLess: 'less than a year',
     profileTitle: 'Specialist profile',
     profileLead: 'The full profile will be published once the details are confirmed by the clinic. You can already book an appointment — our receptionist will match you with the right specialist.',
     photoNote: 'Space reserved for the doctor’s photo',
@@ -427,6 +429,7 @@ export default {
     emptyText: 'We do not publish invented reviews. As soon as the clinic connects its profiles on maps and social media, reviews will appear here together with a link to the source.',
     ratingLabel: 'Average rating',
     countLabel: 'reviews',
+    source: 'Source',
     pending: 'Awaiting publication',
     sourcesTitle: 'Review platforms',
     sourcesLead: 'Links to the clinic’s profiles will appear once they are connected.',
@@ -439,7 +442,7 @@ export default {
   contacts: {
     title: 'Contacts',
     lead: 'The clinic is open around the clock. Call us, send a message or leave a request — our receptionist will help you find a convenient time.',
-    labels: { address: 'Address', phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', landmarks: 'Getting here', form: 'Booking form' },
+    labels: { address: 'Address', phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', landmarks: 'Getting here', form: 'Booking form', socials: 'Social media' },
     landmarksTitle: 'Landmarks and parking',
     landmarksText: 'A detailed description of the entrance, parking and the nearest stop will be added by the clinic. If you cannot find the entrance, call us and our receptionist will guide you.',
     mapNote: 'An exact map pin will appear once the clinic confirms its coordinates. For now you can open the address in your preferred maps service.',
@@ -497,14 +500,14 @@ export default {
     serviceTitle: '{name} in Kogon and Bukhara — UMID Medical Centre',
     doctorTitle: 'Clinic dentist — UMID Medical Centre, Kogon',
     pages: {
-      home: { title: 'UMID Medical Centre — dental clinic in Kogon and Bukhara, 24/7', description: 'Modern family dentistry in Kogon, Bukhara Region. Treatment, implants, prosthetics, orthodontics and paediatric dentistry. Open around the clock: +998 95 604 70 10.' },
+      home: { title: 'UMID Medical Centre — dental clinic in Kogon and Bukhara, 24/7', description: 'Modern family dentistry in Kogon, Bukhara Region. Treatment, implants, prosthetics, orthodontics and paediatric dentistry. Open around the clock: {phone}.' },
       about: { title: 'About the clinic — UMID Medical Centre, Kogon', description: 'How appointments work at UMID Medical Centre: diagnostics, treatment plans, transparent pricing and round-the-clock care in Kogon, Bukhara Region.' },
       services: { title: 'Dental services in Kogon — UMID Medical Centre', description: 'General dentistry, implants, prosthetics, orthodontics, paediatric dentistry, hygiene, surgery and whitening at UMID Medical Centre in Kogon.' },
       prices: { title: 'Dental prices in Kogon and Bukhara — UMID Medical Centre', description: 'Guide prices in Uzbek soum for the main dental services. The final cost follows an examination and diagnostics.' },
       doctors: { title: 'Our dentists — UMID Medical Centre, Kogon', description: 'Specialists at UMID Medical Centre dental clinic: areas of work, education and languages spoken.' },
       reviews: { title: 'Patient reviews — UMID Medical Centre', description: 'Genuine reviews of UMID Medical Centre dental clinic in Kogon and links to external review platforms.' },
       patients: { title: 'For patients: visits, FAQ and documents — UMID Medical Centre', description: 'Preparing for your visit, answers to common questions, payment options and clinic documents at UMID Medical Centre in Kogon.' },
-      contacts: { title: 'Contacts and address — UMID Medical Centre, Kogon', description: '21A Bukhara Avenue, Kogon, Bukhara Region. Phone +998 95 604 70 10, Telegram and WhatsApp. Open 24/7.' },
+      contacts: { title: 'Contacts and address — UMID Medical Centre, Kogon', description: '21A Bukhara Avenue, Kogon, Bukhara Region. Phone {phone}, Telegram and WhatsApp. Open 24/7.' },
       privacy: { title: 'Privacy policy — UMID Medical Centre', description: 'How UMID Medical Centre processes and protects the personal data of patients who submit a request on the website.' },
       terms: { title: 'Terms of service — UMID Medical Centre', description: 'Booking, payment and treatment rules at UMID Medical Centre dental clinic in Kogon.' }
     }
@@ -522,7 +525,7 @@ export default {
         { h: 'How long data is kept', p: 'Data is kept for as long as necessary to organise your appointment and maintain medical records in accordance with the legislation of the Republic of Uzbekistan.' },
         { h: 'Your rights', list: ['Request what data about you is stored', 'Ask for inaccurate details to be corrected', 'Withdraw your consent to data processing', 'Ask for your data to be deleted where there is no legal basis to keep it'] },
         { h: 'Cookies and analytics', p: 'The website may use technical cookies and web analytics services to assess how usable the pages are. This data is anonymised and does not identify an individual patient.' },
-        { h: 'How to contact us', p: 'For questions about personal data processing, call +998 95 604 70 10 or message the clinic on Telegram or WhatsApp.' }
+        { h: 'How to contact us', p: 'For questions about personal data processing, call {phone} or message the clinic on Telegram or WhatsApp.' }
       ]
     },
     terms: {
@@ -535,7 +538,7 @@ export default {
         { h: 'Payment', p: 'Payment is made after the treatment plan has been agreed. Available payment methods are confirmed by our receptionist.' },
         { h: 'Cancelling or moving an appointment', p: 'If your plans change, please let us know in advance — we can then offer the slot to another patient and find a time that suits you.' },
         { h: 'Medical outcomes', p: 'The clinic does not guarantee a specific medical outcome: it depends on the clinical situation, your health and how closely you follow your dentist’s advice. We are responsible for the quality of the work performed and the methods used.' },
-        { h: 'Feedback', p: 'If you have a question or a concern about the clinic, tell our receptionist on +998 95 604 70 10 — we will look into it.' }
+        { h: 'Feedback', p: 'If you have a question or a concern about the clinic, tell our receptionist on {phone} — we will look into it.' }
       ]
     }
   }

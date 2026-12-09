@@ -1,5 +1,5 @@
 import { icon } from '../lib/icons.js';
-import { esc, t, tl, href } from '../lib/core.js';
+import { esc, t, tl, href, assetUrl } from '../lib/core.js';
 import { DOCUMENTS } from '../data/clinic.js';
 import { secHead, tabs, accordion, pageHero, ctaBand, note, badge } from '../components/ui.js';
 import { processSteps } from '../sections/process.js';
@@ -62,7 +62,7 @@ function panelDocs() {
           <span><b>${esc(title)}</b><small>${esc(sub)}</small></span>
           ${d.route || d.file ? `<span class="badge">${esc(t('patients.open'))}</span>` : badge(t('common.soon'), 'badge--soon')}`;
         if (d.route) return `<a class="docitem" href="${href(d.route)}" data-reveal="up-sm">${inner}</a>`;
-        if (d.file) return `<a class="docitem" href="${d.file}" target="_blank" rel="noopener" data-reveal="up-sm">${inner}</a>`;
+        if (d.file) return `<a class="docitem" href="${esc(assetUrl(d.file))}" target="_blank" rel="noopener" data-reveal="up-sm">${inner}</a>`;
         return `<div class="docitem" data-reveal="up-sm">${inner}</div>`;
       }).join('')}
     </div>

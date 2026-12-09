@@ -4,7 +4,8 @@
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t, tl, href } from '../lib/core.js';
-import { PRICE_CATEGORIES, CLINIC } from '../data/clinic.js';
+import { CLINIC } from '../data/clinic.js';
+import { PRICE_CATEGORIES } from '../data/schema.js';
 import { btn, note, accordion, secHead, maskLines } from '../components/ui.js';
 
 export function pricesTeaser() {

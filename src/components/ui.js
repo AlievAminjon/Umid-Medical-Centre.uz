@@ -5,6 +5,7 @@ import { icon, iconFilled } from '../lib/icons.js';
 import { esc, t, href, initials, priceFrom } from '../lib/core.js';
 import { CLINIC, PHOTOS, SERVICES } from '../data/clinic.js';
 import { LOGO_MARK, PHOTO_FILES } from '../lib/assets.js';
+import { photoImg } from '../lib/content.js';
 
 /* ---------- Text mask reveal ----------
    Каждая строка «выезжает» из-под маски. Строки задаются явно —
@@ -47,18 +48,18 @@ export function secHead({ eyebrow, title, titleLines, lead, right, cls = '', cen
 
 /* ---------- Photo frame ----------
    Пока фотографии не загружены, показывается премиальная заглушка.
-   Как только в PHOTOS появится src — на этом же месте отрисуется фото
-   с тем же кадрированием и той же анимацией проявления. */
+   Как только фото загружено (админка → «Фотографии»), на этом же месте
+   отрисуется снимок с тем же кадрированием и той же анимацией проявления.
+   o.file — готовая запись манифеста (например, фото врача) вместо слота. */
 export function frame(key, o = {}) {
   const photo = PHOTOS[key] || {};
-  /* Приоритет: явный src в PHOTOS → файл src/assets/photos/<key>.* → заглушка */
-  const src = photo.src || PHOTO_FILES[key] || null;
+  const file = o.file || PHOTO_FILES[key] || null;
   const ratio = o.ratio || photo.ratio || '4/3';
   const cls = `frame reveal-img ${o.shape ? `frame--${o.shape}` : ''} ${o.tint ? 'frame--tint' : ''} ${o.cls || ''}`;
   const style = o.fill ? '' : `style="aspect-ratio:${ratio}"`;
   const tag = o.tag ? `<span class="ph__tag">${esc(o.tag)}</span>` : '';
-  if (src) {
-    return `<div class="${cls}" ${style}>${tag}<img src="${src}" alt="${esc(o.title || '')}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async"></div>`;
+  if (file) {
+    return `<div class="${cls}" ${style}>${tag}${photoImg(file, { alt: o.title, eager: o.eager, pos: o.pos || photo.pos, sizes: o.sizes })}</div>`;
   }
   /* quiet — заглушка без подписей: используется там, где название
      услуги уже написано поверх изображения. */
@@ -125,8 +126,9 @@ export function crumbs(items) {
 export const avatar = (name) => name
   ? `<span class="avatar">${esc(initials(name))}</span>`
   : `<span class="avatar avatar--ph" aria-hidden="true"></span>`;
+/** Звёзды оценки: n закрашенных из max (n = 0 — пустая шкала) */
 export const stars = (n = 0, max = 5) =>
-  `<span class="stars ${n ? '' : 'stars--empty'}" aria-hidden="true">${Array.from({ length: max }, () => iconFilled('star')).join('')}</span>`;
+  `<span class="stars ${n ? '' : 'stars--empty'}" aria-hidden="true">${Array.from({ length: max }, (_, i) => iconFilled('star', n && i >= Math.round(n) ? 'is-off' : '')).join('')}</span>`;
 
 /* ---------- Service card ----------
    Раскладка задаётся данными (span/вариант), а не вёрсткой:

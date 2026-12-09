@@ -30,7 +30,7 @@ export default {
       facts: [
         { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
         { t: 'Kogon, Buchara-Prospekt 21A', d: 'In der Nähe des Stadtzentrums' },
-        { t: '+998 95 604 70 10', d: 'Die Rezeption ist erreichbar' }
+        { t: '{phone}', d: 'Die Rezeption ist erreichbar' }
       ],
       stats: [
         { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
@@ -333,6 +333,8 @@ export default {
     card: { experience: 'Berufserfahrung', education: 'Ausbildung', langs: 'Sprachen', focus: 'Schwerpunkte', book: 'Termin bei diesem Arzt' },
     pending: 'Wird ergänzt',
     langsValue: 'Russisch, Usbekisch',
+    years: { one: 'Jahr', other: 'Jahre' },
+    yearsLess: 'weniger als ein Jahr',
     profileTitle: 'Profil der Fachkraft',
     profileLead: 'Das vollständige Profil wird veröffentlicht, sobald die Angaben von der Klinik bestätigt sind. Einen Termin können Sie bereits jetzt vereinbaren — die Rezeption wählt die passende Fachkraft aus.',
     photoNote: 'Platz für das Foto der Fachkraft',
@@ -427,6 +429,7 @@ export default {
     emptyText: 'Wir veröffentlichen keine erfundenen Bewertungen. Sobald die Klinik ihre Profile auf Kartendiensten und in sozialen Netzwerken eingerichtet hat, erscheinen die Bewertungen hier — zusammen mit dem Link zur Quelle.',
     ratingLabel: 'Durchschnittsbewertung',
     countLabel: 'Bewertungen',
+    source: 'Quelle',
     pending: 'Veröffentlichung folgt',
     sourcesTitle: 'Bewertungsplattformen',
     sourcesLead: 'Die Links zu den Profilen der Klinik erscheinen, sobald diese eingerichtet sind.',
@@ -439,7 +442,7 @@ export default {
   contacts: {
     title: 'Kontakt',
     lead: 'Die Klinik ist rund um die Uhr geöffnet. Rufen Sie an, schreiben Sie uns oder hinterlassen Sie eine Anfrage — die Rezeption findet eine passende Uhrzeit.',
-    labels: { address: 'Adresse', phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', landmarks: 'Anfahrt', form: 'Terminformular' },
+    labels: { address: 'Adresse', phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', landmarks: 'Anfahrt', form: 'Terminformular', socials: 'Soziale Netzwerke' },
     landmarksTitle: 'Orientierungspunkte und Parken',
     landmarksText: 'Eine ausführliche Beschreibung von Eingang, Parkmöglichkeiten und der nächsten Haltestelle ergänzt die Klinik. Wenn Sie den Eingang nicht finden, rufen Sie an — die Rezeption lotst Sie hin.',
     mapNote: 'Der genaue Kartenpunkt erscheint, sobald die Klinik ihre Koordinaten bestätigt hat. Bis dahin können Sie die Adresse im Kartendienst Ihrer Wahl öffnen.',
@@ -497,14 +500,14 @@ export default {
     serviceTitle: '{name} in Kogon und Buchara — UMID Medical Centre',
     doctorTitle: 'Arzt der Klinik — UMID Medical Centre, Kogon',
     pages: {
-      home: { title: 'UMID Medical Centre — Zahnklinik in Kogon und Buchara, 24/7', description: 'Moderne Familienzahnmedizin in Kogon (Region Buchara). Zahnbehandlung, Implantate, Zahnersatz, Kieferorthopädie und Kinderzahnheilkunde. Rund um die Uhr: +998 95 604 70 10.' },
+      home: { title: 'UMID Medical Centre — Zahnklinik in Kogon und Buchara, 24/7', description: 'Moderne Familienzahnmedizin in Kogon (Region Buchara). Zahnbehandlung, Implantate, Zahnersatz, Kieferorthopädie und Kinderzahnheilkunde. Rund um die Uhr: {phone}.' },
       about: { title: 'Über die Klinik — UMID Medical Centre, Kogon', description: 'So läuft die Behandlung im UMID Medical Centre ab: Diagnostik, Behandlungsplan, transparente Kosten und Öffnung rund um die Uhr in Kogon, Region Buchara.' },
       services: { title: 'Zahnmedizinische Leistungen in Kogon — UMID Medical Centre', description: 'Konservierende Zahnheilkunde, Implantate, Zahnersatz, Kieferorthopädie, Kinderzahnheilkunde, Prophylaxe, Chirurgie und Bleaching im UMID Medical Centre in Kogon.' },
       prices: { title: 'Zahnarztpreise in Kogon und Buchara — UMID Medical Centre', description: 'Richtwerte in Sum für die wichtigsten zahnmedizinischen Leistungen. Der endgültige Betrag folgt nach Untersuchung und Diagnostik.' },
       doctors: { title: 'Unsere Ärzte — UMID Medical Centre, Kogon', description: 'Die Fachkräfte der Zahnklinik UMID Medical Centre: Schwerpunkte, Ausbildung und Sprachen.' },
       reviews: { title: 'Patientenbewertungen — UMID Medical Centre', description: 'Echte Bewertungen der Zahnklinik UMID Medical Centre in Kogon und Links zu externen Plattformen.' },
       patients: { title: 'Für Patienten: Ablauf, FAQ und Dokumente — UMID Medical Centre', description: 'Vorbereitung auf den Termin, Antworten auf häufige Fragen, Zahlungsarten und Dokumente der Klinik UMID Medical Centre in Kogon.' },
-      contacts: { title: 'Kontakt und Adresse — UMID Medical Centre, Kogon', description: 'Buchara-Prospekt 21A, Stadt Kogon, Region Buchara. Telefon +998 95 604 70 10, Telegram und WhatsApp. Rund um die Uhr geöffnet.' },
+      contacts: { title: 'Kontakt und Adresse — UMID Medical Centre, Kogon', description: 'Buchara-Prospekt 21A, Stadt Kogon, Region Buchara. Telefon {phone}, Telegram und WhatsApp. Rund um die Uhr geöffnet.' },
       privacy: { title: 'Datenschutzerklärung — UMID Medical Centre', description: 'Wie das UMID Medical Centre personenbezogene Daten von Patienten verarbeitet und schützt, die eine Anfrage über die Website senden.' },
       terms: { title: 'Leistungsbedingungen — UMID Medical Centre', description: 'Regeln für Terminvergabe, Bezahlung und Erbringung zahnmedizinischer Leistungen in der Klinik UMID Medical Centre, Kogon.' }
     }
@@ -522,7 +525,7 @@ export default {
         { h: 'Wie lange die Daten gespeichert werden', p: 'Die Daten werden so lange gespeichert, wie es für die Organisation des Termins und die Führung der medizinischen Dokumentation nach den Vorschriften der Republik Usbekistan erforderlich ist.' },
         { h: 'Ihre Rechte', list: ['Auskunft darüber verlangen, welche Daten über Sie gespeichert sind', 'Die Korrektur unrichtiger Angaben verlangen', 'Die Einwilligung in die Datenverarbeitung widerrufen', 'Die Löschung verlangen, wenn es keine gesetzliche Grundlage für die Speicherung gibt'] },
         { h: 'Cookies und Analyse', p: 'Die Website kann technische Cookies und Webanalysedienste nutzen, um die Benutzerfreundlichkeit der Seiten zu bewerten. Diese Daten sind anonymisiert und lassen keine Rückschlüsse auf einzelne Patienten zu.' },
-        { h: 'So erreichen Sie uns', p: 'Bei Fragen zur Verarbeitung personenbezogener Daten rufen Sie +998 95 604 70 10 an oder schreiben Sie der Klinik auf Telegram oder WhatsApp.' }
+        { h: 'So erreichen Sie uns', p: 'Bei Fragen zur Verarbeitung personenbezogener Daten rufen Sie {phone} an oder schreiben Sie der Klinik auf Telegram oder WhatsApp.' }
       ]
     },
     terms: {
@@ -535,7 +538,7 @@ export default {
         { h: 'Bezahlung', p: 'Die Bezahlung erfolgt nach Abstimmung des Behandlungsplans. Die verfügbaren Zahlungsarten bestätigt die Rezeption.' },
         { h: 'Absage und Verschiebung', p: 'Wenn sich Ihre Pläne ändern, sagen Sie bitte rechtzeitig Bescheid — so können wir den Termin einer anderen Person anbieten und Ihnen eine passende Zeit suchen.' },
         { h: 'Medizinische Ergebnisse', p: 'Die Klinik garantiert kein bestimmtes medizinisches Ergebnis: Es hängt von der klinischen Situation, dem Gesundheitszustand und der Einhaltung der ärztlichen Empfehlungen ab. Wir stehen für die Qualität der ausgeführten Arbeit und die angewandten Methoden ein.' },
-        { h: 'Rückmeldungen', p: 'Wenn Sie eine Frage oder einen Kritikpunkt zur Arbeit der Klinik haben, wenden Sie sich unter +998 95 604 70 10 an die Rezeption — wir gehen der Sache nach.' }
+        { h: 'Rückmeldungen', p: 'Wenn Sie eine Frage oder einen Kritikpunkt zur Arbeit der Klinik haben, wenden Sie sich unter {phone} an die Rezeption — wir gehen der Sache nach.' }
       ]
     }
   }
