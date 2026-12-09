@@ -1,12 +1,12 @@
-# В деплой уходят dist/ (сайт) и api/ (функция заявок) — всё остальное нужно
-# лишь для локальной сборки. api/ и package.json исключать нельзя: без них
-# не будет функции /api/booking ("type": "module" нужен для её запуска).
+# Vercel собирает сайт из исходников (npm ci && npm run build), поэтому
+# src/, content/, build.mjs, package.json и package-lock.json нужны.
+# api/ и server/ — функции заявок и админки, их тоже исключать нельзя.
+# Ниже — только то, что для сборки и работы сайта не нужно.
 node_modules
-src
-build.mjs
+dist
+tests
 qa.mjs
 dev-server.mjs
-package-lock.json
 README.md
 
 # Копии сборки рядом с исходниками (build.mjs пишет их для открытия двойным кликом)

@@ -1,19 +1,62 @@
 /* ============================================================
-   Сборка: модули + стили + логотипы → dist/index.html (один файл)
-   плюс dist/robots.txt, dist/sitemap.xml и ролики в dist/assets/videos
+   Сборка сайта: src/ + content/site.json → dist/
+   ------------------------------------------------------------
+     dist/index.html          сайт: стили, скрипты и логотипы внутри
+     dist/assets/photos/      фото (WebP 1600 и 800 px, хеш в имени)
+     dist/assets/videos/      ролики первого экрана (хеш в имени)
+     dist/assets/docs/        документы для пациентов (хеш в имени)
+     dist/robots.txt, dist/sitemap.xml, dist/version.json
+     dist/admin/              админка (/admin)
+
+   На Vercel сборка запускается сама при каждом изменении в main —
+   в том числе после публикации из админки. Локально: npm run build.
+   Данные проверяются перед сборкой: с ошибками в content/site.json
+   сайт не соберётся, и на Vercel останется предыдущая версия.
    ============================================================ */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync, statSync, unlinkSync } from 'node:fs';
-import { join, dirname, sep, resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync, statSync, unlinkSync, rmSync } from 'node:fs';
+import { join, dirname, sep, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 /* Маршруты и адреса берём из тех же модулей, что и сайт: sitemap.xml
    совпадает с canonical/hreflang по построению. */
 import { LANGS as LANG_LIST, DEFAULT_LANG, SITE_URL, SERVICES, DOCTORS } from './src/data/clinic.js';
 import { PAGES, routePath } from './src/lib/core.js';
+import { validateContent, normalizePhone } from './src/data/validate.js';
+import {
+  PHOTO_SLOTS, DOCUMENT_LIST, MEDIA_DIRS, SERVICE_SLUGS, PRICE_CATEGORIES, REVIEW_SOURCE_IDS, DOCTOR_LANG_CODES
+} from './src/data/schema.js';
+import ru from './src/i18n/ru.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
+const posix = (p) => p.split(sep).join('/');
+const IS_VERCEL = !!process.env.VERCEL;
+
+/* ---- Куда кладём результат ----
+   dist/ — то, что раздаёт Vercel. Локально ещё одна копия рядом
+   с исходниками (index.html + assets/), чтобы открыть двойным кликом;
+   обе в .gitignore. На Vercel вторая копия не нужна. */
+const OUT_ROOTS = IS_VERCEL ? ['dist'] : ['dist', '.'];
+
+/* ============================================================
+   1. Данные: content/site.json проверяется до всего остального
+   ============================================================ */
+const CONTENT_FILE = 'content/site.json';
+let contentRaw;
+try { contentRaw = JSON.parse(read(CONTENT_FILE)); }
+catch (e) { console.error(`✖ ${CONTENT_FILE}: не удалось прочитать JSON — ${e.message}`); process.exit(1); }
+const checked = validateContent(contentRaw);
+if (!checked.ok) {
+  console.error(`✖ ${CONTENT_FILE}: ошибки в данных, сборка остановлена`);
+  checked.errors.forEach((e) => console.error(`  - ${e.path || '(весь файл)'}: ${e.message}`));
+  process.exit(1);
+}
+const CONTENT = checked.value;
+
+/** JSON для вставки внутрь <script>: «</script>» в тексте отзыва не должен закрыть тег */
+const inlineJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 /* ---- Порядок модулей (зависимости идут первыми) ---- */
 const STYLES = [
@@ -28,11 +71,14 @@ const LOCALES = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
 const MODULES = [
   'src/lib/assets.js',
+  'src/data/schema.js',
   'src/data/clinic.js',
   ...LOCALES.map((l) => `src/i18n/${l}.js`),
   'src/i18n/index.js',
   'src/lib/icons.js',
   'src/lib/core.js',
+  'src/lib/content.js',
+  'src/lib/preview.js',
   'src/lib/motion.js',
   'src/components/ui.js',
   'src/components/layout.js',
@@ -66,6 +112,12 @@ const MODULES = [
 /* ---- Превращаем ES-модуль в кусок общего скоупа ---- */
 function strip(src, file) {
   let s = src;
+  /* import X from '…/site.json' with { type: 'json' } → const X = {…проверенные данные…} */
+  s = s.replace(/^import\s+([A-Za-z_$][\w$]*)\s+from\s+['"]([^'"]+\.json)['"]\s+with\s*\{\s*type:\s*['"]json['"]\s*\};?[ \t]*$/gm, (_, name, rel) => {
+    const path = posix(relative(root, resolve(root, dirname(file), rel)));
+    const data = path === CONTENT_FILE ? CONTENT : JSON.parse(read(path));
+    return `const ${name} = ${inlineJson(data)};`;
+  });
   s = s.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '');
   s = s.replace(/^import\s+['"][^'"]+['"];?[ \t]*$/gm, '');
   s = s.replace(/^export\s*\{[^}]*\}\s*;?[ \t]*$/gm, '');
@@ -79,59 +131,179 @@ function strip(src, file) {
   return `\n/* ==== ${file} ==== */\n${s.trim()}\n`;
 }
 
-/* ---- Логотипы в base64 ---- */
+/* ---- Логотипы в base64: нужны на первом экране сразу ---- */
 const dataUri = (p) => `data:image/png;base64,${readFileSync(join(root, p)).toString('base64')}`;
 const LOGO_MARK = dataUri('src/assets/logo-mark.png');
 const LOGO_FULL = dataUri('src/assets/logo-full.png');
 
-/* ============================================================
-   Фотографии клиники: src/assets/photos/<ключ>.<ext> → data-URI.
-   Имя файла = ключ слота из PHOTOS (или slug врача).
-   Картинка ужимается до PHOTO_MAX_WIDTH и переводится в WebP,
-   чтобы один HTML-файл не раздувался мегабайтами.
-   ============================================================ */
-const PHOTO_DIR = 'src/assets/photos';
-const PHOTO_MAX_WIDTH = 1600;
-const PHOTO_QUALITY = 78;
-const PHOTO_EXT = /\.(png|jpe?g|webp|avif)$/i;
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif' };
-
-/* sharp — только для сборки. Если его нет, картинка ляжет как есть. */
+/* sharp — только для сборки. Если его нет, картинки лягут как есть. */
 let sharp = null;
 try { sharp = (await import('sharp')).default; }
-catch { console.warn('  ! sharp не установлен — фотографии встраиваются без сжатия (npm i -D sharp)'); }
+catch { console.warn('  ! sharp не установлен — фотографии публикуются без сжатия (npm i -D sharp)'); }
 
-async function collectPhotos() {
-  const dir = join(root, PHOTO_DIR);
-  if (!existsSync(dir)) return { map: {}, report: [] };
-  const files = readdirSync(dir).filter((f) => PHOTO_EXT.test(f));
-  const map = {};
-  const report = [];
-  for (const file of files.sort()) {
-    const key = file.replace(PHOTO_EXT, '');
-    const raw = readFileSync(join(dir, file));
-    let uri, note;
-    if (sharp) {
-      const out = await sharp(raw)
-        .rotate()                                        /* учитываем EXIF-поворот с телефона */
-        .resize({ width: PHOTO_MAX_WIDTH, withoutEnlargement: true })
-        .webp({ quality: PHOTO_QUALITY })
-        .toBuffer();
-      uri = `data:image/webp;base64,${out.toString('base64')}`;
-      note = `${kb(raw.length)} → ${kb(out.length)} webp`;
-    } else {
-      const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
-      uri = `data:${MIME[ext] || 'image/png'};base64,${raw.toString('base64')}`;
-      note = `${kb(raw.length)} без сжатия`;
+/** Хеш содержимого для имён файлов (кеш браузера на год) */
+const hash8 = (...parts) => {
+  const h = createHash('sha1');
+  parts.forEach((p) => h.update(p));
+  return h.digest('hex').slice(0, 8);
+};
+/** Хеш, как его считает git (blob sha) — по нему админка узнаёт, опубликован ли файл */
+const gitBlobSha = (buf) => createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+
+/** Пишет файлы во все копии сайта и удаляет из папки то, чего больше нет */
+function syncDir(rel, files, isOurs) {
+  const log = [];
+  for (const outRoot of OUT_ROOTS) {
+    const dir = join(root, outRoot, rel);
+    if (!files.length && !existsSync(dir)) continue;
+    mkdirSync(dir, { recursive: true });
+    let written = 0, removed = 0;
+    for (const f of files) {
+      const to = join(dir, f.name);
+      mkdirSync(dirname(to), { recursive: true });
+      if (existsSync(to) && statSync(to).size === f.size) continue;   /* имя с хешем: тот же размер — тот же файл */
+      if (f.buffer) writeFileSync(to, f.buffer); else copyFileSync(f.from, to);
+      written++;
     }
-    map[key] = uri;
-    report.push(`  photo ${key}: ${note}`);
+    const keep = new Set(files.map((f) => posix(f.name)));
+    const walk = (d, prefix = '') => {
+      for (const name of readdirSync(d)) {
+        const full = join(d, name);
+        const relName = prefix + name;
+        if (statSync(full).isDirectory()) { walk(full, relName + '/'); continue; }
+        if (isOurs(relName) && !keep.has(relName)) { unlinkSync(full); removed++; }
+      }
+    };
+    walk(dir);
+    const parts = [written && `${written} обновлено`, removed && `${removed} удалено`].filter(Boolean);
+    log.push(`  ${rel} → ${posix(join(outRoot, rel))} (${parts.length ? parts.join(', ') : 'без изменений'})`);
   }
-  return { map, report };
+  return log;
 }
 
 /* ============================================================
-   Видео клиники: src/assets/videos/*.mp4 → assets/videos/ рядом с HTML.
+   2. Фотографии: src/assets/photos/<слот>.* и …/photos/doctors/<slug>.*
+   → assets/photos/<имя>.<хеш>.webp (1600 px) и …-800.webp (800 px).
+   Раньше фото встраивались в HTML; с админкой их стало много, и
+   отдельные файлы с ленивой загрузкой и srcset сильно легче.
+   ============================================================ */
+const PHOTO_OUT = 'assets/photos';
+const PHOTO_RE = /\.(webp|jpe?g|png|avif)$/i;
+const PHOTO_PREF = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
+const PHOTO_BIG = 1600;
+const PHOTO_SMALL = 800;
+const PHOTO_QUALITY = 78;
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif' };
+
+async function collectPhotos() {
+  const report = [];
+  const doctorSlugs = CONTENT.doctors.map((d) => d.slug);
+  const byKey = new Map();                       /* ключ → { file, out } */
+  const add = (key, file, out) => {
+    const prev = byKey.get(key);
+    const ext = (f) => f.split('.').pop().toLowerCase();
+    if (prev) {
+      const keepNew = PHOTO_PREF.indexOf(ext(file)) < PHOTO_PREF.indexOf(ext(prev.file));
+      report.push(`  ! для «${key}» несколько файлов — используется ${keepNew ? file : prev.file}`);
+      if (!keepNew) return;
+    }
+    byKey.set(key, { file, out });
+  };
+
+  const dir = join(root, MEDIA_DIRS.photos);
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir).sort()) {
+      if (!PHOTO_RE.test(f) || statSync(join(dir, f)).isDirectory()) continue;
+      const name = f.replace(PHOTO_RE, '');
+      if (Object.prototype.hasOwnProperty.call(PHOTO_SLOTS, name)) add(name, `${MEDIA_DIRS.photos}/${f}`, name);
+      /* Старое место фото врача: photos/<slug>.jpg (теперь — photos/doctors/) */
+      else if (doctorSlugs.includes(name)) add('doctors/' + name, `${MEDIA_DIRS.photos}/${f}`, 'doctors/' + name);
+      else report.push(`  ! ${MEDIA_DIRS.photos}/${f}: такого места под фото нет — файл пропущен`);
+    }
+  }
+  const ddir = join(root, MEDIA_DIRS.doctors);
+  if (existsSync(ddir)) {
+    for (const f of readdirSync(ddir).sort()) {
+      if (!PHOTO_RE.test(f)) continue;
+      const slug = f.replace(PHOTO_RE, '');
+      if (!doctorSlugs.includes(slug)) { report.push(`  · ${MEDIA_DIRS.doctors}/${f}: врача «${slug}» нет в данных — фото не публикуется`); continue; }
+      byKey.delete('doctors/' + slug);           /* папка doctors/ главнее старого места */
+      add('doctors/' + slug, `${MEDIA_DIRS.doctors}/${f}`, 'doctors/' + slug);
+    }
+  }
+
+  const manifest = {};
+  const files = [];
+  const published = {};
+  for (const [key, { file, out }] of [...byKey.entries()].sort()) {
+    const raw = readFileSync(join(root, file));
+    const h = hash8(raw, `photo-v1:${PHOTO_BIG}:${PHOTO_SMALL}:${PHOTO_QUALITY}`);
+    if (sharp) {
+      const big = await sharp(raw).rotate().resize({ width: PHOTO_BIG, withoutEnlargement: true })
+        .webp({ quality: PHOTO_QUALITY }).toBuffer({ resolveWithObject: true });
+      const bigName = `${out}.${h}.webp`;
+      files.push({ name: bigName, buffer: big.data, size: big.data.length });
+      const entry = { src: `${PHOTO_OUT}/${bigName}`, srcset: [[`${PHOTO_OUT}/${bigName}`, big.info.width]], w: big.info.width, h: big.info.height };
+      let thumb = entry.src;
+      if (big.info.width > PHOTO_SMALL) {
+        const small = await sharp(raw).rotate().resize({ width: PHOTO_SMALL })
+          .webp({ quality: PHOTO_QUALITY }).toBuffer({ resolveWithObject: true });
+        const smallName = `${out}.${h}-${PHOTO_SMALL}.webp`;
+        files.push({ name: smallName, buffer: small.data, size: small.data.length });
+        entry.srcset.unshift([`${PHOTO_OUT}/${smallName}`, PHOTO_SMALL]);
+        thumb = `${PHOTO_OUT}/${smallName}`;
+      }
+      manifest[key] = entry;
+      published[file] = { sha: gitBlobSha(raw), url: entry.src, thumb };
+      report.push(`  photo ${key}: ${kb(raw.length)} → ${kb(big.data.length)} webp${entry.srcset.length > 1 ? ` + ${PHOTO_SMALL}px` : ''}`);
+    } else {
+      const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
+      const name = `${out}.${h}${ext}`;
+      files.push({ name, from: join(root, file), size: raw.length });
+      manifest[key] = { src: `${PHOTO_OUT}/${name}` };
+      published[file] = { sha: gitBlobSha(raw), url: manifest[key].src, thumb: manifest[key].src };
+      report.push(`  photo ${key}: ${kb(raw.length)} без сжатия (${MIME[ext] || ext})`);
+    }
+  }
+  if (!byKey.size) report.push('  photos: пока нет — загрузите в админке (раздел «Фотографии»)');
+  const log = syncDir(PHOTO_OUT, files, (n) => PHOTO_RE.test(n));
+  return { manifest, report, log, published };
+}
+
+/* ============================================================
+   3. Документы: src/assets/docs/<id>.pdf → assets/docs/<id>.<хеш>.pdf
+   ============================================================ */
+const DOC_OUT = 'assets/docs';
+const DOC_RE = /\.(pdf|jpe?g|png|webp)$/i;
+
+function collectDocs() {
+  const report = [];
+  const manifest = {};
+  const files = [];
+  const published = {};
+  const fileDocs = DOCUMENT_LIST.filter((d) => !d.route).map((d) => d.id);
+  const dir = join(root, MEDIA_DIRS.docs);
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir).sort()) {
+      if (!DOC_RE.test(f)) continue;
+      const id = f.replace(DOC_RE, '');
+      if (!fileDocs.includes(id)) { report.push(`  ! ${MEDIA_DIRS.docs}/${f}: такого документа нет — файл пропущен`); continue; }
+      if (manifest[id]) { report.push(`  ! для документа «${id}» несколько файлов — используется первый`); continue; }
+      const raw = readFileSync(join(dir, f));
+      const ext = f.slice(f.lastIndexOf('.')).toLowerCase();
+      const name = `${id}.${hash8(raw)}${ext}`;
+      files.push({ name, from: join(dir, f), size: raw.length });
+      manifest[id] = `${DOC_OUT}/${name}`;
+      published[`${MEDIA_DIRS.docs}/${f}`] = { sha: gitBlobSha(raw), url: manifest[id] };
+      report.push(`  doc ${id}: ${kb(raw.length)}`);
+    }
+  }
+  const log = syncDir(DOC_OUT, files, (n) => DOC_RE.test(n));
+  return { manifest, report, log, published };
+}
+
+/* ============================================================
+   4. Видео клиники: src/assets/videos/*.mp4 → assets/videos/ рядом с HTML.
    Ролики намеренно НЕ кодируются в base64 — иначе один HTML-файл
    вырос бы на десятки мегабайт и перестал открываться. В бандл
    попадает только манифест: путь assets/videos/<файл> и постер.
@@ -145,7 +317,7 @@ async function collectPhotos() {
    ролики отдаются с Cache-Control immutable на год, и без хеша
    заменённый файл посетители увидели бы только через год.
    ============================================================ */
-const VIDEO_DIR = 'src/assets/videos';
+const VIDEO_DIR = MEDIA_DIRS.videos;
 const VIDEO_OUT = 'assets/videos';                 /* относительно каждого HTML */
 const VIDEO_EXT = /\.(mp4|webm|m4v)$/i;
 const MOBILE_RE = /\.mobile\.(mp4|webm|m4v)$/i;
@@ -154,29 +326,42 @@ const VIDEO_MIME = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/w
 const POSTER_MAX_WIDTH = 900;
 const VIDEO_WARN_SIZE = 8 * 1024 * 1024;
 
-/** Кадр-постер рядом с роликом: video-1.mp4 → video-1.jpg */
+/** Кадр-постер рядом с роликом: video-1.mp4 → video-1.jpg. Встраивается в HTML
+ *  (нужен сразу) и кладётся файлом — его показывает админка. */
 async function posterFor(dir, files, key) {
   const file = files.find((f) => POSTER_EXT.test(f) && f.replace(POSTER_EXT, '') === key);
   if (!file) return null;
   const raw = readFileSync(join(dir, file));
-  if (!sharp) return `data:${MIME[file.slice(file.lastIndexOf('.')).toLowerCase()] || 'image/jpeg'};base64,${raw.toString('base64')}`;
-  const out = await sharp(raw).rotate().resize({ width: POSTER_MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
-  return `data:image/webp;base64,${out.toString('base64')}`;
+  const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
+  const out = sharp
+    ? await sharp(raw).rotate().resize({ width: POSTER_MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer()
+    : raw;
+  const type = sharp ? 'image/webp' : (MIME[ext] || 'image/jpeg');
+  const name = `${key}.${hash8(raw)}.poster${sharp ? '.webp' : ext}`;
+  return {
+    uri: `data:${type};base64,${out.toString('base64')}`,
+    file: { name, buffer: out, size: out.length },
+    source: `${VIDEO_DIR}/${file}`,
+    sha: gitBlobSha(raw)
+  };
 }
 
 async function collectVideos() {
   const dir = join(root, VIDEO_DIR);
-  if (!existsSync(dir)) return { list: [], report: ['  videos: папки ' + VIDEO_DIR + ' нет — первый экран покажет фотографию'] };
+  if (!existsSync(dir)) return { list: [], posters: [], published: {}, report: ['  videos: папки ' + VIDEO_DIR + ' нет — первый экран покажет фотографию'] };
   const files = readdirSync(dir);
   const clips = files.filter((f) => VIDEO_EXT.test(f) && !MOBILE_RE.test(f)).sort();
   const list = [];
+  const posters = [];
+  const published = {};
   const report = [];
   const heavy = (n) => (n > VIDEO_WARN_SIZE ? '  ← тяжёлый файл, стоит пережать (см. src/assets/videos/README.md)' : '');
   /** video-1.mp4 → video-1.<хеш>.mp4 */
   const hashed = (file) => {
     const ext = file.slice(file.lastIndexOf('.'));
-    const hash = createHash('sha1').update(readFileSync(join(dir, file))).digest('hex').slice(0, 8);
-    return `${file.slice(0, -ext.length)}.${hash}${ext}`;
+    const raw = readFileSync(join(dir, file));
+    published[`${VIDEO_DIR}/${file}`] = { sha: gitBlobSha(raw) };
+    return `${file.slice(0, -ext.length)}.${hash8(raw)}${ext}`;
   };
   for (const file of clips) {
     const key = file.replace(VIDEO_EXT, '');
@@ -185,12 +370,19 @@ async function collectVideos() {
     const mobileFile = files.find((f) => MOBILE_RE.test(f) && f.replace(MOBILE_RE, '') === key);
     const out = hashed(file);
     const mobileOut = mobileFile ? hashed(mobileFile) : null;
+    published[`${VIDEO_DIR}/${file}`].url = `${VIDEO_OUT}/${out}`;
+    if (mobileFile) published[`${VIDEO_DIR}/${mobileFile}`].url = `${VIDEO_OUT}/${mobileOut}`;
+    const poster = await posterFor(dir, files, key);
+    if (poster) {
+      posters.push(poster.file);
+      published[poster.source] = { sha: poster.sha, url: `${VIDEO_OUT}/${poster.file.name}` };
+    }
     list.push({
       key,
       copies: [[file, out], ...(mobileFile ? [[mobileFile, mobileOut]] : [])],
       src: `${VIDEO_OUT}/${out}`,
       type: VIDEO_MIME[ext] || 'video/mp4',
-      poster: await posterFor(dir, files, key),
+      poster: poster ? poster.uri : null,
       mobile: mobileOut ? `${VIDEO_OUT}/${mobileOut}` : null
     });
     report.push(`  video ${key}: ${kb(size)}${heavy(size)}`);
@@ -199,45 +391,12 @@ async function collectVideos() {
       report.push(`  video ${key} (mobile): ${kb(msize)}${heavy(msize)}`);
     }
   }
-  if (!clips.length) report.push('  videos: пока нет — положите mp4 в ' + VIDEO_DIR);
-  return { list, report };
-}
-
-/** Копируем ролики рядом с каждой копией сайта — иначе они не проиграются.
- *  Ролики, которых больше нет в src/assets/videos, удаляются из копий. */
-function copyVideos(videos, outputs) {
-  const done = [];
-  const pairs = videos.flatMap((v) => v.copies);
-  const names = pairs.map(([, out]) => out);
-  const dirs = [...new Set(outputs.map((out) => join(dirname(resolve(root, out)), VIDEO_OUT)))];
-  for (const outDir of dirs) {
-    if (!names.length && !existsSync(outDir)) continue;
-    mkdirSync(outDir, { recursive: true });
-    let copied = 0, removed = 0;
-    for (const [name, outName] of pairs) {
-      const from = join(root, VIDEO_DIR, name);
-      const to = join(outDir, outName);
-      const src = statSync(from);
-      /* Не переписываем файл, если он уже такой же — сборка остаётся быстрой */
-      if (existsSync(to)) {
-        const dst = statSync(to);
-        if (dst.size === src.size && dst.mtimeMs >= src.mtimeMs) continue;
-      }
-      copyFileSync(from, to);
-      copied++;
-    }
-    for (const stale of readdirSync(outDir).filter((f) => VIDEO_EXT.test(f) && !names.includes(f))) {
-      unlinkSync(join(outDir, stale));
-      removed++;
-    }
-    const parts = [copied && `${copied} обновлено`, removed && `${removed} удалено`].filter(Boolean);
-    done.push(`  videos → ${outDir.split(sep).join('/')} (${parts.length ? parts.join(', ') : 'без изменений'})`);
-  }
-  return done;
+  if (!clips.length) report.push('  videos: пока нет — первый экран покажет фотографию');
+  return { list, posters, published, report };
 }
 
 /* ============================================================
-   robots.txt и sitemap.xml: все страницы × 6 языков, у каждого
+   5. robots.txt и sitemap.xml: все страницы × 6 языков, у каждого
    адреса — альтернативы hreflang (как в <head> на сайте).
    Адреса строит routePath() из src/lib/core.js — тот же, что
    для canonical, поэтому расхождений быть не может.
@@ -281,19 +440,81 @@ function buildRobots() {
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/',
+    'Disallow: /admin',
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     ''
   ].join('\n');
 }
 
-/* ---- Сборка ---- */
+/** Какой коммит собран: на Vercel — из переменной окружения, локально — из git */
+function currentCommit() {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+  try { return execSync('git rev-parse HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); }
+  catch { return null; }
+}
+
+/* ============================================================
+   6. Админка: src/admin → dist/admin, плюс общий код проверки данных
+   и подписи на русском из словаря (названия услуг, позиций прайса…)
+   ============================================================ */
+const ADMIN_SRC = 'src/admin';
+
+function copyTree(fromRel, toAbs) {
+  const from = join(root, fromRel);
+  for (const name of readdirSync(from)) {
+    const src = join(from, name);
+    const dst = join(toAbs, name);
+    if (statSync(src).isDirectory()) { mkdirSync(dst, { recursive: true }); copyTree(posix(join(fromRel, name)), dst); }
+    else copyFileSync(src, dst);
+  }
+}
+
+function buildAdmin(published, commit) {
+  if (!existsSync(join(root, ADMIN_SRC))) return ['  admin: папки src/admin нет — админка не собирается'];
+  const out = join(root, 'dist/admin');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, 'js/shared'), { recursive: true });
+  copyTree(ADMIN_SRC, out);
+  /* Тот же код схемы и проверки данных, что у сборки и сервера */
+  copyFileSync(join(root, 'src/data/schema.js'), join(out, 'js/shared/schema.js'));
+  copyFileSync(join(root, 'src/data/validate.js'), join(out, 'js/shared/validate.js'));
+
+  let dn = null;
+  try { dn = new Intl.DisplayNames(['ru'], { type: 'language' }); } catch { /* без ICU */ }
+  const labels = {
+    services: Object.fromEntries(SERVICE_SLUGS.map((s) => [s, ru.services.items[s].name])),
+    priceCategories: PRICE_CATEGORIES.map((c) => ({
+      id: c.id,
+      name: ru.prices.categories[c.id].name,
+      items: c.items.map((id) => ({ id, name: ru.prices.categories[c.id].items[id] }))
+    })),
+    documents: DOCUMENT_LIST.map((d) => ({ id: d.id, route: d.route || null, title: ru.patients.documents[d.id].t, desc: ru.patients.documents[d.id].d })),
+    reviewSources: Object.fromEntries(REVIEW_SOURCE_IDS.map((id) => [id, ru.reviews.sources[id]])),
+    doctorLangs: Object.fromEntries(DOCTOR_LANG_CODES.map((c) => {
+      const name = dn ? dn.of(c) : c;
+      return [c, name.charAt(0).toUpperCase() + name.slice(1)];
+    })),
+    currency: ru.common.currency
+  };
+  writeFileSync(join(out, 'labels.json'), JSON.stringify(labels, null, 1));
+  /* Что из файлов уже опубликовано (git blob sha → адрес на сайте):
+     админка показывает превью отсюда, а не через сервер */
+  writeFileSync(join(out, 'published.json'), JSON.stringify({ commit, files: published }, null, 1));
+  return [`  admin → dist/admin (${readdirSync(out).length} файлов в корне)`];
+}
+
+/* ============================================================
+   Сборка
+   ============================================================ */
 const photos = await collectPhotos();
+const docs = collectDocs();
 const videos = await collectVideos();
 const videoEntries = videos.list
   .map((v) => `{key:${JSON.stringify(v.key)},src:${JSON.stringify(v.src)},mobile:${JSON.stringify(v.mobile)},type:${JSON.stringify(v.type)},poster:${JSON.stringify(v.poster)}}`)
   .join(',');
-const photoEntries = Object.entries(photos.map).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',');
+const photoEntries = Object.entries(photos.manifest).map(([k, v]) => `${JSON.stringify(k)}:${inlineJson(v)}`).join(',');
+const docEntries = Object.entries(docs.manifest).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',');
 const css = STYLES.map((f) => `/* ${f} */\n${read(f)}`).join('\n');
 let js = MODULES.map((f) => strip(read(f), f)).join('\n');
 /* Важно: подстановки только через функцию-замену — иначе `$$` в коде
@@ -301,38 +522,74 @@ let js = MODULES.map((f) => strip(read(f), f)).join('\n');
 js = js.replace("'__LOGO_MARK__'", () => JSON.stringify(LOGO_MARK))
        .replace("'__LOGO_FULL__'", () => JSON.stringify(LOGO_FULL))
        .replace('/* __PHOTO_FILES__ */', () => photoEntries)
+       .replace('/* __DOC_FILES__ */', () => docEntries)
        .replace('/* __VIDEO_FILES__ */', () => videoEntries);
 
 const bundle = `/* UMID Medical Centre — production bundle */\n(function(){\n'use strict';\n${js}\n})();`;
 
+const phone = normalizePhone(CONTENT.contacts.phone);
+const phoneHref = 'tel:' + (phone.startsWith('+') ? '+' : '') + phone.replace(/\D/g, '');
+const htmlEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let html = read('src/index.template.html')
   .replace('/*__STYLES__*/', () => css)
   .replace('/*__APP__*/', () => bundle)
-  .replaceAll('__FAVICON__', () => LOGO_MARK);
-
-/* ---- Куда кладём результат ----
-   Копий сайта две, и они одинаковые. Обе внутри репозитория:
-   сборка ничего не пишет за его пределы. */
-const OUTPUTS = [
-  'dist/index.html',                 /* результат сборки — его раздаёт Vercel */
-  'index.html'                       /* рядом с исходниками, чтобы открыть двойным кликом (в .gitignore) */
-];
+  .replaceAll('__FAVICON__', () => LOGO_MARK)
+  .replaceAll('__PHONE_HREF__', () => htmlEsc(phoneHref))
+  .replaceAll('__PHONE__', () => htmlEsc(phone));
 
 mkdirSync(join(root, 'dist'), { recursive: true });
-for (const out of OUTPUTS) writeFileSync(join(root, out), html, 'utf8');
-const videoLog = copyVideos(videos.list, OUTPUTS);
+for (const outRoot of OUT_ROOTS) writeFileSync(join(root, outRoot, 'index.html'), html, 'utf8');
+const videoLog = copyVideos(videos.list, OUT_ROOTS.map((r) => join(r, 'index.html')));
+const posterLog = syncDir(VIDEO_OUT, videos.posters, (n) => /\.poster\.(webp|png|jpe?g|avif)$/i.test(n));
 
-/* robots.txt и sitemap.xml нужны только на хостинге — кладём в dist/ */
+/* robots.txt, sitemap.xml и version.json нужны только на хостинге — кладём в dist/ */
 const sitemap = buildSitemap();
 writeFileSync(join(root, 'dist/sitemap.xml'), sitemap.xml, 'utf8');
 writeFileSync(join(root, 'dist/robots.txt'), buildRobots(), 'utf8');
+const commit = currentCommit();
+writeFileSync(join(root, 'dist/version.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }) + '\n');
+const adminLog = buildAdmin({ ...photos.published, ...docs.published, ...videos.published }, commit);
 
 console.log('Собрано:', kb(Buffer.byteLength(html)));
 console.log('  css:', kb(Buffer.byteLength(css)), '| js:', kb(Buffer.byteLength(bundle)), '| logos:', kb(LOGO_MARK.length + LOGO_FULL.length));
-photos.report.forEach((l) => console.log(l));
-if (!photos.report.length) console.log('  photos: пока нет — положите файлы в', PHOTO_DIR);
-videos.report.forEach((l) => console.log(l));
-videoLog.forEach((l) => console.log(l));
+console.log(`  данные: ${CONTENT.doctors.length} врачей, ${CONTENT.reviews.length} отзывов, ${Object.keys(CONTENT.prices).length} цен`);
+[...photos.report, ...photos.log, ...docs.report, ...docs.log, ...videos.report, ...videoLog, ...posterLog, ...adminLog].forEach((l) => console.log(l));
 console.log(`  sitemap.xml: ${sitemap.count} адресов (${siteRoutes().length} страниц × ${LANG_LIST.length} языков)`);
+console.log(`  version.json: ${commit ? commit.slice(0, 7) : 'коммит неизвестен'}`);
 console.log('Обновлены файлы:');
-[...OUTPUTS, 'dist/robots.txt', 'dist/sitemap.xml'].forEach((out) => console.log('  ' + join(root, out).split(sep).join('/')));
+[...OUT_ROOTS.map((r) => join(r, 'index.html')), 'dist/robots.txt', 'dist/sitemap.xml', 'dist/version.json'].forEach((out) => console.log('  ' + posix(join(root, out))));
+
+/* ---------------- Копирование роликов ---------------- */
+
+/** Копируем ролики рядом с каждой копией сайта — иначе они не проиграются.
+ *  Ролики, которых больше нет в src/assets/videos, удаляются из копий. */
+function copyVideos(list, outputs) {
+  const done = [];
+  const pairs = list.flatMap((v) => v.copies);
+  const names = pairs.map(([, out]) => out);
+  const dirs = [...new Set(outputs.map((out) => join(dirname(resolve(root, out)), VIDEO_OUT)))];
+  for (const outDir of dirs) {
+    if (!names.length && !existsSync(outDir)) continue;
+    mkdirSync(outDir, { recursive: true });
+    let copied = 0, removed = 0;
+    for (const [name, outName] of pairs) {
+      const from = join(root, VIDEO_DIR, name);
+      const to = join(outDir, outName);
+      const src = statSync(from);
+      /* Не переписываем файл, если он уже такой же — сборка остаётся быстрой */
+      if (existsSync(to)) {
+        const dst = statSync(to);
+        if (dst.size === src.size && dst.mtimeMs >= src.mtimeMs) continue;
+      }
+      copyFileSync(from, to);
+      copied++;
+    }
+    for (const stale of readdirSync(outDir).filter((f) => VIDEO_EXT.test(f) && !names.includes(f))) {
+      unlinkSync(join(outDir, stale));
+      removed++;
+    }
+    const parts = [copied && `${copied} обновлено`, removed && `${removed} удалено`].filter(Boolean);
+    done.push(`  videos → ${posix(outDir)} (${parts.length ? parts.join(', ') : 'без изменений'})`);
+  }
+  return done;
+}

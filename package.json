@@ -4,11 +4,15 @@
   "private": true,
   "type": "module",
   "description": "UMID Medical Centre — сайт стоматологической клиники (UMID Signature)",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node dev-server.mjs",
     "build": "node build.mjs",
     "qa": "node qa.mjs",
-    "all": "node build.mjs && node qa.mjs"
+    "qa:admin": "node tests/admin.test.mjs",
+    "all": "node build.mjs && node qa.mjs && node tests/admin.test.mjs"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",
