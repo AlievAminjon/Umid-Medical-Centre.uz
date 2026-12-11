@@ -49,7 +49,7 @@
 | Цены | Цены | пусто — везде «Спросить цену» |
 | Отзывы и площадки | Отзывы | пусто — «Здесь будут реальные отзывы» |
 | Документы | Документы | лицензия, правила, согласие и памятка ждут файлов |
-| Домен | Настройки | `https://umid-medical.uz` — нужен для canonical, hreflang, `sitemap.xml`; домен нужно подключить к проекту на Vercel |
+| Домен | Настройки | `https://umid-medical-centre.uz` — нужен для canonical, hreflang, `sitemap.xml`; как подключить к Vercel — раздел 4.4 |
 | Заявки в Telegram | переменные Vercel (раздел 4.2) | `/api/booking`; без `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` — демо-режим |
 
 Адрес, часы работы и тексты страниц хранятся в словарях `src/i18n/*.js` на шести языках —
@@ -236,7 +236,8 @@ index.html, assets/          копия рядом с исходниками д�
 
 ## 4.3. Админка
 
-Адрес: **`https://<домен сайта>/admin`** (сейчас https://umid-medical-centre-uz.vercel.app/admin).
+Адрес: **`https://<домен сайта>/admin`** — https://umid-medical-centre.uz/admin
+(пока домен не подключён — https://umid-medical-centre-uz.vercel.app/admin).
 Работает на компьютере и на телефоне.
 
 ### Настройка (один раз)
@@ -297,6 +298,46 @@ index.html, assets/          копия рядом с исходниками д�
 `npm run dev` поднимает сайт вместе с админкой. Чтобы сохранять в настоящий GitHub:
 `ADMIN_PASSWORD=… GITHUB_TOKEN=… npm run dev`. Для экспериментов без GitHub
 есть фейковый GitHub (`tests/fake-github.mjs`, им пользуется `npm run qa:admin`).
+
+## 4.4. Домен umid-medical-centre.uz
+
+Главный адрес сайта — **`https://umid-medical-centre.uz`** (без `www`). Он записан в
+`content/site.json` (`site.url`, меняется в админке → «Настройки») и попадает в canonical,
+hreflang, Open Graph и `sitemap.xml`. `www.umid-medical-centre.uz` перенаправляется на него.
+
+Подключение (один раз):
+
+1. **Vercel** → проект → **Settings → Domains → Add Domain** → `umid-medical-centre.uz`,
+   окружение Production. В вопросе про `www` выберите вариант, где
+   **`www.umid-medical-centre.uz` перенаправляется на `umid-medical-centre.uz`**
+   (не наоборот). Если `www` не добавился сам — добавьте его отдельно и в его настройках
+   укажите Redirect to `umid-medical-centre.uz`, 308.
+2. **У регистратора домена** (панель, где куплен `.uz`) → управление DNS-зоной →
+   две записи; точные значения Vercel показывает рядом с доменом
+   (кнопка «Learn more» / «View DNS records»), берите их оттуда:
+
+   | Тип | Имя (Host) | Значение |
+   |---|---|---|
+   | `A` | `@` (пусто, сам домен) | IP из Vercel, обычно `76.76.21.21` или `216.198.79.1` |
+   | `CNAME` | `www` | адрес из Vercel, обычно `cname.vercel-dns.com` или `…vercel-dns-0xx.com` |
+
+   Прочие `A`/`AAAA`/`CNAME` для `@` и `www` (заглушка регистратора, «парковка»)
+   удалите — иначе часть посетителей попадёт не туда. Записи `MX`/`TXT` для почты не трогайте.
+
+   Если регистратор не даёт править записи, можно вместо этого сменить NS-серверы
+   домена на `ns1.vercel-dns.com` и `ns2.vercel-dns.com` — тогда DNS ведёт Vercel,
+   и записи из таблицы он создаст сам (почту, если она есть, придётся перенести в Vercel DNS).
+3. Подождать: обычно 10–60 минут, для `.uz` иногда до суток. Когда у обоих адресов в
+   Vercel → Domains стоит «Valid Configuration», HTTPS-сертификат выпускается сам.
+4. Проверить: `https://umid-medical-centre.uz`, `https://www.umid-medical-centre.uz`
+   (должен перекинуть на адрес без `www`), `https://umid-medical-centre.uz/sitemap.xml`
+   (адреса внутри — на новом домене), форму записи и вход в `/admin` (на новом домене
+   нужно войти заново: cookie у каждого адреса своя).
+5. После этого — добавить сайт в Google Search Console и Яндекс Вебмастер и отправить
+   туда `https://umid-medical-centre.uz/sitemap.xml`.
+
+Адрес `umid-medical-centre-uz.vercel.app` продолжает работать, но поисковики по
+canonical считают главным домен.
 
 ## 5. Структура исходников
 

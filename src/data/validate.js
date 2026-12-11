@@ -252,7 +252,7 @@ export function validateContent(input, opts = {}) {
   /* --- Сайт --- */
   const siteIn = isObj(src.site) ? src.site : {};
   const siteUrl = normalizeSiteUrl(siteIn.url);
-  if (!siteUrl) err('site.url', 'Укажите адрес сайта, например https://umid-medical.uz');
+  if (!siteUrl) err('site.url', 'Укажите адрес сайта, например https://umid-medical-centre.uz');
   else if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(siteUrl)) err('site.url', 'Адрес сайта: только домен с https://, без страниц и слеша на конце');
 
   /* --- Цены --- */

@@ -14,7 +14,7 @@ const robots = readFileSync(new URL('./dist/robots.txt', import.meta.url), 'utf8
 const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
 /* Страниц в sitemap: 10 разделов + 8 услуг + видимые врачи — на каждом из 6 языков */
 const ROUTES_PER_LANG = 10 + 8 + content.doctors.filter((d) => d.visible !== false).length;
-const SITE = 'https://umid-medical.uz';
+const SITE = 'https://umid-medical-centre.uz';
 const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
 const errors = [];
@@ -134,7 +134,7 @@ if (!/Disallow: \/admin/.test(robots)) fail('ROBOTS: /admin не закрыт');
 if (new Set(locs).size !== locs.length) fail('SITEMAP: повторяющиеся адреса');
 if ((sitemap.match(/<xhtml:link /g) || []).length !== locs.length * 7) fail('SITEMAP: у каждого адреса должно быть 7 hreflang');
 for (const l of locs) if (!l.startsWith(SITE + '/') || l.endsWith('/') || l.includes('#')) fail(`SITEMAP: плохой адрес ${l}`);
-if (!/Sitemap: https:\/\/umid-medical\.uz\/sitemap\.xml/.test(robots)) fail('ROBOTS: нет ссылки на sitemap');
+if (!/Sitemap: https:\/\/umid-medical-centre\.uz\/sitemap\.xml/.test(robots)) fail('ROBOTS: нет ссылки на sitemap');
 if (!/Disallow: \/api\//.test(robots)) fail('ROBOTS: /api/ не закрыт');
 
 /* ============================================================
@@ -486,7 +486,7 @@ function fakeReq({ method = 'POST', body, headers = {} } = {}) {
   const raw = body === undefined ? '' : (typeof body === 'string' ? body : JSON.stringify(body));
   const req = Readable.from(raw ? [Buffer.from(raw)] : []);
   req.method = method;
-  req.headers = { host: 'umid-medical.uz', 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(raw)), ...headers };
+  req.headers = { host: 'umid-medical-centre.uz', 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(raw)), ...headers };
   return req;
 }
 function fakeRes() {
@@ -555,7 +555,7 @@ async function call(opts) {
     if (r.status !== 413) fail(`API большое тело: ожидался 413, получили ${r.status}`);
     r = await call({ body: valid, headers: { origin: 'https://evil.example' } });
     if (r.status !== 403) fail(`API чужой Origin: ожидался 403, получили ${r.status}`);
-    r = await call({ body: valid, headers: { origin: 'https://umid-medical.uz' } });
+    r = await call({ body: valid, headers: { origin: 'https://umid-medical-centre.uz' } });
     if (r.status !== 200) fail(`API свой Origin: ожидался 200, получили ${r.status}`);
 
     tgOk = false;
