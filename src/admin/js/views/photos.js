@@ -21,9 +21,9 @@ export const CLINIC_SLOTS = ['hero', 'facade', 'reception', 'cabinet', 'equipmen
 /** Свои фото карточек услуг ('service-therapy'…) — в порядке карточек на сайте */
 export const SERVICE_SLOTS = SERVICE_SLUGS.map(servicePhotoKey);
 
-/* Что стоит на карточке, пока у услуги нет своего фото: крупные карточки
-   раскладки берут общее фото клиники (SERVICE_LAYOUT в src/components/ui.js),
-   остальные — однотонные */
+/* Что стоит на карточке, пока у услуги нет своего фото: «Терапия» и «Отбеливание»
+   берут общее фото клиники, если оно загружено (SERVICE_FALLBACK_PHOTO в src/components/ui.js),
+   остальные — без фото */
 const SERVICE_FALLBACK = { therapy: 'cabinet', whitening: 'equipment' };
 
 /** Подписи места: название, где его видно на сайте, ориентация снимка */
@@ -36,10 +36,9 @@ export function slotInfo(key) {
     title: name,
     where: 'Карточка услуги на главной и в разделе «Услуги», а также страница этой услуги.',
     orient: 'горизонтальное',
-    frame: 'Рамка меняется под экран: от квадрата до 16:9',
-    ratios: ['4/3', '16/9', '1/1', '4/4.4'],
-    empty: !fallback ? 'Сейчас карточка без фото.'
-      : slotPath(fallback) ? `Сейчас на карточке фото «${SLOT_INFO[fallback].title}».` : 'Сейчас на карточке заглушка с логотипом.',
+    frame: 'Снимок 4:3, лучше 2000×1500: слева на карточке текст, фото видно в овале справа',
+    ratios: ['4/3', '1/1', '4/4.4'],
+    empty: fallback && slotPath(fallback) ? `Сейчас на карточке фото «${SLOT_INFO[fallback].title}».` : 'Сейчас карточка без фото.',
     removed: 'Карточка услуги вернётся к прежнему виду.'
   };
 }

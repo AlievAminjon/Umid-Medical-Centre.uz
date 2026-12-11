@@ -132,7 +132,7 @@ export function servicePage(slug) {
   <section class="section">
     <div class="container container--wide">
       ${secHead({ titleLines: [esc(t('services.labels.related'))] })}
-      ${servicesGrid(related, [{ span: 5, variant: 'soft' }, { span: 4 }, { span: 3, variant: 'soft' }])}
+      ${servicesGrid(related, { cols: 3, fallback: false })}
     </div>
   </section>
   ` + ctaBand();

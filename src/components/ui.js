@@ -136,26 +136,33 @@ export const stars = (n = 0, max = 5) =>
 export const servicePhoto = (slug) => (PHOTO_FILES[servicePhotoKey(slug)] ? servicePhotoKey(slug) : null);
 
 /* ---------- Service card ----------
-   Раскладка задаётся данными (span/вариант), а не вёрсткой:
-   editorial-сетка перестраивается изменением одного массива.
-   Фото: своё фото услуги делает фотографической любую карточку
-   (размер в сетке остаётся прежним); без него крупные карточки
-   раскладки (feature) берут общее фото клиники, остальные — однотонные. */
-export function svcCard(slug, opts = {}) {
-  const o = typeof opts === 'number' ? { } : opts;
+   Светлая карточка: слева значок, название, описание и «Уточнить цену»,
+   справа — фото услуги (админка → «Фотографии» → «Карточки услуг»).
+   Снимки для карточек — горизонтальные 4:3: левая половина белая (под текст),
+   сам объект — в овале справа. Фокус фото из админки, если задан, учитывается. */
+
+/** Пока у услуги нет своего фото, на главной и в «Услугах» эти две карточки
+ *  берут общее фото клиники, если оно загружено (так и подписано в админке у этих мест).
+ *  Заглушку с логотипом овал разрезал бы пополам — без фото карточка просто светлая. */
+const SERVICE_FALLBACK_PHOTO = { therapy: 'cabinet', whitening: 'equipment' };
+/** Ширина карточки по экрану: 1 / 2 / 3 / 4 в ряд; шире 1440 px карточка уже не растёт.
+ *  Ряд из трёх («Похожие услуги») — свои размеры. */
+const SVC_SIZES = '(max-width: 599px) 100vw, (max-width: 959px) 50vw, (max-width: 1279px) 34vw, (max-width: 1439px) 25vw, 340px';
+const SVC_SIZES_3 = '(max-width: 599px) 100vw, (max-width: 959px) 50vw, (max-width: 1439px) 34vw, 460px';
+
+export function svcCard(slug, o = {}) {
   const s = SERVICES.find((x) => x.slug === slug);
   const price = priceFrom(s?.price);
-  const variant = o.variant || 'plain';
-  const photo = servicePhoto(slug) || (variant === 'feature' ? o.photo || 'cabinet' : null);
-  const cls = ['svc', variant === 'feature' ? 'svc--feature' : '', photo ? 'svc--photo' : variant !== 'plain' ? `svc--${variant}` : '']
-    .filter(Boolean).join(' ');
+  const name = t(`services.items.${slug}.name`);
+  const spare = o.fallback ? SERVICE_FALLBACK_PHOTO[slug] : null;
+  const photo = servicePhoto(slug) || (spare && PHOTO_FILES[spare] ? spare : null);
   const media = photo
-    ? `<div class="svc__media">${frame(photo, { fill: true, quiet: true, title: t(`services.items.${slug}.name`) })}</div>`
+    ? `<div class="svc__media">${frame(photo, { fill: true, quiet: true, title: name, sizes: o.sizes || SVC_SIZES })}</div>`
     : '';
-  return `<a class="${cls}" href="${href('services', slug)}" style="--span:${o.span || 4}" data-reveal="${o.reveal || 'rise'}">
+  return `<a class="svc${photo ? ' svc--photo' : ''}" href="${href('services', slug)}" data-reveal="${o.reveal || 'rise'}">
     ${media}
     <span class="icon-tile">${icon(s?.icon || 'tooth')}</span>
-    <span class="svc__title">${esc(t(`services.items.${slug}.name`))}</span>
+    <span class="svc__title">${esc(name)}</span>
     <span class="svc__desc">${esc(t(`services.items.${slug}.short`))}</span>
     <span class="svc__foot">
       <span class="svc__price">${esc(price || t('common.askPrice'))}</span>
@@ -164,21 +171,13 @@ export function svcCard(slug, opts = {}) {
   </a>`;
 }
 
-/** Editorial-раскладка восьми направлений: разные размеры, тона и фото. */
-export const SERVICE_LAYOUT = [
-  { span: 5, variant: 'feature', photo: 'cabinet' },
-  { span: 4, variant: 'plain' },
-  { span: 3, variant: 'soft' },
-  { span: 4, variant: 'plain' },
-  { span: 4, variant: 'soft' },
-  { span: 4, variant: 'plain' },
-  { span: 7, variant: 'dark' },
-  { span: 5, variant: 'feature', photo: 'equipment' }
-];
-
-export function servicesGrid(slugs, layout = SERVICE_LAYOUT) {
-  return `<div class="services" data-stagger="70">
-    ${slugs.map((slug, i) => svcCard(slug, layout[i % layout.length])).join('')}
+/** Сетка карточек услуг — ровные ряды: 4 / 3 / 2 / 1 в ряд по ширине экрана.
+ *  o.cols: 3 — короткий ряд «похожих услуг» на странице услуги;
+ *  o.fallback: false — без общего фото клиники на карточках без своего фото. */
+export function servicesGrid(slugs, o = {}) {
+  const { cols, fallback = true } = o;
+  return `<div class="services${cols === 3 ? ' services--3' : ''}" data-stagger="70">
+    ${slugs.map((slug) => svcCard(slug, { fallback, sizes: cols === 3 ? SVC_SIZES_3 : SVC_SIZES })).join('')}
   </div>`;
 }
 

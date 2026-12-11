@@ -481,18 +481,19 @@ win.close();
     const svc = [...w.document.querySelectorAll('.svc__price')].map((x) => x.textContent);
     if (!svc.some((x) => /150/.test(x))) fail(`FILLED ${l}: нет цены «от» на карточке услуги`);
 
-    /* Свои фото карточек услуг: карточка с фото — фотографическая, размер в сетке прежний */
+    /* Свои фото карточек услуг: фото встаёт в овал справа, текст карточки остаётся на месте */
     const card = (slug) => w.document.querySelector(`#services a.svc[href$="/services/${slug}"]`);
     const implant = card('implantation');
     const implantImg = implant && implant.querySelector('.svc__media img[src="https://example.org/implant.webp"]');
     if (!implant || !implant.classList.contains('svc--photo') || !implantImg) fail(`FILLED ${l}: на карточке «Имплантация» нет своего фото`);
     else if (!/object-position:\s*30% 40%/.test(implantImg.getAttribute('style') || '')) fail(`FILLED ${l}: у фото карточки услуги не учтена главная точка`);
-    if (implant && implant.classList.contains('svc--feature')) fail(`FILLED ${l}: карточка с фото не должна менять размер в сетке`);
+    if (implant && !['.icon-tile', '.svc__title', '.svc__desc', '.svc__foot'].every((s) => implant.querySelector(s))) fail(`FILLED ${l}: на карточке с фото пропал текст`);
     const ortho = card('orthodontics');
     if (!ortho || ortho.classList.contains('svc--photo') || ortho.querySelector('.svc__media')) fail(`FILLED ${l}: карточка без фото стала фотографической`);
-    if (!card('surgery') || !card('surgery').classList.contains('svc--dark')) fail(`FILLED ${l}: тёмная карточка без фото потеряла свой вид`);
+    /* «Терапия» без своего фото берёт фото кабинета, только если оно загружено (здесь его нет) — без заглушки */
     const therapy = card('therapy');
-    if (!therapy || !therapy.classList.contains('svc--feature') || !therapy.classList.contains('svc--photo')) fail(`FILLED ${l}: крупная карточка «Терапия» потеряла фото-вид`);
+    if (!therapy || therapy.classList.contains('svc--photo') || therapy.querySelector('.svc__media')) fail(`FILLED ${l}: «Терапия» без фото — на карточке не должно быть заглушки`);
+    if (w.document.querySelectorAll('#services a.svc').length !== 8) fail(`FILLED ${l}: на главной должно быть 8 карточек услуг`);
 
     await go(w, `/${l}/services/implantation`);
     checkPage(w, `filled ${l} service photo`, { expectCanonical: `${SITE}/${l}/services/implantation` });
