@@ -1,0 +1,348 @@
+/* ============================================================
+   UMID SIGNATURE — мобильная версия (телефоны, до 767 px)
+   Всё в этом файле живёт внутри одного медиазапроса: компьютер
+   и планшет его не видят. Стиль тот же — палитра, шрифты, скругления,
+   стекло; меняется только компоновка: плотнее ритм, первый экран
+   с видео, ленты-свайпы вместо длинных столбцов, услуги в две колонки.
+   Фото и видео — те же файлы, что на компьютере.
+   ============================================================ */
+@media (max-width:767px){
+
+  /* ---------------- Ритм ---------------- */
+  :root{
+    --section-y:56px;
+    --section-y-sm:40px;
+    --header-h:64px;
+    --header-h-sm:60px
+  }
+  .sec-head{margin-bottom:26px}
+  .sec-head .lead{margin-top:12px}
+  .sec-head--split{gap:18px}
+  .eyebrow{margin-bottom:14px;font-size:.7rem}
+  .lead{font-size:1rem;line-height:1.58}
+  .mt-4{margin-top:24px}.mt-5{margin-top:34px}.mt-6{margin-top:44px}
+  .grid{gap:10px}
+  .split{gap:28px}
+  /* minmax(0,…): лента со свайпом внутри колонки не должна распирать её по ширине */
+  .split,.tech,.contact-grid,.bookpanel__grid,.ctaband__inner{grid-template-columns:minmax(0,1fr)}
+  .note{padding:15px 16px;gap:12px;font-size:.86rem;line-height:1.55}
+  .note svg{width:18px;height:18px}
+  .btn--lg{padding:16px 26px}
+  /* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16 px */
+  .input,.select,.textarea{font-size:16px;padding:13px 15px}
+  .select{padding-right:42px;background-position:right 14px center}
+  .form-grid{gap:13px}
+
+  /* ---------------- Ленты со свайпом ----------------
+     Карточки в одну строку, следующая выглядывает из-за края —
+     видно, что ленту можно листать. Лента выходит под поля экрана. */
+  .trust,.tech__list,.gallery,.sources,.pills{
+    display:flex;flex-wrap:nowrap;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scroll-padding-inline:var(--gutter);
+    margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch
+  }
+  .trust::-webkit-scrollbar,.tech__list::-webkit-scrollbar,.gallery::-webkit-scrollbar,
+  .sources::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
+  .trust,.tech__list,.gallery{scroll-snap-type:x mandatory}
+  .trust>*,.tech__list>*,.gallery>*{flex:0 0 78%;scroll-snap-align:start;min-width:0}
+  .sources>*,.pills>*{flex:none}
+  /* В ленте блоки проявляются без сдвига — иначе край ленты их подрезает */
+  .js-motion :is(.trust,.tech__list,.gallery)>[data-reveal]{transform:none}
+
+  /* ================= HEADER ================= */
+  .brand__sub{letter-spacing:.2em}
+  /* Полоски бургера — плотной стопкой по центру: тогда в открытом меню
+     они складываются в крестик, а не в стрелку «>» */
+  .burger{align-content:center}
+
+  /* ================= HERO =================
+     Порядок на телефоне: метка → заголовок → текст → видео →
+     кнопки → цифры → адрес и телефон. Колонку текста «раскрываем»
+     (display:contents), чтобы видео встало сразу после текста. */
+  .hero{padding-block:16px 36px}
+  .hero__grid{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .hero__copy{display:contents}
+  .hero__copy>:first-child{order:1}
+  .hero__title{order:2;margin-block:16px 14px;font-size:clamp(2.3rem,1.2rem + 5.6vw,2.9rem)}
+  .hero__lead{order:3;font-size:1rem;line-height:1.56}
+  .hero__stage{order:4;margin-top:22px}
+  .hero__cta{order:5}
+  .hero__stats{order:6}
+  .hero__cta,.hero__stats{position:relative;z-index:2}
+
+  /* Кольца вокруг видео на узком экране упираются в края — убираем */
+  .hero__rings{display:none}
+
+  .hero .chip--live{font-size:.76rem;line-height:1.35;padding:7px 13px 7px 12px;gap:8px;border-radius:15px}
+
+  /* Видео: квадратная карточка, поверх — одна стеклянная плашка */
+  .hero__player{aspect-ratio:1/1}
+  .vplayer__frame,.hero__player--photo>.frame{border-radius:34px}
+  .vplayer__tag{top:16px;right:16px;font-size:.58rem;padding:6px 12px}
+  .vplayer__toggle{width:54px;right:16px;bottom:16px}
+  .hero__floats{position:absolute;inset:0;z-index:4;display:block;margin:0;pointer-events:none}
+  .hero__float{position:absolute;width:auto;max-width:calc(100% - 104px)}
+  .hero__float--a{top:auto;bottom:16px;left:16px}
+  .hero__float--b,.hero__float--c{display:none}
+  .hero__float-in{
+    padding:9px 14px 9px 9px;gap:10px;border-radius:18px;
+    background:rgba(255,255,255,.9);border-color:rgba(255,255,255,.9);
+    box-shadow:0 0 0 1px rgba(12,42,86,.06),0 16px 36px -18px rgba(2,16,38,.75)
+  }
+  .hero__float .icon-tile{width:34px;height:34px;border-radius:11px}
+  .hero__float .icon-tile svg{width:17px;height:17px}
+  .hero__float b{font-size:.86rem}
+  .hero__float span{font-size:.68rem;margin-top:1px}
+  .vthumbs{gap:8px;margin-top:10px}
+  .vthumb{border-radius:14px}
+  .vthumb__play svg{width:30px;height:30px;padding:8px}
+
+  /* Кнопки: главная во всю ширину, мессенджеры — парой */
+  .hero__cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .hero__cta .btn{width:100%;padding:14px 10px;font-size:.93rem}
+  .hero__cta .btn--lg{grid-column:1/-1;padding:17px 20px;font-size:1rem}
+
+  /* Цифры — одна стеклянная карточка со строками */
+  .hero__stats{
+    display:block;margin-top:14px;padding:2px 16px;border-radius:var(--r-lg);
+    background:rgba(255,255,255,.74);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 0 0 1px rgba(12,42,86,.05),var(--sh-sm)
+  }
+  .hero__stat{
+    display:flex;align-items:center;gap:14px;padding:12px 0;
+    background:none;border:0;border-radius:0;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none
+  }
+  .hero__stat+.hero__stat{border-top:1px solid var(--line)}
+  .hero__stat:hover{transform:none;box-shadow:none}
+  .hero__stat b{flex:none;min-width:64px;font-size:1.42rem}
+  .hero__stat span{margin:0;font-size:.8rem;line-height:1.42}
+
+  /* Адрес и телефон. «24/7» уже есть в цифрах выше — здесь не повторяем */
+  .hero__band{margin-top:10px;border-radius:var(--r-lg);box-shadow:0 0 0 1px rgba(12,42,86,.05),var(--sh-sm)}
+  .hero__band-item{padding:13px 16px;gap:13px}
+  .hero__band-item:first-child{display:none}
+  .hero__band-item .icon-tile{width:38px;height:38px;border-radius:12px}
+  .hero__band-item .icon-tile svg{width:18px;height:18px}
+  .hero__band-item b{font-size:.93rem}
+  .hero__band-item span{font-size:.78rem;margin-top:1px}
+
+  /* ================= TRUST — лента карточек ================= */
+  .trust{border:0;border-radius:0;background:none;box-shadow:none;gap:10px;padding-block:4px 14px}
+  .trust .trust__item{
+    gap:14px;padding:18px 16px;
+    border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-sm)
+  }
+  .trust__item::after{display:none}
+  .trust__item b{font-size:.98rem;margin-bottom:3px}
+  .trust__item span{display:block;font-size:.82rem;line-height:1.48}
+
+  /* ================= О КЛИНИКЕ — мозаика как на компьютере ================= */
+  .mosaic{grid-template-columns:1.06fr .94fr;gap:10px}
+  .mosaic .frame:nth-child(1){
+    grid-row:span 2!important;aspect-ratio:auto!important;margin-top:0!important;
+    border-radius:var(--r-xl) var(--r-sm) var(--r-sm) var(--r-xl)!important
+  }
+  .mosaic .frame:nth-child(2){aspect-ratio:1/1!important;margin-top:0!important;border-radius:var(--r-sm) var(--r-xl) var(--r-sm) var(--r-sm)!important}
+  .mosaic .frame:nth-child(3){aspect-ratio:1/1.1!important;margin-top:0!important;border-radius:var(--r-sm) var(--r-sm) var(--r-xl) var(--r-sm)!important}
+  .mosaic .ph__tag{top:12px;left:12px;padding:5px 10px;font-size:.6rem}
+  .mosaic .ph{padding:16px;gap:8px}
+  .mosaic .ph__mark{width:40px}
+  .mosaic .ph__title{font-size:.8rem}
+
+  .checklist{gap:14px}
+  .checklist.mt-3{margin-top:16px}.checklist.mt-4{margin-top:20px}
+  .checklist li{gap:12px}
+  .checklist b{font-size:.97rem}
+  .checklist span{font-size:.87rem;line-height:1.52}
+
+  /* ================= УСЛУГИ — две колонки =================
+     Крупные карточки раскладки (с фото) — во всю ширину, остальные парами.
+     Флекс, а не сетка: одиночная карточка в конце ряда сама растягивается. */
+  .services{display:flex;flex-wrap:wrap;gap:10px}
+  .services>.svc{flex:1 1 calc(50% - 5px);min-width:calc(50% - 5px);min-height:0;padding:16px 14px;gap:10px;border-radius:var(--r-md)}
+  .services>.svc--photo{min-height:228px;padding:16px 14px}
+  .services>.svc--feature{flex-basis:100%;min-height:252px;padding:20px}
+  .services .svc .icon-tile{width:40px;height:40px;border-radius:13px}
+  .services .svc .icon-tile svg{width:19px;height:19px}
+  .services .svc__title{font-size:.98rem;line-height:1.22;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  .services .svc--feature .svc__title{font-size:1.32rem}
+  .services .svc__desc{font-size:.8rem;line-height:1.48}
+  .services .svc--feature .svc__desc{font-size:.88rem}
+  .services .svc__foot{padding-top:12px;gap:8px}
+  .services .svc__price{font-size:.74rem;line-height:1.3}
+  .services .svc__arrow{width:30px;height:30px;border-radius:10px}
+  .services .svc__arrow svg{width:14px;height:14px}
+
+  /* ================= ТЕХНОЛОГИИ ================= */
+  .tech{gap:28px}
+  .tech__visual .frame{aspect-ratio:4/3.5!important;border-radius:var(--r-xl)}
+  .tech__badge{right:12px;bottom:12px;padding:12px 14px;gap:11px;max-width:220px;border-radius:var(--r-md)}
+  .tech__badge b{font-size:.9rem}
+  .tech__badge span{font-size:.72rem}
+  .tech__list{margin-top:24px;border-radius:0;gap:10px;padding-block:2px 6px}
+  .tech__item{border-radius:var(--r-md);padding:18px}
+  .tech__item b{font-size:.98rem}
+  .tech__item span{font-size:.84rem}
+  /* Две кнопки делят строку; если длинный перевод не помещается — каждая на свою строку */
+  .tech .row .btn{flex:1 0 auto;padding-inline:16px}
+
+  /* ================= ПОЧЕМУ UMID — сетка 2 × 3 ================= */
+  .why{grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+  .why__col{display:contents}
+  .why__orbit-wrap{grid-column:1/-1;order:-1;min-height:0;margin:-4px 0 10px}
+  .orbit{width:150px}
+  .why__item,.why__col--l .why__item{
+    flex-direction:column;text-align:left;gap:10px;padding:16px 14px;
+    background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-xs)
+  }
+  .why__item b{font-size:.94rem;line-height:1.25}
+  .why__item span{font-size:.79rem;line-height:1.5;margin-top:5px}
+
+  /* ================= ПЛАН ЛЕЧЕНИЯ ================= */
+  .plan{padding:22px 18px 4px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);box-shadow:var(--sh-xs)}
+  .steps .step{grid-template-columns:44px 1fr;gap:14px;padding-bottom:18px}
+  .steps .step:not(:last-child)::after{left:21px;top:50px;bottom:4px}
+  .step__num{width:44px;height:44px;font-size:.84rem;box-shadow:0 10px 22px -14px rgba(0,56,130,.55)}
+  .step b{font-size:.96rem;margin-bottom:3px;padding-top:1px}
+  .step span{font-size:.83rem;line-height:1.5}
+
+  /* ================= ЦЕНЫ (главная) =================
+     Текст → направления → оговорка → кнопки */
+  .split--rev{gap:0}
+  .split--rev>:last-child{display:contents}
+  .split--rev>:last-child>.eyebrow{order:1}
+  .split--rev>:last-child>h2{order:2}
+  .split--rev>:last-child>.lead{order:3}
+  .split--rev>:first-child{order:4;margin-top:22px}
+  .split--rev>:last-child>.mt-4:not(.row){order:5}
+  .split--rev>:last-child>.row{order:6;display:grid;grid-template-columns:1fr;gap:10px}
+  .split--rev .card{padding:10px;border-radius:var(--r-lg)}
+  .split--rev .card .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split--rev .card .grid>a{padding:9px 8px!important;gap:9px!important;min-width:0}
+  .split--rev .card .grid .icon-tile{width:36px;height:36px;border-radius:12px}
+  .split--rev .card .grid .icon-tile svg{width:17px;height:17px}
+  .split--rev .card .grid>a>span:last-child{min-width:0;font-size:.8rem!important;line-height:1.3;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+
+  /* ================= ВРАЧИ ================= */
+  .docstage{gap:10px}
+  .docstage__side,.docs{grid-template-columns:1fr 1fr;gap:10px}
+  .doc{border-radius:var(--r-lg)}
+  .doc__body{padding:14px;gap:8px}
+  .doc__name{font-size:.96rem}
+  .doc__role{font-size:.8rem}
+  .doc__meta{font-size:.76rem;padding-top:10px}
+  .doc--lead .doc__body{padding:18px}
+  .doc--lead .doc__name{font-size:1.15rem}
+
+  /* ================= ОТЗЫВЫ ================= */
+  .empty{padding:28px 20px;gap:10px;border-radius:var(--r-lg)}
+  .empty b{font-size:1.05rem}
+  .empty p{font-size:.86rem}
+  .sources{gap:8px;padding-block:2px 6px}
+  .source{padding:10px 15px;font-size:.84rem;white-space:nowrap}
+  .rating-hero{padding:20px;gap:16px 24px;border-radius:var(--r-lg)}
+
+  /* ================= ВОПРОСЫ ================= */
+  .acc{border-radius:var(--r-sm);margin-bottom:8px}
+  .acc__btn{padding:15px 16px;gap:12px;font-size:.95rem}
+  .acc__ico{width:28px;height:28px;border-radius:9px}
+  .acc__inner{padding:0 16px 16px;font-size:.89rem;line-height:1.62}
+
+  /* ================= ЗАПИСЬ — панель почти во всю ширину ================= */
+  .bookpanel{margin-inline:-8px;padding:28px 12px 12px;border-radius:var(--r-xl)}
+  .bookpanel__grid{gap:22px}
+  .bookpanel__grid>div:first-child{padding-inline:10px}
+  .bookpanel__channels{gap:8px;margin-top:20px}
+  .bookpanel__ch{padding:11px 14px;gap:12px;border-radius:var(--r-sm)}
+  .bookpanel__ch .icon-tile{width:40px;height:40px;border-radius:13px}
+  .bookpanel__ch b{font-size:.95rem}
+  .bookcard{padding:22px 16px 18px;border-radius:var(--r-lg)}
+  .bookcard h3{font-size:1.3rem}
+
+  /* ================= КОНТАКТЫ ================= */
+  .contact-grid{gap:24px}
+  .cinfo__item{padding:16px 0;gap:14px}
+  .cinfo__item p{font-size:.98rem}
+  /* Карта: подпись и кнопки идут потоком и не налезают друг на друга */
+  .map{
+    aspect-ratio:auto;min-height:320px;border-radius:var(--r-xl);
+    display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:54px 14px 14px
+  }
+  .map__pin{position:relative;left:auto;top:auto;transform:none;flex:1;justify-content:center;padding:0}
+  .map__card{padding:13px 16px}
+  .map__actions{position:relative;left:auto;right:auto;bottom:auto;display:grid;grid-template-columns:1fr;gap:8px}
+  .map__actions .btn{width:100%}
+
+  /* ================= СТРАНИЦЫ: первый экран ================= */
+  .phero{padding-block:22px 30px}
+  .crumbs{margin-bottom:14px;font-size:.8rem}
+  .phero h1{margin-bottom:12px}
+  .phero .mb-3{margin-bottom:14px}
+  .phero .icon-tile--lg{width:54px;height:54px;border-radius:17px}
+  .phero .icon-tile--lg svg{width:26px;height:26px}
+  .phero__meta{gap:8px;margin-top:18px}
+  .phero__meta .chip{padding:7px 13px;gap:8px;font-size:.8rem;line-height:1.35;border-radius:15px}
+  .phero__meta .chip svg{width:14px;height:14px}
+  /* Кнопки на странице услуги: «Записаться» во всю ширину, остальные парой */
+  .phero .row.mt-4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .phero .row.mt-4 .btn{width:100%;padding:14px 10px;font-size:.93rem}
+  .phero .row.mt-4 .btn--primary{grid-column:1/-1;padding:17px 20px;font-size:1rem}
+
+  /* Этапы лечения и карточки «Пациентам» — по две в ряд */
+  .g-3,.g-4{grid-template-columns:1fr 1fr}
+  .g-3>:last-child:nth-child(odd),.g-4>:last-child:nth-child(odd){grid-column:1/-1}
+  .g-3 .card,.g-4 .card{padding:16px 14px;border-radius:var(--r-md)}
+  .g-3 .card h4,.g-4 .card h4{font-size:.96rem}
+  .g-4 .card .step__num{width:44px;height:44px;margin:0 0 14px!important;font-size:.84rem}
+
+  /* Галерея «О клинике» — крупные фото лентой */
+  .gallery{gap:10px;padding-block:4px 16px}
+  .gallery>*{flex-basis:84%}
+  .gallery .frame{border-radius:var(--r-lg)}
+
+  /* Цены: поиск во всю ширину, направления — лентой в одну строку */
+  .price-tools{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px;margin-bottom:20px}
+  .search{flex:none;max-width:none}
+  .search input{font-size:16px}
+  .pills{gap:8px;padding-block:2px 6px}
+  .pill{padding:9px 16px;font-size:.85rem}
+  .pricecat{border-radius:var(--r-lg);margin-bottom:12px}
+  .pricecat__head{padding:16px;gap:12px}
+  .pricecat__head h3{font-size:1.02rem}
+  .prow{padding:13px 16px;gap:12px}
+  .prow__name{font-size:.9rem}
+  .prow__ask{font-size:.8rem}
+
+  /* Документы */
+  .prose>div+div{margin-top:30px}
+  .prose h2{font-size:1.25rem;margin-bottom:10px}
+  .prose p,.prose li{font-size:.94rem;line-height:1.7}
+
+  /* ================= CTA ================= */
+  .ctaband{padding:30px 20px 20px;border-radius:var(--r-xl)}
+  .ctaband__inner{gap:22px}
+  .ctaband h2{font-size:1.75rem;margin-bottom:12px}
+  .ctaband p{font-size:.94rem}
+  .ctaband__actions .row .btn{flex:1 0 auto;padding-inline:18px}
+
+  /* ================= ПОДВАЛ ================= */
+  .footer{padding-top:44px;padding-bottom:0}
+  .footer__top{flex-direction:column;align-items:stretch;gap:20px;padding-bottom:28px;margin-bottom:28px}
+  .footer__slogan{font-size:1.7rem}
+  .footer__top .row{display:grid;grid-template-columns:1fr}
+  .footer__top .btn{width:100%}
+  .footer__grid{grid-template-columns:1fr 1fr;gap:30px 16px}
+  .footer__grid>:first-child,.footer__grid>:last-child{grid-column:1/-1}
+  .footer__logo{height:46px;margin-bottom:14px}
+  .footer h4{margin-bottom:14px}
+  .footer__links{gap:10px}
+  .footer__links a{font-size:.88rem}
+  .footer__social{margin-top:18px}
+  .footer__disclaimer{font-size:.74rem;margin-top:30px}
+  .footer__bottom{flex-direction:column;align-items:center;text-align:center;gap:12px;font-size:.8rem}
+}

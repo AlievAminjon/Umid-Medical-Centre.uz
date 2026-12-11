@@ -64,7 +64,8 @@ const STYLES = [
   'src/styles/02-motion.css',
   'src/styles/03-shell.css',
   'src/styles/04-sections.css',
-  'src/styles/05-forms.css'
+  'src/styles/05-forms.css',
+  'src/styles/06-mobile.css'
 ];
 
 const LOCALES = ['ru', 'uz', 'en', 'es', 'fr', 'de'];

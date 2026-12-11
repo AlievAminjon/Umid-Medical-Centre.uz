@@ -68,7 +68,7 @@ export default function aboutPage() {
         titleLines: [esc(t('about.galleryTitle'))],
         lead: t('about.galleryLead')
       })}
-      <div class="grid g-3" data-stagger="90">
+      <div class="grid g-3 gallery" data-stagger="90">
         ${gallery.map((g, i) => `<div data-reveal="rise">
           ${frame(photoKeys[i], { ratio: i === 5 ? '16/9' : '4/3', tag: String(i + 1).padStart(2, '0'), title: g.t, hint: g.d, small: true, shape: 'soft' })}
         </div>`).join('')}
