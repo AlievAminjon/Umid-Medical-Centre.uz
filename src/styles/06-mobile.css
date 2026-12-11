@@ -177,6 +177,10 @@
   .services .svc__price{font-size:.74rem;line-height:1.3}
   .services .svc__arrow{width:30px;height:30px;border-radius:10px}
   .services .svc__arrow svg{width:14px;height:14px}
+  /* Узкие телефоны (360): «Протезирование» — в одну строку, без переноса */
+  @media (max-width:374px){
+    .services .svc:not(.svc--feature) .svc__title{font-size:.93rem}
+  }
 
   /* ================= ТЕХНОЛОГИИ ================= */
   .tech{gap:28px}
