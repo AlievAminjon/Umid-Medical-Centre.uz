@@ -1,7 +1,7 @@
 /* ============================================================
    Ядро: утилиты, i18n, роутинг, SEO
    ============================================================ */
-import { LANGS, DEFAULT_LANG, SITE_URL, CLINIC, SERVICES, DOCTORS, SOCIALS, REVIEW_SOURCES, mapLinks } from '../data/clinic.js';
+import { LANGS, DEFAULT_LANG, SITE_URL, CLINIC, SERVICES, DOCTORS, SOCIALS, REVIEW_SOURCES, BRANCHES, mapLinks } from '../data/clinic.js';
 import { isPlaceholder, doctorName, doctorRole, doctorExperience, doctorLangs, doctorPhoto, pickText } from './content.js';
 import { DICT } from '../i18n/index.js';
 
@@ -239,7 +239,7 @@ function injectJsonLd(route) {
     url: SITE_URL,
     telephone: CLINIC.phone,
     currenciesAccepted: CLINIC.currency,
-    areaServed: [t('common.city'), t('common.region')].map((n) => ({ '@type': 'Place', name: n })),
+    areaServed: [t('common.city'), t('common.city2'), t('common.region')].map((n) => ({ '@type': 'Place', name: n })),
     hasMap: mapLinks.google,
     description: t('seo.pages.home.description'),
     address: {
@@ -262,6 +262,29 @@ function injectJsonLd(route) {
   /* Координаты добавляем только после подтверждения клиникой — не выдумываем точку. */
   if (CLINIC.coords) org.geo = { '@type': 'GeoCoordinates', latitude: CLINIC.coords[0], longitude: CLINIC.coords[1] };
   const nodes = [org];
+  /* Другие филиалы — отдельными точками клиники со своим адресом, ссылкой на карту
+     и связью с основной. Часы работы не указываем, пока клиника их не подтвердила. */
+  BRANCHES.filter((b) => !b.main).forEach((b) => {
+    org.subOrganization = [...(org.subOrganization || []), { '@id': `${SITE_URL}/#clinic-${b.id}` }];
+    nodes.push({
+      '@context': 'https://schema.org',
+      '@type': ['Dentist', 'MedicalClinic', 'LocalBusiness'],
+      '@id': `${SITE_URL}/#clinic-${b.id}`,
+      name: `${CLINIC.name} — ${t(b.city)}`,
+      url: absUrl(state.lang, { page: 'contacts' }),
+      telephone: CLINIC.phone,
+      hasMap: b.map.google,
+      parentOrganization: { '@id': SITE_URL + '/#clinic' },
+      medicalSpecialty: 'Dentistry',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: t(b.street),
+        addressLocality: t(b.city),
+        addressRegion: t('common.region'),
+        addressCountry: 'UZ'
+      }
+    });
+  });
   if (route.page !== 'home') {
     nodes.push({
       '@context': 'https://schema.org',

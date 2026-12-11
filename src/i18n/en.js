@@ -5,6 +5,11 @@ export default {
     street: '21A Bukhara Avenue', city: 'Kogon', region: 'Bukhara Region',
     addressShort: '21A Bukhara Ave, Kogon',
     addressFull: '21A Bukhara Avenue, Kogon, Bukhara Region',
+    /* Second branch, in Bukhara (the main one is the address above) */
+    street2: '266 Bahauddin Naqshband Street', city2: 'Bukhara',
+    addressShort2: '266 Bahauddin Naqshband St, Bukhara',
+    addressFull2: '266 Bahauddin Naqshband Street, Bukhara',
+    branchMain: 'Main branch', branch2: 'Bukhara branch', branchesCities: 'Branches in Kogon and Bukhara',
     hours: '24/7 — around the clock, every day', hoursShort: '24/7',
     book: 'Book', bookLong: 'Book an appointment', bookConsult: 'Book a consultation',
     call: 'Call', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Message us',
@@ -434,7 +439,7 @@ export default {
     labels: { address: 'Address', phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', landmarks: 'Getting here', form: 'Booking form', socials: 'Social media' },
     landmarksTitle: 'Landmarks and parking',
     landmarksText: 'A detailed description of the entrance, parking and the nearest stop will be added by the clinic. If you cannot find the entrance, call us and our receptionist will guide you.',
-    mapNote: 'An exact map pin will appear once the clinic confirms its coordinates. For now you can open the address in your preferred maps service.',
+    mapNote: 'An exact map pin for the main branch will appear once the clinic confirms its coordinates. For now you can open its address in your preferred maps service.',
     openGoogle: 'Open in Google Maps',
     openYandex: 'Open in Yandex Maps',
     formTitle: 'Send a request',
@@ -496,7 +501,7 @@ export default {
       doctors: { title: 'Our dentists — UMID Medical Centre, Kogon', description: 'Specialists at UMID Medical Centre dental clinic: areas of work, education and languages spoken.' },
       reviews: { title: 'Patient reviews — UMID Medical Centre', description: 'Genuine reviews of UMID Medical Centre dental clinic in Kogon and links to external review platforms.' },
       patients: { title: 'For patients: visits, FAQ and documents — UMID Medical Centre', description: 'Preparing for your visit, answers to common questions, payment options and clinic documents at UMID Medical Centre in Kogon.' },
-      contacts: { title: 'Contacts and address — UMID Medical Centre, Kogon', description: '21A Bukhara Avenue, Kogon, Bukhara Region. Phone {phone}, Telegram and WhatsApp. Open 24/7.' },
+      contacts: { title: 'Contacts and addresses — UMID Medical Centre, Kogon and Bukhara', description: 'Two branches: 21A Bukhara Avenue, Kogon and 266 Bahauddin Naqshband Street, Bukhara. Phone {phone}, Telegram and WhatsApp. Open 24/7.' },
       privacy: { title: 'Privacy policy — UMID Medical Centre', description: 'How UMID Medical Centre processes and protects the personal data of patients who submit a request on the website.' },
       terms: { title: 'Terms of service — UMID Medical Centre', description: 'Booking, payment and treatment rules at UMID Medical Centre dental clinic in Kogon.' }
     }

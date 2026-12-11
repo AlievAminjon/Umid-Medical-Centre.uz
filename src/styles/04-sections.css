@@ -879,8 +879,18 @@ a.source:hover{border-color:var(--sky-200);transform:translateY(-2px);box-shadow
   border:1px solid rgba(255,255,255,.9);border-radius:var(--r-md);padding:16px 20px;box-shadow:var(--sh-md);max-width:320px
 }
 .map__card b{font-family:var(--font-display);color:var(--ink);display:block;font-size:1rem;letter-spacing:-.026em}
-.map__card span{font-size:.85rem;color:var(--muted)}
+.map__card span{display:block;font-size:.85rem;color:var(--muted);text-wrap:balance}
 .map__actions{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:9px;flex-wrap:wrap}
+/* Два филиала — две карты-схемы друг под другом, каждая пониже прежней общей.
+   Высоты хватает, чтобы подпись с адресом не наезжала на кнопки и в узкой колонке. */
+.maps{display:grid;gap:clamp(14px,1.4vw,18px)}
+@media (min-width:768px){.maps .map{aspect-ratio:16/8.6;min-height:350px}}
+/* На схеме филиала в Бухаре дороги идут иначе — карты не выглядят копией друг друга */
+.map--bukhara::before{
+  background:
+    linear-gradient(66deg,transparent 54%,rgba(20,98,198,.09) 54.4%,rgba(20,98,198,.09) 57%,transparent 57.4%),
+    linear-gradient(162deg,transparent 30%,rgba(20,98,198,.07) 30.4%,rgba(20,98,198,.07) 33%,transparent 33.4%)
+}
 
 /* ============================ CTA band ============================ */
 .ctaband{

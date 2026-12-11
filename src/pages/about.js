@@ -16,7 +16,7 @@ export default function aboutPage() {
     title: t('about.title'),
     lead: t('about.lead'),
     crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.about') }],
-    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.addressFull'))}`
+    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.branchesCities'))}`
   }) + `
 
   <section class="section">

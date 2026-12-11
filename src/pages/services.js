@@ -8,7 +8,7 @@ export function servicesPage() {
     title: t('services.title'),
     lead: t('services.lead'),
     crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.services') }],
-    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.addressShort'))}`
+    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.branchesCities'))}`
   }) + `
   <section class="section">
     <div class="container container--wide">

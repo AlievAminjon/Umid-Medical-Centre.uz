@@ -16,6 +16,9 @@
 .topline a{color:#fff;font-weight:600;transition:color var(--d-1)}
 .topline a:hover{color:var(--blue-300)}
 .topline__sep{width:1px;height:14px;background:var(--line-dark)}
+/* Адреса двух филиалов длиннее одного: на узком ноутбуке часы из строки убираем —
+   «24/7» и так стоит под телефоном в шапке */
+@media (max-width:1199px){.topline .row>.topline__hours,.topline .row>.topline__hours+.topline__sep{display:none}}
 .is-scrolled .topline{height:0;opacity:0}
 @media (max-width:1023px){.topline{display:none}}
 
