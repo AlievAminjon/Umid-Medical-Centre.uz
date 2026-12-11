@@ -217,7 +217,9 @@ export function createFakeGitHub({ repo = 'owner/site', branch = 'main', token =
   };
 }
 
-/** Начальные файлы из рабочей копии: content/site.json и медиа, которыми управляет админка */
+/** Начальные файлы из рабочей копии: content/site.json и медиа, которыми управляет админка.
+    Для ручной проверки интерфейса на текущих данных; npm run qa:admin сюда не смотрит —
+    у него своя фикстура (tests/fixtures/repo.mjs), не зависящая от правок в админке. */
 export function filesFromDisk(root, dirs = ['content', 'src/assets/photos', 'src/assets/videos', 'src/assets/docs']) {
   const out = {};
   const walk = (rel) => {

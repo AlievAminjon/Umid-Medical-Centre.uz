@@ -3,7 +3,7 @@
    проверяем роутинг (пути, старые хеш-ссылки, file://),
    ленивую загрузку видео, форму записи и функцию api/booking.js
    ============================================================ */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import bookingHandler from './api/booking.js';
@@ -14,7 +14,9 @@ const robots = readFileSync(new URL('./dist/robots.txt', import.meta.url), 'utf8
 const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
 /* Страниц в sitemap: 10 разделов + 8 услуг + видимые врачи — на каждом из 6 языков */
 const ROUTES_PER_LANG = 10 + 8 + content.doctors.filter((d) => d.visible !== false).length;
-const SITE = 'https://umid-medical.uz';
+/* Адрес сайта задаётся в админке (content/site.json) — сборка берёт его оттуда */
+const SITE = content.site.url;
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
 const errors = [];
@@ -134,7 +136,7 @@ if (!/Disallow: \/admin/.test(robots)) fail('ROBOTS: /admin не закрыт');
 if (new Set(locs).size !== locs.length) fail('SITEMAP: повторяющиеся адреса');
 if ((sitemap.match(/<xhtml:link /g) || []).length !== locs.length * 7) fail('SITEMAP: у каждого адреса должно быть 7 hreflang');
 for (const l of locs) if (!l.startsWith(SITE + '/') || l.endsWith('/') || l.includes('#')) fail(`SITEMAP: плохой адрес ${l}`);
-if (!/Sitemap: https:\/\/umid-medical\.uz\/sitemap\.xml/.test(robots)) fail('ROBOTS: нет ссылки на sitemap');
+if (!new RegExp(`^Sitemap: ${escRe(SITE)}/sitemap\\.xml$`, 'm').test(robots)) fail(`ROBOTS: нет ссылки на ${SITE}/sitemap.xml`);
 if (!/Disallow: \/api\//.test(robots)) fail('ROBOTS: /api/ не закрыт');
 
 /* ============================================================
@@ -250,37 +252,79 @@ for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/
 
 /* ============================================================
    7. Видео первого экрана: постер сразу, файл — после загрузки страницы
+   ------------------------------------------------------------
+   Ролики меняют в админке, поэтому ожидания берутся из того, что
+   сейчас лежит в src/assets/videos (по тем же правилам, что в
+   build.mjs): главный ролик — первый по имени, лёгкая версия —
+   <имя>.mobile.<расширение>.
    ============================================================ */
+const VIDEO_RE = /\.(mp4|webm|m4v)$/i;
+const MOBILE_RE = /\.mobile\.(mp4|webm|m4v)$/i;
+const videoDir = new URL('./src/assets/videos/', import.meta.url);
+const videoFiles = existsSync(videoDir) ? readdirSync(videoDir) : [];
+const mainClip = videoFiles.filter((f) => VIDEO_RE.test(f) && !MOBILE_RE.test(f)).sort()[0] || null;
+const mobileClip = mainClip && (videoFiles.find((f) => MOBILE_RE.test(f) && f.replace(MOBILE_RE, '') === mainClip.replace(VIDEO_RE, '')) || null);
+/** video-1.mp4 → /assets/videos/video-1.<хеш>.mp4 */
+const hashedVideoRe = (file) => {
+  const dot = file.lastIndexOf('.');
+  return new RegExp(`^/assets/videos/${escRe(file.slice(0, dot))}\\.[0-9a-f]{8}${escRe(file.slice(dot))}$`);
+};
+const hashedName = (file) => file.replace(/(\.[^.]+)$/, '.<хеш>$1');
+
 {
-  /* Сначала — сразу после отрисовки главной: у <video> ещё нет src */
   const doc = await go(win, '/ru');
   const v0 = doc.querySelector('[data-vslot="0"]');
-  if (v0) {
-    if (v0.getAttribute('src')) fail('VIDEO: src подключён сразу при отрисовке, а должен — позже');
-    if (v0.getAttribute('preload') !== 'none') fail('VIDEO: preload должен быть none до подключения');
-    if (!v0.getAttribute('poster')) fail('VIDEO: нет постера');
-    await wait(300);
-    const src = v0.getAttribute('src') || '';
-    if (!/^\/assets\/videos\/video-1\.[0-9a-f]{8}\.mp4$/.test(src)) fail(`VIDEO: ожидался путь от корня /assets/videos/video-1.<хеш>.mp4, получили "${src}"`);
-  } else fail('VIDEO: на главной нет проигрывателя');
+  if (!mainClip) {
+    /* Роликов нет — первый экран показывает фотографию */
+    if (v0) fail('VIDEO: роликов в src/assets/videos нет, а на главной проигрыватель');
+    if (!doc.querySelector('.hero__player--photo')) fail('VIDEO: роликов нет, а фотографии на первом экране тоже нет');
+  } else {
+    /* Сначала — сразу после отрисовки главной: у <video> ещё нет src */
+    if (v0) {
+      if (v0.getAttribute('src')) fail('VIDEO: src подключён сразу при отрисовке, а должен — позже');
+      if (v0.getAttribute('preload') !== 'none') fail('VIDEO: preload должен быть none до подключения');
+      if (!v0.getAttribute('poster')) fail('VIDEO: нет постера');
+      await wait(300);
+      const src = v0.getAttribute('src') || '';
+      if (!hashedVideoRe(mainClip).test(src)) fail(`VIDEO: ожидался путь от корня /assets/videos/${hashedName(mainClip)}, получили "${src}"`);
+    } else fail('VIDEO: на главной нет проигрывателя');
 
-  /* Телефон → облегчённая версия */
-  const wm = await boot(SITE + '/ru', { media: { '(max-width: 767px)': true } });
-  await wait(300);
-  const vm = wm.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
-  if (!/^\/assets\/videos\/video-1\.mobile\.[0-9a-f]{8}\.mp4$/.test(vm)) fail(`VIDEO MOBILE: получили "${vm}"`);
-  wm.close();
-
-  /* prefers-reduced-motion и Save-Data → только постер */
-  for (const [label, opts] of [['reduced-motion', { media: { '(prefers-reduced-motion: reduce)': true } }], ['save-data', { saveData: true }]]) {
-    const w = await boot(SITE + '/ru', opts);
+    /* Телефон → облегчённая версия, а если её нет — тот же ролик */
+    const wm = await boot(SITE + '/ru', { media: { '(max-width: 767px)': true } });
     await wait(300);
-    const v = w.document.querySelector('[data-vslot="0"]');
-    if (!v || v.getAttribute('src')) fail(`VIDEO ${label}: ролик подключён, а должен остаться постер`);
-    /* Явное нажатие Play всё-таки запускает ролик */
-    click(w, w.document.querySelector('[data-video-toggle]'));
-    await wait();
-    if (!v || !v.getAttribute('src')) fail(`VIDEO ${label}: Play не подключил ролик`);
+    const vm = wm.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
+    const phoneClip = mobileClip || mainClip;
+    if (!hashedVideoRe(phoneClip).test(vm)) fail(`VIDEO MOBILE: ожидался /assets/videos/${hashedName(phoneClip)}, получили "${vm}"`);
+    wm.close();
+
+    /* prefers-reduced-motion и Save-Data → только постер */
+    for (const [label, opts] of [['reduced-motion', { media: { '(prefers-reduced-motion: reduce)': true } }], ['save-data', { saveData: true }]]) {
+      const w = await boot(SITE + '/ru', opts);
+      await wait(300);
+      const v = w.document.querySelector('[data-vslot="0"]');
+      if (!v || v.getAttribute('src')) fail(`VIDEO ${label}: ролик подключён, а должен остаться постер`);
+      /* Явное нажатие Play всё-таки запускает ролик */
+      click(w, w.document.querySelector('[data-video-toggle]'));
+      await wait();
+      if (!v || !v.getAttribute('src')) fail(`VIDEO ${label}: Play не подключил ролик`);
+      w.close();
+    }
+  }
+
+  /* Выбор версии ролика — на снимке предпросмотра, чтобы проверка не зависела
+     от того, есть ли сейчас в репозитории ролики и их лёгкие версии */
+  const CLIP = 'https://example.org/clip.mp4';
+  const CLIP_MOBILE = 'https://example.org/clip.mobile.mp4';
+  const PHONE = { '(max-width: 767px)': true };
+  for (const [label, media, videos, expected] of [
+    ['компьютер', {}, [{ video: CLIP, mobile: CLIP_MOBILE }], CLIP],
+    ['телефон', PHONE, [{ video: CLIP, mobile: CLIP_MOBILE }], CLIP_MOBILE],
+    ['телефон без лёгкой версии', PHONE, [{ video: CLIP }], CLIP]
+  ]) {
+    const w = await boot(SITE + '/ru', { media, before: (window) => { window.__UMID_PREVIEW__ = { videos }; } });
+    await wait(300);
+    const src = w.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
+    if (src !== expected) fail(`VIDEO (${label}): ожидался ${expected}, получили "${src}"`);
     w.close();
   }
 }

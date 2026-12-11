@@ -3,16 +3,13 @@
    Запуск: npm run qa:admin
    ============================================================ */
 import { Readable } from 'node:stream';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
 import handler from '../api/admin.js';
-import { createFakeGitHub, filesFromDisk, gitBlobSha } from './fake-github.mjs';
+import { createFakeGitHub, gitBlobSha } from './fake-github.mjs';
+import { fixtureFiles, fixtureContent, FIXTURE_CONTENT_TEXT, FIXTURE_MEDIA, fakePng } from './fixtures/repo.mjs';
 import { issueSession, verifySession, checkPassword, SESSION_TTL } from '../server/admin/auth.js';
 import { classifyPath, sniffOk, CHUNK_BYTES } from '../server/admin/media.js';
 import { validateContent } from '../src/data/validate.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 let checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) errors.push(msg); };
@@ -31,7 +28,10 @@ delete process.env.ADMIN_SESSION_SECRET;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.TELEGRAM_CHAT_ID;
 
-let gh = createFakeGitHub({ repo: 'owner/site', files: filesFromDisk(root) });
+/* Репозиторий — из фикстуры (tests/fixtures), а не из рабочей копии:
+   настоящие данные и медиа меняют через админку */
+const seeded = fixtureContent();
+let gh = createFakeGitHub({ repo: 'owner/site', files: fixtureFiles() });
 const realFetch = globalThis.fetch;
 globalThis.fetch = (url, init) => gh.fetchFor(API, realFetch)(url, init);
 
@@ -148,11 +148,18 @@ let cookie = '';
    ============================================================ */
 let state;
 {
+  const fixtureCheck = validateContent(seeded);
+  ok(fixtureCheck.ok && JSON.stringify(fixtureCheck.value) === JSON.stringify(seeded),
+    'фикстура tests/fixtures/site.json не проходит проверку данных без изменений — обновите её под src/data/validate.js: ' + JSON.stringify(fixtureCheck.errors));
+
   const r = await call({ op: 'state', cookie });
   state = r.json;
   ok(r.status === 200 && state.content && state.contentSha && state.head === gh.head(), 'state: ' + r.status);
-  ok(state.content.contacts.phone === '+998 95 604 70 10', 'state: данные сайта не прочитаны');
-  ok(state.files['src/assets/videos/video-1.mp4'] && state.files['src/assets/photos/hero.png'], 'state: нет файлов медиа');
+  ok(state.contentSha === gitBlobSha(Buffer.from(FIXTURE_CONTENT_TEXT)) && JSON.stringify(state.content) === JSON.stringify(seeded), 'state: данные сайта не прочитаны');
+  const media = Object.keys(FIXTURE_MEDIA).sort();
+  ok(JSON.stringify(Object.keys(state.files || {}).sort()) === JSON.stringify(media)
+    && media.every((p) => state.files[p].sha === gitBlobSha(FIXTURE_MEDIA[p]) && state.files[p].size === FIXTURE_MEDIA[p].length),
+  'state: список файлов медиа не совпадает с репозиторием: ' + Object.keys(state.files || {}).join(', '));
   ok(!state.files['src/app.js'] && !state.files['package.json'], 'state: в список попали файлы кода');
   ok(state.chunkBytes === CHUNK_BYTES, 'state: размер куска');
 }
@@ -160,7 +167,7 @@ let state;
 /* ============================================================
    5. Загрузка файлов
    ============================================================ */
-const PNG = readFileSync(join(root, 'src/assets/logo-mark.png'));
+const PNG = fakePng('загруженное фото');
 let photoSha, videoChunks = [];
 {
   let r = await call({ op: 'upload', method: 'POST', cookie, params: { kind: 'image', index: '0' }, raw: PNG });
@@ -211,7 +218,9 @@ const codeBefore = gh.files()['src/app.js'];
   const files = gh.files();
   const saved = JSON.parse(files['content/site.json'].toString('utf8'));
   ok(saved.contacts.phone === '+998 90 111 22 33' && saved.socials.instagram === 'https://www.instagram.com/umid.medical/', 'публикация: данные не сохранились/не нормализованы');
-  ok(saved.doctors.length === 5 && saved.doctors[4].visible === true && saved.updatedAt, 'публикация: врач или updatedAt');
+  const added = saved.doctors[saved.doctors.length - 1];
+  ok(saved.doctors.length === seeded.doctors.length + 1 && JSON.stringify(saved.doctors.slice(0, -1)) === JSON.stringify(seeded.doctors)
+    && added.slug === 'xayrulloyev-islom' && added.visible === true && saved.updatedAt && saved.updatedAt !== seeded.updatedAt, 'публикация: врач или updatedAt');
   ok(files['src/assets/photos/facade.webp'] && files['src/assets/photos/facade.webp'].equals(PNG), 'публикация: фото не попало в коммит');
   ok(files['src/assets/videos/video-2.mp4'] && files['src/assets/videos/video-2.mp4'].equals(VIDEO), 'публикация: видео из кусков собрано неверно');
   ok(!files['src/assets/photos/hero.png'], 'публикация: удаление файла не сработало');
@@ -268,7 +277,7 @@ const codeBefore = gh.files()['src/app.js'];
   ok(r.status === 200 && r.json.commit === gh.head(), 'возврат версии: ' + JSON.stringify(r.json));
   const files = gh.files();
   const saved = JSON.parse(files['content/site.json']);
-  ok(!saved.prices.caries, 'возврат: цены должны вернуться к пустым');
+  ok(JSON.stringify(saved.prices) === JSON.stringify(seeded.prices), 'возврат: цены должны вернуться к прежним');
   ok(saved.contacts.phone === '+998 90 111 22 33', 'возврат: данные той версии');
   ok(files['src/app.js'].equals(codeNow), 'возврат не должен трогать код');
   ok(/^Админка: возврат к версии от/.test(gh.commit(gh.head()).message), 'возврат: сообщение коммита');
