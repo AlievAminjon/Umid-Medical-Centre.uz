@@ -93,6 +93,7 @@ async function call(opts) {
    ============================================================ */
 {
   const yes = ['src/assets/photos/facade.webp', 'src/assets/photos/hero.png', 'src/assets/photos/doctors/aliyeva-nigora.webp',
+    'src/assets/photos/service-implantation.webp', 'src/assets/photos/service-whitening.jpg',
     'src/assets/videos/video-1.mp4', 'src/assets/videos/video-4.webm', 'src/assets/videos/video-2.mobile.mp4',
     'src/assets/videos/video-3.webp', 'src/assets/docs/license.pdf', 'src/assets/docs/info.jpg'];
   const no = ['api/admin.js', 'src/app.js', 'package.json', 'vercel.json', 'src/assets/photos/facade.js', 'src/assets/photos/../app.js',
@@ -101,6 +102,8 @@ async function call(opts) {
   yes.forEach((p) => ok(!!classifyPath(p) && !classifyPath(p).deleteOnly, `путь должен быть разрешён: ${p}`));
   no.forEach((p) => ok(!classifyPath(p) || classifyPath(p).deleteOnly, `путь должен быть запрещён: ${p}`));
   ok(classifyPath('src/assets/photos/doctor-1.jpg')?.deleteOnly === true, 'старое место фото врача — только удаление');
+  ok(classifyPath('src/assets/photos/service-surgery.webp')?.kind === 'photo', 'фото карточки услуги — обычное место под фото');
+  ok(classifyPath('src/assets/photos/service-cosmetology.webp')?.kind !== 'photo', 'фото несуществующей услуги не должно приниматься как место под фото');
   const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
   const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypisom0000000000000000')]);
   ok(sniffOk('image', png) && !sniffOk('video', png) && sniffOk('video', mp4) && !sniffOk('image', mp4), 'распознавание типа по первым байтам');
@@ -345,6 +348,11 @@ const codeBefore = gh.files()['src/app.js'];
   const saved = JSON.parse(gh.files()['content/site.json']);
   const again = validateContent(saved);
   ok(again.ok && JSON.stringify(again.value) === JSON.stringify(saved), 'сохранённые данные должны проходить проверку без изменений');
+
+  /* «Главное на фото» для карточек услуг */
+  const svc = validateContent({ ...saved, photos: { 'service-therapy': { pos: '30% 40%' } } });
+  ok(svc.ok && svc.value.photos['service-therapy'].pos === '30% 40%', 'фокус фото карточки услуги должен сохраняться');
+  ok(!validateContent({ ...saved, photos: { 'service-cosmetology': { pos: '50% 50%' } } }).ok, 'фокус фото несуществующей услуги должен отклоняться');
 }
 
 globalThis.fetch = realFetch;

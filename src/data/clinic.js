@@ -92,7 +92,7 @@ export const LANGS = [
 export const DEFAULT_LANG = 'ru';
 
 /** Адрес сайта для canonical, hreflang и sitemap.xml — без слеша на конце */
-export const SITE_URL = siteUrlOf(CONTENT) || 'https://umid-medical.uz';
+export const SITE_URL = siteUrlOf(CONTENT) || 'https://umid-medical-centre.uz';
 
 /* ---------------- Применение данных ---------------- */
 

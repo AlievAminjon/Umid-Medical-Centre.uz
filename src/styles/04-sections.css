@@ -446,23 +446,25 @@
 .svc__arrow svg{width:16px;height:16px}
 .svc:hover .svc__arrow{background:var(--navy);color:#fff;transform:translateX(4px)}
 
-/* Крупная карточка с фотографией */
-.svc--feature{min-height:340px;justify-content:flex-end;color:#fff;border-color:transparent;padding:clamp(24px,2.4vw,34px)}
-.svc--feature .svc__media{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.svc--feature .svc__media .frame{position:absolute;inset:0;border-radius:0;border:0;box-shadow:none}
-.svc--feature::after{
+/* Карточка с фотографией: крупные карточки раскладки (svc--feature) и любая
+   карточка, у которой в админке загружено своё фото услуги. Размер в сетке
+   задаёт раскладка, фото меняет только вид. */
+.svc--photo{min-height:340px;justify-content:flex-end;color:#fff;border-color:transparent;padding:clamp(24px,2.4vw,34px)}
+.svc--photo .svc__media{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.svc--photo .svc__media .frame{position:absolute;inset:0;border-radius:0;border:0;box-shadow:none}
+.svc--photo::after{
   content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(186deg,rgba(4,16,31,.22) 0%,rgba(4,16,31,.44) 42%,rgba(4,16,31,.84) 82%,rgba(4,16,31,.92) 100%)
 }
-.svc--feature .svc__title{color:#fff;font-size:clamp(1.3rem,1.1rem + .7vw,1.7rem)}
-.svc--feature .svc__desc{color:rgba(255,255,255,.82)}
-.svc--feature .svc__foot{border-top-color:var(--line-dark-2)}
-.svc--feature .svc__price{color:rgba(255,255,255,.72)}
-.svc--feature .icon-tile{background:rgba(255,255,255,.14);border-color:var(--line-dark-2);color:#fff;backdrop-filter:blur(10px)}
-.svc--feature .svc__arrow{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(10px)}
-.svc--feature:hover .svc__arrow{background:#fff;color:var(--ink)}
-.svc--feature:hover .svc__media .frame>img,.svc--feature:hover .svc__media .ph-inner{transform:scale(1.06)}
-.svc--feature .svc__media .frame>img,.svc--feature .svc__media .ph-inner{transition:transform 1.1s var(--e-out)}
+.svc--photo .svc__title{color:#fff;font-size:clamp(1.3rem,1.1rem + .7vw,1.7rem)}
+.svc--photo .svc__desc{color:rgba(255,255,255,.82)}
+.svc--photo .svc__foot{border-top-color:var(--line-dark-2)}
+.svc--photo .svc__price{color:rgba(255,255,255,.72)}
+.svc--photo .icon-tile{background:rgba(255,255,255,.14);border-color:var(--line-dark-2);color:#fff;backdrop-filter:blur(10px)}
+.svc--photo .svc__arrow{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(10px)}
+.svc--photo:hover .svc__arrow{background:#fff;color:var(--ink)}
+.svc--photo:hover .svc__media .frame>img,.svc--photo:hover .svc__media .ph-inner{transform:scale(1.06)}
+.svc--photo .svc__media .frame>img,.svc--photo .svc__media .ph-inner{transition:transform 1.1s var(--e-out)}
 
 /* Тёмная минималистичная карточка */
 .svc--dark{background:linear-gradient(158deg,var(--navy-900),var(--ink-950));border-color:transparent;color:var(--on-dark)}

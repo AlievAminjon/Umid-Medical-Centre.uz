@@ -33,6 +33,10 @@ export const PRICE_ITEM_IDS = PRICE_CATEGORIES.flatMap((c) => c.items);
    Ключ слота = имя файла в src/assets/photos/ (facade.webp и т. п.).
    ratio — пропорции рамки на сайте: фото кадрируется по центру
    или по «фокусной точке», которую задают в админке. */
+
+/** Своё фото услуги: 'service-therapy' → src/assets/photos/service-therapy.webp */
+export const servicePhotoKey = (slug) => `service-${slug}`;
+
 export const PHOTO_SLOTS = {
   hero:          '4/4.4',  /* первый экран главной (вертикальное), если нет видео */
   facade:        '4/3',    /* фасад и вход с улицы */
@@ -41,7 +45,10 @@ export const PHOTO_SLOTS = {
   equipment:     '4/3',    /* оборудование, диагностика */
   sterilization: '4/3',    /* стерилизационная */
   team:          '16/9',   /* команда клиники */
-  entrance:      '4/3'     /* вход внутри здания — слот зарезервирован, в вёрстке пока не используется */
+  entrance:      '4/3',    /* вход внутри здания — слот зарезервирован, в вёрстке пока не используется */
+  /* Карточки услуг: фото во всю карточку на главной и в «Услугах», а также
+     на странице услуги. Форма карточки меняется с экраном — 4/3 условно. */
+  ...Object.fromEntries(SERVICE_SLUGS.map((slug) => [servicePhotoKey(slug), '4/3']))
 };
 
 /* ---------------- Документы ----------------

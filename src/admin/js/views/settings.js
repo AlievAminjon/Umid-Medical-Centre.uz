@@ -13,7 +13,7 @@ export default {
     const c = store.content;
     c.site = c.site || {};
 
-    const url = h('input', { class: 'input', value: c.site.url || '', placeholder: 'https://umid-medical.uz', spellcheck: 'false' });
+    const url = h('input', { class: 'input', value: c.site.url || '', placeholder: 'https://umid-medical-centre.uz', spellcheck: 'false' });
     const fUrl = field({ label: 'Адрес сайта', input: url, hint: 'Основной домен сайта. По нему поисковики понимают, какой адрес главный (canonical, sitemap.xml). Меняйте, только когда домен уже подключён в Vercel.' });
     url.addEventListener('input', () => { changeQuiet((d) => { d.site.url = url.value; }); setFieldError(fUrl, errorFor('site.url')); });
     url.addEventListener('blur', () => { const v = normalizeSiteUrl(url.value); if (v && v !== url.value) { url.value = v; changeQuiet((d) => { d.site.url = v; }); setFieldError(fUrl, errorFor('site.url')); } });

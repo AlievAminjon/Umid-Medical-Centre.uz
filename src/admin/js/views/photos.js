@@ -3,19 +3,46 @@ import { h, icon, button, note, toast, confirmDialog, formatBytes, fill } from '
 import { store, change, changeQuiet, putFile, removeFile, findByStem, previewUrl } from '../store.js';
 import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, enableDrop, parsePos } from '../components.js';
 import { processImage } from '../media.js';
-import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS } from '../shared/schema.js';
+import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SERVICE_SLUGS, servicePhotoKey } from '../shared/schema.js';
 
 /* Что за место и где его видно на сайте */
 export const SLOT_INFO = {
   hero: { title: 'Первый экран главной', where: 'Главная, справа от заголовка. Видно, только пока на первом экране нет видео.', orient: 'вертикальное' },
   facade: { title: 'Фасад и вход', where: '«О клинике» — галерея: как найти клинику с улицы.', orient: 'горизонтальное' },
   reception: { title: 'Ресепшен', where: 'Главная (блок «Клиника изнутри») и галерея «О клинике».', orient: 'горизонтальное' },
-  cabinet: { title: 'Кабинет врача', where: 'Главная, карточки услуг, страницы услуг, «О клинике».', orient: 'вертикальное' },
-  equipment: { title: 'Оборудование', where: 'Главная («Клиника изнутри», «Технологии»), карточки услуг, галерея.', orient: 'горизонтальное' },
+  cabinet: { title: 'Кабинет врача', where: 'Главная, «О клинике»; карточка «Терапия» и страницы услуг, пока у них нет своего фото.', orient: 'вертикальное' },
+  equipment: { title: 'Оборудование', where: 'Главная («Клиника изнутри», «Технологии»); карточка «Отбеливание», пока у неё нет своего фото.', orient: 'горизонтальное' },
   sterilization: { title: 'Стерилизационная', where: 'Галерея «О клинике».', orient: 'горизонтальное' },
   team: { title: 'Команда', where: 'Галерея «О клинике» и страница врача, у которого нет своего фото.', orient: 'широкое горизонтальное' }
 };
-const ORDER = ['hero', 'facade', 'reception', 'cabinet', 'equipment', 'sterilization', 'team'];
+/** Фото клиники — в порядке раздела */
+export const CLINIC_SLOTS = ['hero', 'facade', 'reception', 'cabinet', 'equipment', 'sterilization', 'team'];
+
+/** Свои фото карточек услуг ('service-therapy'…) — в порядке карточек на сайте */
+export const SERVICE_SLOTS = SERVICE_SLUGS.map(servicePhotoKey);
+
+/* Что стоит на карточке, пока у услуги нет своего фото: крупные карточки
+   раскладки берут общее фото клиники (SERVICE_LAYOUT в src/components/ui.js),
+   остальные — однотонные */
+const SERVICE_FALLBACK = { therapy: 'cabinet', whitening: 'equipment' };
+
+/** Подписи места: название, где его видно на сайте, ориентация снимка */
+export function slotInfo(key) {
+  if (SLOT_INFO[key]) return SLOT_INFO[key];
+  const slug = SERVICE_SLUGS.find((s) => servicePhotoKey(s) === key) || key;
+  const name = (store.labels && store.labels.services && store.labels.services[slug]) || slug;
+  const fallback = SERVICE_FALLBACK[slug];
+  return {
+    title: name,
+    where: 'Карточка услуги на главной и в разделе «Услуги», а также страница этой услуги.',
+    orient: 'горизонтальное',
+    frame: 'Рамка меняется под экран: от квадрата до 16:9',
+    ratios: ['4/3', '16/9', '1/1', '4/4.4'],
+    empty: !fallback ? 'Сейчас карточка без фото.'
+      : slotPath(fallback) ? `Сейчас на карточке фото «${SLOT_INFO[fallback].title}».` : 'Сейчас на карточке заглушка с логотипом.',
+    removed: 'Карточка услуги вернётся к прежнему виду.'
+  };
+}
 
 export const slotPath = (key) => findByStem(`${MEDIA_DIRS.photos}/${key}`, PHOTO_EXT);
 
@@ -26,7 +53,7 @@ async function upload(key, file, statusEl) {
     /* Старые файлы этого места (другого формата) удаляются */
     Object.keys(store.files).filter((x) => new RegExp(`^${MEDIA_DIRS.photos}/${key}\\.`).test(x)).forEach((x) => removeFile(x));
     putFile(`${MEDIA_DIRS.photos}/${key}.${p.ext}`, p.blob, { name: file.name, width: p.width, height: p.height });
-    toast(`Фото «${SLOT_INFO[key].title}» загружается — оно появится на сайте после публикации`);
+    toast(`Фото «${slotInfo(key).title}» загружается — оно появится на сайте после публикации`);
     if (p.original.width < 1000 && p.original.height < 1000) toast('Фото небольшое — на большом экране может быть нечётким. Лучше от 1600 px.', 'warn', 6000);
   } catch (e) {
     fill(statusEl, h('div', { class: 'field__error' }, e.message));
@@ -34,7 +61,7 @@ async function upload(key, file, statusEl) {
 }
 
 function slotCard(key) {
-  const info = SLOT_INFO[key];
+  const info = slotInfo(key);
   const ratio = PHOTO_SLOTS[key];
   const path = slotPath(key);
   const src = path ? previewUrl(path, { thumb: true }) : null;
@@ -60,7 +87,8 @@ function slotCard(key) {
     h('div', { class: 'photo-card__meta' },
       h('b', {}, info.title),
       h('span', { class: 'muted small' }, info.where),
-      h('span', { class: 'small' }, `Пропорции рамки ${ratio.replace('/', ':')} · ${info.orient}`)),
+      h('span', { class: 'small' }, `${info.frame || `Пропорции рамки ${ratio.replace('/', ':')}`} · ${info.orient}`),
+      !src && info.empty ? h('span', { class: 'muted small' }, info.empty) : null),
     slot,
     status,
     path ? uploadError(path) : null,
@@ -70,14 +98,14 @@ function slotCard(key) {
         size: 'sm', icon: 'target',
         onClick: async () => {
           const full = previewUrl(path) || src;
-          const p = await pickFocus(full, pos, [ratio, '4/3', '1/1', '16/9']);
+          const p = await pickFocus(full, pos, info.ratios || [ratio, '4/3', '1/1', '16/9']);
           if (p) change((c) => { c.photos = c.photos || {}; c.photos[key] = { pos: p }; });
         }
       }) : null,
       src ? button('Удалить', {
         size: 'sm', icon: 'trash', variant: 'ghost',
         onClick: async () => {
-          if (!await confirmDialog(`Убрать фото «${info.title}»? На его месте снова будет аккуратная заглушка.`, { ok: 'Убрать', danger: true })) return;
+          if (!await confirmDialog(`Убрать фото «${info.title}»? ${info.removed || 'На его месте снова будет аккуратная заглушка.'}`, { ok: 'Убрать', danger: true })) return;
           removeFile(path);
           changeQuiet((c) => { if (c.photos) delete c.photos[key]; });
         }
@@ -97,7 +125,11 @@ export default {
       viewHead('Фотографии', 'Каждое фото встаёт на своё место на сайте. Загружайте как есть — админка сама уменьшит снимок, а сайт сделает версии для телефона и компьютера.'),
       h('div', { style: { marginBottom: '16px' } }, note(h('span', {}, 'Сайт обрезает фото под рамку. Если на превью обрезалось важное — нажмите ', h('b', {}, '«Главное на фото»'), ' и отметьте это место. ',
         videos ? 'Фото первого экрана сейчас не видно — на его месте видео.' : ''))),
-      h('div', { class: 'grid grid--auto' }, ORDER.map(slotCard)),
+      h('div', { class: 'grid grid--auto' }, CLINIC_SLOTS.map(slotCard)),
+      h('div', { class: 'view__sub' },
+        h('h2', {}, 'Карточки услуг'),
+        h('p', { class: 'muted' }, 'Своё фото для каждой услуги. Карточка с фото на главной и в разделе «Услуги» выглядит как «Терапия»: снимок на всю карточку, название поверх. Это же фото встанет на страницу услуги. Пока фото нет, карточка остаётся как сейчас.')),
+      h('div', { class: 'grid grid--auto' }, SERVICE_SLOTS.map(slotCard)),
       h('div', { style: { marginTop: '16px' } }, note('Фото врачей загружаются в карточке врача (раздел «Врачи»), обложки роликов — в разделе «Видео».')));
   }
 };
