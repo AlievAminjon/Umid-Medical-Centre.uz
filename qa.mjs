@@ -3,10 +3,11 @@
    проверяем роутинг (пути, старые хеш-ссылки, file://),
    ленивую загрузку видео, форму записи и функцию api/booking.js
    ============================================================ */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import bookingHandler from './api/booking.js';
+import { normalizeSiteUrl } from './src/data/validate.js';
 
 const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8');
 const sitemap = readFileSync(new URL('./dist/sitemap.xml', import.meta.url), 'utf8');
@@ -14,7 +15,9 @@ const robots = readFileSync(new URL('./dist/robots.txt', import.meta.url), 'utf8
 const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
 /* Страниц в sitemap: 10 разделов + 8 услуг + видимые врачи — на каждом из 6 языков */
 const ROUTES_PER_LANG = 10 + 8 + content.doctors.filter((d) => d.visible !== false).length;
-const SITE = 'https://umid-medical.uz';
+/* Адрес сайта меняют в админке («Настройки») — берём его из content/site.json
+   так же, как сборка: https://домен без слеша на конце */
+const SITE = normalizeSiteUrl(content.site?.url);
 const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
 const errors = [];
@@ -134,7 +137,7 @@ if (!/Disallow: \/admin/.test(robots)) fail('ROBOTS: /admin не закрыт');
 if (new Set(locs).size !== locs.length) fail('SITEMAP: повторяющиеся адреса');
 if ((sitemap.match(/<xhtml:link /g) || []).length !== locs.length * 7) fail('SITEMAP: у каждого адреса должно быть 7 hreflang');
 for (const l of locs) if (!l.startsWith(SITE + '/') || l.endsWith('/') || l.includes('#')) fail(`SITEMAP: плохой адрес ${l}`);
-if (!/Sitemap: https:\/\/umid-medical\.uz\/sitemap\.xml/.test(robots)) fail('ROBOTS: нет ссылки на sitemap');
+if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail('ROBOTS: нет ссылки на sitemap');
 if (!/Disallow: \/api\//.test(robots)) fail('ROBOTS: /api/ не закрыт');
 
 /* ============================================================
@@ -252,24 +255,50 @@ for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/
    7. Видео первого экрана: постер сразу, файл — после загрузки страницы
    ============================================================ */
 {
+  const PHONE = { '(max-width: 767px)': true };
+
   /* Сначала — сразу после отрисовки главной: у <video> ещё нет src */
   const doc = await go(win, '/ru');
   const v0 = doc.querySelector('[data-vslot="0"]');
+  let desktopSrc = '';
   if (v0) {
     if (v0.getAttribute('src')) fail('VIDEO: src подключён сразу при отрисовке, а должен — позже');
     if (v0.getAttribute('preload') !== 'none') fail('VIDEO: preload должен быть none до подключения');
     if (!v0.getAttribute('poster')) fail('VIDEO: нет постера');
     await wait(300);
-    const src = v0.getAttribute('src') || '';
-    if (!/^\/assets\/videos\/video-1\.[0-9a-f]{8}\.mp4$/.test(src)) fail(`VIDEO: ожидался путь от корня /assets/videos/video-1.<хеш>.mp4, получили "${src}"`);
+    desktopSrc = v0.getAttribute('src') || '';
+    if (!/^\/assets\/videos\/video-1\.[0-9a-f]{8}\.mp4$/.test(desktopSrc)) fail(`VIDEO: ожидался путь от корня /assets/videos/video-1.<хеш>.mp4, получили "${desktopSrc}"`);
   } else fail('VIDEO: на главной нет проигрывателя');
 
-  /* Телефон → облегчённая версия */
-  const wm = await boot(SITE + '/ru', { media: { '(max-width: 767px)': true } });
+  /* Телефон → облегчённая версия video-1.mobile.*, если она есть в исходниках.
+     Её убирают в админке («Видео»), а при замене ролика она удаляется сама —
+     тогда телефон получает тот же полный ролик, что и компьютер. */
+  const light = readdirSync(new URL('./src/assets/videos/', import.meta.url)).find((f) => /^video-1\.mobile\.(mp4|webm|m4v)$/i.test(f));
+  const wm = await boot(SITE + '/ru', { media: PHONE });
   await wait(300);
   const vm = wm.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
-  if (!/^\/assets\/videos\/video-1\.mobile\.[0-9a-f]{8}\.mp4$/.test(vm)) fail(`VIDEO MOBILE: получили "${vm}"`);
+  if (light) {
+    const ext = light.split('.').pop();
+    if (!new RegExp(`^/assets/videos/video-1\\.mobile\\.[0-9a-f]{8}\\.${ext}$`).test(vm)) fail(`VIDEO MOBILE: есть ${light} — ожидался путь /assets/videos/video-1.mobile.<хеш>.${ext}, получили "${vm}"`);
+  } else if (!desktopSrc || vm !== desktopSrc) fail(`VIDEO MOBILE: облегчённой версии нет — ожидался полный ролик "${desktopSrc}", получили "${vm}"`);
   wm.close();
+
+  /* Само переключение — на снимке предпросмотра с явными адресами (тот же
+     механизм, что в разделе 10): проверяется при любых роликах в репозитории */
+  const FULL = 'https://example.org/video-1.mp4';
+  const LIGHT = 'https://example.org/video-1.mobile.mp4';
+  for (const [label, media, mobile, want] of [
+    ['телефон', PHONE, { url: LIGHT }, LIGHT],
+    ['компьютер', {}, { url: LIGHT }, FULL],
+    ['телефон без облегчённой версии', PHONE, null, FULL]
+  ]) {
+    const snap = { videos: [{ video: { url: FULL }, mobile, poster: null, type: 'video/mp4' }] };
+    const w = await boot(SITE + '/ru', { media, before: (window) => { window.__UMID_PREVIEW__ = snap; } });
+    await wait(300);
+    const got = w.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
+    if (got !== want) fail(`VIDEO MOBILE (предпросмотр, ${label}): ожидался "${want}", получили "${got}"`);
+    w.close();
+  }
 
   /* prefers-reduced-motion и Save-Data → только постер */
   for (const [label, opts] of [['reduced-motion', { media: { '(prefers-reduced-motion: reduce)': true } }], ['save-data', { saveData: true }]]) {
