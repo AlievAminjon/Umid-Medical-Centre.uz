@@ -4,6 +4,7 @@
 import { icon, iconFilled } from '../lib/icons.js';
 import { esc, t, href, initials, priceFrom } from '../lib/core.js';
 import { CLINIC, PHOTOS, SERVICES } from '../data/clinic.js';
+import { servicePhotoKey } from '../data/schema.js';
 import { LOGO_MARK, PHOTO_FILES } from '../lib/assets.js';
 import { photoImg } from '../lib/content.js';
 
@@ -130,17 +131,26 @@ export const avatar = (name) => name
 export const stars = (n = 0, max = 5) =>
   `<span class="stars ${n ? '' : 'stars--empty'}" aria-hidden="true">${Array.from({ length: max }, (_, i) => iconFilled('star', n && i >= Math.round(n) ? 'is-off' : '')).join('')}</span>`;
 
+/** Своё фото услуги, если оно загружено (админка → «Фотографии» → «Карточки услуг»):
+ *  ключ слота 'service-therapy' или null */
+export const servicePhoto = (slug) => (PHOTO_FILES[servicePhotoKey(slug)] ? servicePhotoKey(slug) : null);
+
 /* ---------- Service card ----------
    Раскладка задаётся данными (span/вариант), а не вёрсткой:
-   editorial-сетка перестраивается изменением одного массива. */
+   editorial-сетка перестраивается изменением одного массива.
+   Фото: своё фото услуги делает фотографической любую карточку
+   (размер в сетке остаётся прежним); без него крупные карточки
+   раскладки (feature) берут общее фото клиники, остальные — однотонные. */
 export function svcCard(slug, opts = {}) {
   const o = typeof opts === 'number' ? { } : opts;
   const s = SERVICES.find((x) => x.slug === slug);
   const price = priceFrom(s?.price);
   const variant = o.variant || 'plain';
-  const cls = ['svc', variant !== 'plain' ? `svc--${variant}` : ''].filter(Boolean).join(' ');
-  const media = variant === 'feature'
-    ? `<div class="svc__media">${frame(o.photo || 'cabinet', { fill: true, quiet: true, title: t(`services.items.${slug}.name`) })}</div>`
+  const photo = servicePhoto(slug) || (variant === 'feature' ? o.photo || 'cabinet' : null);
+  const cls = ['svc', variant === 'feature' ? 'svc--feature' : '', photo ? 'svc--photo' : variant !== 'plain' ? `svc--${variant}` : '']
+    .filter(Boolean).join(' ');
+  const media = photo
+    ? `<div class="svc__media">${frame(photo, { fill: true, quiet: true, title: t(`services.items.${slug}.name`) })}</div>`
     : '';
   return `<a class="${cls}" href="${href('services', slug)}" style="--span:${o.span || 4}" data-reveal="${o.reveal || 'rise'}">
     ${media}

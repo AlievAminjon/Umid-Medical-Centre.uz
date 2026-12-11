@@ -431,7 +431,12 @@ win.close();
     { id: 'r2', author: 'Aziz', rating: 4, text: 'Yaxshi', source: 'yandex', date: '2026-11-01' }
   ];
   filled.reviewSources.google = 'https://maps.google.com/?cid=1';
-  const snap = { content: filled, photos: { 'doctors/xayrulloyev-islom': { url: 'https://example.org/doc.webp' } }, docs: { license: { url: 'https://example.org/license.pdf' } } };
+  filled.photos = { ...(filled.photos || {}), 'service-implantation': { pos: '30% 40%' } };
+  const snap = {
+    content: filled,
+    photos: { 'doctors/xayrulloyev-islom': { url: 'https://example.org/doc.webp' }, 'service-implantation': { url: 'https://example.org/implant.webp' } },
+    docs: { license: { url: 'https://example.org/license.pdf' } }
+  };
   const YEARS = { ru: '12 лет', uz: '12 yil', en: '12 years', es: '12 años', fr: '12 ans', de: '12 Jahre' };
 
   for (const l of LANGS) {
@@ -475,6 +480,25 @@ win.close();
     checkPage(w, `filled ${l} home`, { expectCanonical: `${SITE}/${l}` });
     const svc = [...w.document.querySelectorAll('.svc__price')].map((x) => x.textContent);
     if (!svc.some((x) => /150/.test(x))) fail(`FILLED ${l}: нет цены «от» на карточке услуги`);
+
+    /* Свои фото карточек услуг: карточка с фото — фотографическая, размер в сетке прежний */
+    const card = (slug) => w.document.querySelector(`#services a.svc[href$="/services/${slug}"]`);
+    const implant = card('implantation');
+    const implantImg = implant && implant.querySelector('.svc__media img[src="https://example.org/implant.webp"]');
+    if (!implant || !implant.classList.contains('svc--photo') || !implantImg) fail(`FILLED ${l}: на карточке «Имплантация» нет своего фото`);
+    else if (!/object-position:\s*30% 40%/.test(implantImg.getAttribute('style') || '')) fail(`FILLED ${l}: у фото карточки услуги не учтена главная точка`);
+    if (implant && implant.classList.contains('svc--feature')) fail(`FILLED ${l}: карточка с фото не должна менять размер в сетке`);
+    const ortho = card('orthodontics');
+    if (!ortho || ortho.classList.contains('svc--photo') || ortho.querySelector('.svc__media')) fail(`FILLED ${l}: карточка без фото стала фотографической`);
+    if (!card('surgery') || !card('surgery').classList.contains('svc--dark')) fail(`FILLED ${l}: тёмная карточка без фото потеряла свой вид`);
+    const therapy = card('therapy');
+    if (!therapy || !therapy.classList.contains('svc--feature') || !therapy.classList.contains('svc--photo')) fail(`FILLED ${l}: крупная карточка «Терапия» потеряла фото-вид`);
+
+    await go(w, `/${l}/services/implantation`);
+    checkPage(w, `filled ${l} service photo`, { expectCanonical: `${SITE}/${l}/services/implantation` });
+    if (!w.document.querySelector('.split img[src="https://example.org/implant.webp"]')) fail(`FILLED ${l}: на странице услуги нет её фото`);
+    await go(w, `/${l}/services/orthodontics`);
+    if (w.document.querySelector('.split img[src="https://example.org/implant.webp"]')) fail(`FILLED ${l}: чужое фото услуги на странице «Ортодонтия»`);
     w.close();
   }
 }

@@ -1,7 +1,7 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, tl, href, priceFrom } from '../lib/core.js';
 import { SERVICES, RELATED, CLINIC } from '../data/clinic.js';
-import { btn, bookBtn, secHead, frame, servicesGrid, accordion, pageHero, ctaBand, note, chip, crumbs, maskLines } from '../components/ui.js';
+import { btn, bookBtn, secHead, frame, servicesGrid, servicePhoto, accordion, pageHero, ctaBand, note, chip, crumbs, maskLines } from '../components/ui.js';
 
 export function servicesPage() {
   return pageHero({
@@ -70,7 +70,7 @@ export function servicePage(slug) {
           </ul>
         </div>
         <div data-reveal="clip">
-          ${frame('cabinet', { ratio: '4/4.4', tag: 'service', title: name, hint: t('about.galleryLead') })}
+          ${frame(servicePhoto(slug) || 'cabinet', { ratio: '4/4.4', tag: 'service', title: name, hint: t('about.galleryLead') })}
         </div>
       </div>
     </div>

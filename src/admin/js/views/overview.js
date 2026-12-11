@@ -2,7 +2,7 @@
 import { h, icon, button, formatDate, plural } from '../dom.js';
 import { store, changedSections, sectionName } from '../store.js';
 import { viewHead } from '../components.js';
-import { slotPath, SLOT_INFO } from './photos.js';
+import { slotPath, slotInfo, CLINIC_SLOTS, SERVICE_SLOTS } from './photos.js';
 import { doctorPhotoPath } from './doctors.js';
 import { VIDEO_SLOTS } from '../shared/schema.js';
 
@@ -17,9 +17,14 @@ function checklist() {
   const noPhoto = real.filter((d) => !doctorPhotoPath(d.slug)).length;
   add(real.length > 0 && !ph, 'Врачи', ph ? `${ph} ${plural(ph, 'карточка-заготовка', 'карточки-заготовки', 'карточек-заготовок')} без данных` : real.length ? `${real.length} ${plural(real.length, 'врач', 'врача', 'врачей')}${noPhoto ? `, без фото: ${noPhoto}` : ''}` : 'Добавьте врачей клиники', 'doctors');
 
-  const slots = Object.keys(SLOT_INFO).filter((k) => k !== 'hero');
+  const slots = CLINIC_SLOTS.filter((k) => k !== 'hero');
   const empty = slots.filter((k) => !slotPath(k));
-  add(!empty.length, 'Фотографии клиники', empty.length ? `Пустых мест: ${empty.length} из ${slots.length} (${empty.map((k) => SLOT_INFO[k].title.toLowerCase()).join(', ')})` : 'Все места заполнены', 'photos');
+  add(!empty.length, 'Фотографии клиники', empty.length ? `Пустых мест: ${empty.length} из ${slots.length} (${empty.map((k) => slotInfo(k).title.toLowerCase()).join(', ')})` : 'Все места заполнены', 'photos');
+
+  const noSvcPhoto = SERVICE_SLOTS.filter((k) => !slotPath(k));
+  add(!noSvcPhoto.length, 'Фото услуг', !noSvcPhoto.length ? 'У всех карточек услуг есть фото'
+    : noSvcPhoto.length === SERVICE_SLOTS.length ? 'Пока нет — карточки услуг без своих фото'
+      : `Без фото: ${noSvcPhoto.map((k) => slotInfo(k).title.toLowerCase()).join(', ')}`, 'photos');
 
   const videos = Array.from({ length: VIDEO_SLOTS }, (_, i) => i + 1).filter((n) => Object.keys(store.files).some((p) => new RegExp(`/videos/video-${n}\\.(mp4|webm)$`).test(p))).length;
   add(videos > 0, 'Видео первого экрана', videos ? `${videos} из ${VIDEO_SLOTS}${videos < VIDEO_SLOTS ? ' — можно добавить ещё миниатюры' : ''}` : 'Роликов нет — на первом экране фото', 'videos');
