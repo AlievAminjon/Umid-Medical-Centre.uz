@@ -27,15 +27,10 @@ export default {
       titleB: 'sourire',
       titleC: 'chaque jour',
       lead: 'Des soins modernes, une approche honnête et du confort pour les adultes comme pour les enfants.',
-      facts: [
-        { t: '24/7', d: 'Accueil 24h/24, tous les jours' },
-        { t: 'Kogon, 21A av. de Boukhara', d: 'À proximité du centre-ville' },
-        { t: '{phone}', d: 'Le secrétariat vous répond' }
-      ],
       stats: [
         { t: '24/7', d: 'Accueil 24h/24, tous les jours de la semaine' },
         { t: '30+', d: 'Des médecins qualifiés et des spécialistes expérimentés' },
-        { t: '11K+', d: 'Des patients satisfaits et des résultats fiables' }
+        { t: '25\u202f000+', d: 'Des patients satisfaits et des résultats fiables', count: 25000 }
       ],
       floatA: { b: '24 heures sur 24', s: 'Ouvert 24h/24, 7 jours sur 7' },
       floatB: { b: 'Un plan clair', s: 'Le coût est convenu avant les soins' },
@@ -43,12 +38,6 @@ export default {
       videoLabel: 'Vidéo de la clinique',
       scroll: 'Faites défiler'
     },
-    trust: [
-      { t: '24/7', d: 'Accueil continu — vous pouvez venir la nuit également' },
-      { t: 'Dentisterie moderne', d: 'Diagnostic, soins et prévention au même endroit' },
-      { t: 'Une équipe de spécialistes', d: 'Soins conservateurs, chirurgie, orthodontie, enfants' },
-      { t: 'Prise de rendez-vous simple', d: 'Telegram, WhatsApp, téléphone ou formulaire du site' }
-    ],
     services: {
       eyebrow: 'Nos domaines',
       title: 'Les soins de la clinique',

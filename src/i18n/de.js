@@ -27,15 +27,10 @@ export default {
       titleB: 'Lächeln',
       titleC: 'jeden Tag',
       lead: 'Moderne Behandlung, ein ehrlicher Umgang und Komfort für Erwachsene und Kinder.',
-      facts: [
-        { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
-        { t: 'Kogon, Buchara-Prospekt 21A', d: 'In der Nähe des Stadtzentrums' },
-        { t: '{phone}', d: 'Die Rezeption ist erreichbar' }
-      ],
       stats: [
         { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
         { t: '30+', d: 'Qualifizierte Ärzte und erfahrene Fachkräfte' },
-        { t: '11K+', d: 'Zufriedene Patienten und verlässliche Ergebnisse' }
+        { t: '25.000+', d: 'Zufriedene Patienten und verlässliche Ergebnisse', count: 25000 }
       ],
       floatA: { b: 'Rund um die Uhr', s: '24 Stunden an 7 Tagen die Woche geöffnet' },
       floatB: { b: 'Ein klarer Plan', s: 'Kosten werden vor der Behandlung abgestimmt' },
@@ -43,12 +38,6 @@ export default {
       videoLabel: 'Video über die Klinik',
       scroll: 'Nach unten scrollen'
     },
-    trust: [
-      { t: '24/7', d: 'Durchgehende Versorgung — Sie können auch nachts kommen' },
-      { t: 'Moderne Zahnmedizin', d: 'Diagnostik, Behandlung und Prophylaxe an einem Ort' },
-      { t: 'Ein Team von Fachleuten', d: 'Konservierende Therapie, Chirurgie, Kieferorthopädie, Kinder' },
-      { t: 'Einfache Terminvergabe', d: 'Telegram, WhatsApp, Telefon oder das Formular auf der Website' }
-    ],
     services: {
       eyebrow: 'Fachbereiche',
       title: 'Leistungen der Klinik',

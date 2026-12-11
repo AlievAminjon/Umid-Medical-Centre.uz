@@ -86,7 +86,6 @@ const MODULES = [
   'src/components/booking.js',
   /* Секции — независимые блоки, из которых собираются страницы */
   'src/sections/hero.js',
-  'src/sections/trust.js',
   'src/sections/about-band.js',
   'src/sections/services-grid.js',
   'src/sections/technology.js',

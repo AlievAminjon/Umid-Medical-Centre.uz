@@ -27,15 +27,10 @@ export default {
       titleB: 'smile',
       titleC: 'every day',
       lead: 'Modern treatment, an honest approach and comfort for adults and children alike.',
-      facts: [
-        { t: '24/7', d: 'Round-the-clock care, every day' },
-        { t: 'Kogon, 21A Bukhara Ave', d: 'Close to the city centre' },
-        { t: '{phone}', d: 'Our receptionist is available' }
-      ],
       stats: [
         { t: '24/7', d: 'Round-the-clock care, every day of the week' },
         { t: '30+', d: 'Qualified doctors and experienced specialists' },
-        { t: '11K+', d: 'Happy patients and results they can rely on' }
+        { t: '25,000+', d: 'Happy patients and results they can rely on', count: 25000 }
       ],
       floatA: { b: 'Around the clock', s: 'Open 24 hours, 7 days a week' },
       floatB: { b: 'A clear plan', s: 'Costs agreed before treatment' },
@@ -43,12 +38,6 @@ export default {
       videoLabel: 'Clinic video',
       scroll: 'Scroll down'
     },
-    trust: [
-      { t: '24/7', d: 'Round-the-clock care — you can come at night too' },
-      { t: 'Modern dentistry', d: 'Diagnostics, treatment and prevention in one place' },
-      { t: 'A team of specialists', d: 'Therapy, surgery, orthodontics, paediatric care' },
-      { t: 'Easy booking', d: 'Telegram, WhatsApp, phone or the form on this site' }
-    ],
     services: {
       eyebrow: 'Our fields',
       title: 'Clinic services',

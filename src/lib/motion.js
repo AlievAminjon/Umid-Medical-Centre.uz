@@ -21,6 +21,7 @@ let revealTimer = null;
 function showNow(el) {
   el.classList.add('in');
   if (revealObserver) revealObserver.unobserve(el);
+  startCountsIn(el);
 }
 
 /** Раздаём задержки каскада внутри группы [data-stagger]. */
@@ -124,6 +125,103 @@ export function initRails(root = document) {
     }, { rootMargin: '0px 0px -18% 0px', threshold: 0.2 });
   }
   rails.forEach((r) => railObserver.observe(r));
+}
+
+/* ---------------- Счётчики: число «набегает» с нуля ----------------
+   Разметка: <b data-count="25000"><span class="sr-only">25 000+</span>
+   <span class="count" aria-hidden="true">25 000+</span></b>. Итоговый текст уже на месте;
+   здесь он на время подменяется бегущими цифрами в том же формате (пробел/точка/запятая —
+   по языку страницы) и возвращается в конце. Ширина держится по итоговому числу,
+   поэтому соседний текст не ездит. Счёт начинается, когда проявляется карточка с числом
+   (reveal); без анимации (reduce motion) сразу виден итог. */
+let countObserver = null;
+const COUNT_MS = 2000;
+
+/** Задержка появления: сумма --rd у самого числа и у раскрывающихся родителей */
+function revealDelayOf(el) {
+  let ms = 0;
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    if (n.hasAttribute && n.hasAttribute('data-reveal')) ms += parseFloat(n.style.getPropertyValue('--rd')) || 0;
+  }
+  return ms;
+}
+
+/** Все раскрывающиеся родители числа уже показаны */
+function revealedChain(el) {
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    if (n.hasAttribute && n.hasAttribute('data-reveal') && !n.classList.contains('in')) return false;
+  }
+  return true;
+}
+
+function runCount(el) {
+  const out = el.querySelector('.count');
+  const { finalText, pre, post, target, fmt } = el._count || {};
+  if (!out || !finalText) return;
+  const t0 = performance.now();
+  const frame = (now) => {
+    const p = Math.min(1, (now - t0) / COUNT_MS);
+    /* Быстрый разбег и мягкое торможение у финиша */
+    const e = p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
+    if (p < 1) {
+      out.textContent = pre + fmt.format(Math.round(target * e)) + post;
+      requestAnimationFrame(frame);
+    } else {
+      out.textContent = finalText;
+      el.style.minWidth = '';
+      el.classList.remove('is-counting');
+      el.classList.add('is-counted');
+    }
+  };
+  requestAnimationFrame(frame);
+}
+
+function startCount(el) {
+  if (!el._count || el._count.started) return;
+  el._count.started = true;
+  /* Стартуем, когда карточка уже проявляется */
+  setTimeout(() => runCount(el), revealDelayOf(el) + 250);
+}
+
+/** Блок раскрылся — запускаем счётчики, которые в нём теперь видны */
+function startCountsIn(root) {
+  if (!root.querySelectorAll) return;
+  const list = Array.from(root.querySelectorAll('[data-count].is-counting'));
+  if (root.matches && root.matches('[data-count].is-counting')) list.push(root);
+  list.forEach((el) => { if (revealedChain(el)) startCount(el); });
+}
+
+/** Готовит счётчики: ставит «0», держит ширину. Вызывать до initMotion. */
+export function initCounters(root = document) {
+  const items = Array.from(root.querySelectorAll('[data-count]'));
+  if (!items.length || prefersReducedMotion() || !('IntersectionObserver' in window)
+    || typeof requestAnimationFrame !== 'function' || typeof Intl === 'undefined') return;
+  items.forEach((el) => {
+    const out = el.querySelector('.count');
+    const target = Number(el.dataset.count);
+    if (!out || !(target > 0) || el._count) return;
+    const finalText = out.textContent;
+    const m = finalText.match(/^(\D*?)(\d[\d\s.,]*\d|\d)(\D*)$/);
+    if (!m) return;
+    let fmt;
+    try { fmt = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 0 }); } catch { return; }
+    el._count = { finalText, pre: m[1], post: m[3], target, fmt, started: false };
+    const w = Math.max(out.getBoundingClientRect().width, parseFloat(getComputedStyle(el).minWidth) || 0);
+    if (w) el.style.minWidth = `${Math.ceil(w)}px`;
+    out.textContent = m[1] + fmt.format(0) + m[3];
+    el.classList.add('is-counting');
+    if (el.parentElement && el.parentElement.closest('[data-reveal]')) {
+      /* Запустит раскрытие карточки (showNow); если она уже раскрыта — сразу */
+      if (revealedChain(el)) startCount(el);
+    } else {
+      if (!countObserver) {
+        countObserver = new IntersectionObserver((entries) => {
+          entries.forEach((en) => { if (en.isIntersecting) { countObserver.unobserve(en.target); startCount(en.target); } });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+      }
+      countObserver.observe(el);
+    }
+  });
 }
 
 /* ---------------- Параллакс от курсора ---------------- */
@@ -232,6 +330,7 @@ export function hideLoader() {
 
 /* ---------------- Полный запуск после рендера страницы ---------------- */
 export function runPageMotion(root = document) {
+  initCounters(root);
   initMotion(root);
   initRails(root);
   initParallax(root);

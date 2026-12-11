@@ -27,15 +27,10 @@ export default {
       titleB: 'tabassumingiz',
       titleC: 'haqida g‘amxo‘rlik',
       lead: 'Zamonaviy davolash, halol yondashuv hamda kattalar va bolalar uchun qulaylik.',
-      facts: [
-        { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
-        { t: 'Kogon, Buxoro shoh ko‘chasi, 21A', d: 'Shahar markaziga yaqin' },
-        { t: '{phone}', d: 'Administrator aloqada' }
-      ],
       stats: [
         { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
         { t: '30+', d: 'Malakali shifokor va tajribali mutaxassislar' },
-        { t: '11K+', d: 'Xursand bemorlar va ishonchli natijalar' }
+        { t: '25\u00a0000+', d: 'Xursand bemorlar va ishonchli natijalar', count: 25000 }
       ],
       floatA: { b: 'Kecha-yu kunduz', s: 'Haftaning 7 kuni, 24 soat qabul' },
       floatB: { b: 'Tushunarli reja', s: 'Narxni davolashdan oldin kelishamiz' },
@@ -43,12 +38,6 @@ export default {
       videoLabel: 'Klinika haqida video',
       scroll: 'Pastga suring'
     },
-    trust: [
-      { t: '24/7', d: 'Kecha-yu kunduz qabul — tunda ham murojaat qilish mumkin' },
-      { t: 'Zamonaviy stomatologiya', d: 'Tashxis, davolash va profilaktika bir joyda' },
-      { t: 'Mutaxassislar jamoasi', d: 'Terapiya, jarrohlik, ortodontiya, bolalar qabuli' },
-      { t: 'Qulay yozilish', d: 'Telegram, WhatsApp, telefon yoki saytdagi shakl' }
-    ],
     services: {
       eyebrow: 'Yo‘nalishlar',
       title: 'Klinika xizmatlari',

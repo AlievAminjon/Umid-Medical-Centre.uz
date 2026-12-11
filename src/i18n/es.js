@@ -27,15 +27,10 @@ export default {
       titleB: 'sonrisa',
       titleC: 'cada día',
       lead: 'Tratamiento moderno, un enfoque honesto y comodidad para adultos y niños.',
-      facts: [
-        { t: '24/7', d: 'Atención las 24 horas, todos los días' },
-        { t: 'Kogon, Av. Bujará 21A', d: 'Cerca del centro de la ciudad' },
-        { t: '{phone}', d: 'Recepción siempre disponible' }
-      ],
       stats: [
         { t: '24/7', d: 'Atención las 24 horas, todos los días' },
         { t: '30+', d: 'Médicos cualificados y especialistas con experiencia' },
-        { t: '11K+', d: 'Pacientes satisfechos y resultados fiables' }
+        { t: '25.000+', d: 'Pacientes satisfechos y resultados fiables', count: 25000 }
       ],
       floatA: { b: 'Las 24 horas', s: 'Abierto 24 horas, 7 días a la semana' },
       floatB: { b: 'Un plan claro', s: 'El coste se acuerda antes del tratamiento' },
@@ -43,12 +38,6 @@ export default {
       videoLabel: 'Vídeo de la clínica',
       scroll: 'Desplázate'
     },
-    trust: [
-      { t: '24/7', d: 'Atención continua: también puedes venir de noche' },
-      { t: 'Odontología moderna', d: 'Diagnóstico, tratamiento y prevención en un mismo lugar' },
-      { t: 'Equipo de especialistas', d: 'Conservadora, cirugía, ortodoncia y odontopediatría' },
-      { t: 'Cita fácil', d: 'Telegram, WhatsApp, teléfono o el formulario de la web' }
-    ],
     services: {
       eyebrow: 'Especialidades',
       title: 'Servicios de la clínica',

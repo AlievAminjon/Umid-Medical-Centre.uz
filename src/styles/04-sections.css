@@ -134,7 +134,7 @@
 .hero__cta .btn--lg{padding-inline:28px}
 @media (max-width:459px){.hero__cta{gap:10px}.hero__cta .btn{flex:1 1 100%}}
 
-/* Три компактные карточки под кнопками: 24/7 · 30+ · 11K+ */
+/* Три компактные карточки под кнопками: 24/7 · 30+ · 25 000+ (последняя «набегает» с нуля) */
 .hero__stats{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(9px,.9vw,14px);margin-top:clamp(26px,3vw,40px)
@@ -156,6 +156,9 @@
   -webkit-background-clip:text;background-clip:text;color:transparent
 }
 .hero__stat span{display:block;margin-top:7px;font-size:.76rem;line-height:1.45;color:var(--muted)}
+.hero__stat b span{display:inline;margin:0;font-size:inherit;line-height:inherit;color:inherit}
+/* Пока цифры бегут — одинаковой ширины, чтобы «+» не дрожал */
+.hero__stat .is-counting .count{font-variant-numeric:tabular-nums}
 @media (max-width:519px){
   .hero__stats{grid-template-columns:1fr}
   .hero__stat{display:flex;align-items:baseline;gap:12px}
@@ -349,69 +352,11 @@
   .hero__float-in{animation:none!important;box-shadow:var(--sh-sm);background:#fff;border-color:var(--line);padding:13px 16px}
 }
 
-/* ---------------- Нижняя полоса контактов ---------------- */
-.hero__band{
-  position:relative;z-index:1;
-  margin-top:clamp(36px,4.4vw,68px);
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  border-radius:var(--r-xl);overflow:hidden;
-  background:rgba(255,255,255,.72);
-  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
-  border:1px solid rgba(255,255,255,.9);box-shadow:var(--sh-md)
-}
-.hero__band-item{
-  display:flex;gap:15px;align-items:center;
-  padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,32px);
-  border-right:1px solid var(--line);
-  transition:background var(--d-3) var(--e-out)
-}
-.hero__band-item:last-child{border-right:0}
-.hero__band-item:hover{background:rgba(243,248,254,.7)}
-.hero__band-item:hover .icon-tile{transform:scale(1.07) rotate(-4deg)}
-.hero__band-item b{
-  display:block;font-family:var(--font-display);font-size:.98rem;color:var(--ink);
-  letter-spacing:-.024em;line-height:1.3
-}
-.hero__band-item span{display:block;font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:3px}
-@media (max-width:899px){
-  .hero__band{grid-template-columns:1fr}
-  .hero__band-item{border-right:0;border-bottom:1px solid var(--line)}
-  .hero__band-item:last-child{border-bottom:0}
-}
-
 /* ---------------- Reduced motion ---------------- */
 @media (prefers-reduced-motion:reduce){
   .hero__float-in,.hero__spark,.vplayer__toggle::after{animation:none!important}
   .vplayer__video{transition:opacity .001ms!important;transform:none!important}
 }
-
-/* ============================ Trust strip ============================ */
-.trust{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;
-  box-shadow:var(--sh-md);overflow:hidden
-}
-@media (max-width:899px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:519px){.trust{grid-template-columns:1fr}}
-.trust__item{
-  position:relative;padding:clamp(22px,2.4vw,32px);display:flex;gap:16px;align-items:flex-start;
-  border-right:1px solid var(--line);transition:background var(--d-3) var(--e-out)
-}
-.trust__item::after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;transform:scaleX(0);transform-origin:left;
-  background:linear-gradient(90deg,var(--navy),var(--blue-400));transition:transform var(--d-3) var(--e-out)
-}
-.trust__item:hover{background:var(--sky-50)}
-.trust__item:hover::after{transform:scaleX(1)}
-.trust__item:hover .icon-tile{transform:scale(1.08) rotate(-4deg)}
-.trust__item:last-child{border-right:0}
-@media (max-width:899px){
-  .trust__item:nth-child(2n){border-right:0}
-  .trust__item:nth-child(-n+2){border-bottom:1px solid var(--line)}
-}
-@media (max-width:519px){.trust__item{border-right:0;border-bottom:1px solid var(--line)}.trust__item:last-child{border-bottom:0}}
-.trust__item b{display:block;font-family:var(--font-display);font-size:1.04rem;color:var(--ink);letter-spacing:-.028em;margin-bottom:5px}
-.trust__item span{font-size:.86rem;color:var(--muted);line-height:1.55}
 
 /* ============================ Services — светлые карточки с фото справа ============================
    Ровная сетка: 4 карточки в ряд на широком экране, 3 — на ноутбуке, 2 — на планшете, 1 — на телефоне;
