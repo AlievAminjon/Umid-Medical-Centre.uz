@@ -144,19 +144,19 @@
 
   /* ================= УСЛУГИ =================
      Та же светлая карточка 4:3 с фото справа, что и на компьютере
-     (сетка — в 04-sections.css). Карточка по одной в ряд — текст крупнее. */
+     (сетка и размеры текста — в 04-sections.css: шрифт растёт с шириной карточки,
+     текст кончается до овала с фото). Карточка по одной в ряд — значок и отступы крупнее. */
   .services{gap:12px}
-  @media (max-width:599px){
+  @media (max-width:639px){
     .services .svc{padding:20px;border-radius:20px}
     .services .svc .icon-tile{width:54px;height:54px;border-radius:16px}
     .services .svc .icon-tile svg{width:26px;height:26px}
-    .services .svc__title{margin-top:16px;font-size:1.22rem}
-    .services .svc__desc{margin-top:7px;font-size:.88rem}
-    .services .svc__foot{font-size:.92rem}
+    .services .svc__title{margin-top:16px}
+    .services .svc__desc{margin-top:7px}
   }
-  /* Самые узкие телефоны: длинное название («Протезирование») — в одну строку, без переноса */
+  /* Самые узкие телефоны: отступы чуть меньше — колонке текста нужна каждая точка */
   @media (max-width:374px){
-    .services .svc__title{font-size:1.12rem}
+    .services .svc{padding:17px}
   }
 
   /* ================= ТЕХНОЛОГИИ ================= */

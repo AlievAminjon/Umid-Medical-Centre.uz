@@ -145,10 +145,8 @@ export const servicePhoto = (slug) => (PHOTO_FILES[servicePhotoKey(slug)] ? serv
  *  берут общее фото клиники, если оно загружено (так и подписано в админке у этих мест).
  *  Заглушку с логотипом овал разрезал бы пополам — без фото карточка просто светлая. */
 const SERVICE_FALLBACK_PHOTO = { therapy: 'cabinet', whitening: 'equipment' };
-/** Ширина карточки по экрану: 1 / 2 / 3 / 4 в ряд; шире 1440 px карточка уже не растёт.
- *  Ряд из трёх («Похожие услуги») — свои размеры. */
-const SVC_SIZES = '(max-width: 599px) 100vw, (max-width: 959px) 50vw, (max-width: 1279px) 34vw, (max-width: 1439px) 25vw, 340px';
-const SVC_SIZES_3 = '(max-width: 599px) 100vw, (max-width: 959px) 50vw, (max-width: 1439px) 34vw, 460px';
+/** Ширина карточки по экрану: 1 / 2 / 3 в ряд; шире 1440 px карточка уже не растёт. */
+const SVC_SIZES = '(max-width: 639px) 100vw, (max-width: 959px) 50vw, (max-width: 1439px) 34vw, 460px';
 
 export function svcCard(slug, o = {}) {
   const s = SERVICES.find((x) => x.slug === slug);
@@ -171,13 +169,13 @@ export function svcCard(slug, o = {}) {
   </a>`;
 }
 
-/** Сетка карточек услуг — ровные ряды: 4 / 3 / 2 / 1 в ряд по ширине экрана.
- *  o.cols: 3 — короткий ряд «похожих услуг» на странице услуги;
+/** Сетка карточек услуг — ровные ряды: 3 / 2 / 1 в ряд по ширине экрана,
+ *  неполный последний ряд — по центру.
  *  o.fallback: false — без общего фото клиники на карточках без своего фото. */
 export function servicesGrid(slugs, o = {}) {
-  const { cols, fallback = true } = o;
-  return `<div class="services${cols === 3 ? ' services--3' : ''}" data-stagger="70">
-    ${slugs.map((slug) => svcCard(slug, { fallback, sizes: cols === 3 ? SVC_SIZES_3 : SVC_SIZES })).join('')}
+  const { fallback = true } = o;
+  return `<div class="services" data-stagger="70">
+    ${slugs.map((slug) => svcCard(slug, { fallback })).join('')}
   </div>`;
 }
 

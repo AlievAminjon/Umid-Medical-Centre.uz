@@ -359,27 +359,29 @@
 }
 
 /* ============================ Services — светлые карточки с фото справа ============================
-   Ровная сетка: 4 карточки в ряд на широком экране, 3 — на ноутбуке, 2 — на планшете, 1 — на телефоне;
-   неполный последний ряд встаёт по центру. Карточка держит 4:3 — пропорцию снимков для неё —
-   и вытягивается, только если не помещается текст. Шрифты растут до ширины 1440 px:
-   дальше карточка уже не шире, и текст тоже не растёт. */
-.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.45vw,21px)}
-.services--3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (min-width:960px) and (max-width:1279px){
-  .services{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .services>.svc{grid-column:span 2}
-  .services>.svc:nth-child(3n+1):nth-last-child(2){grid-column:2/span 2}
-}
-@media (min-width:600px) and (max-width:959px){
+   Ровная сетка: 3 карточки в ряд на компьютере, 2 — на планшете, 1 — на телефоне;
+   неполный последний ряд встаёт по центру (8 услуг = 3 + 3 + 2). Карточка держит 4:3 — пропорцию
+   снимков для неё — и вытягивается, только если не помещается текст.
+   Текст стоит в левой половине, до края овала с фото. Размеры шрифтов считаются от ширины
+   самой карточки (cqi), поэтому самое длинное слово («Протезирование») при любой ширине
+   кончается до овала, а не заезжает на снимок. */
+.services{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(14px,1.45vw,21px)}
+@media (min-width:640px){
   .services{grid-template-columns:repeat(4,minmax(0,1fr))}
   .services>.svc{grid-column:span 2}
+}
+@media (min-width:640px) and (max-width:959px){
   .services>.svc:nth-child(2n+1):last-child{grid-column:2/span 2}
 }
-@media (max-width:599px){.services{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:960px){
+  .services{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .services>.svc:nth-child(3n+1):nth-last-child(2){grid-column:2/span 2}
+  .services>.svc:nth-child(3n+1):last-child{grid-column:3/span 2}
+}
 
 .svc{
   position:relative;display:flex;flex-direction:column;align-items:flex-start;
-  width:100%;aspect-ratio:4/3;align-self:stretch;min-width:0;
+  width:100%;aspect-ratio:4/3;align-self:stretch;min-width:0;container-type:inline-size;
   padding:clamp(16px,1.35vw,20px);
   background:#fff;border:1px solid rgba(11,40,80,.07);border-radius:22px;isolation:isolate;
   box-shadow:0 1px 2px rgba(11,40,80,.04),0 20px 44px -30px rgba(11,40,80,.26);
@@ -414,22 +416,29 @@
 }
 .svc .icon-tile svg{width:clamp(21px,1.8vw,26px);height:clamp(21px,1.8vw,26px)}
 .svc:hover .icon-tile{transform:scale(1.07) rotate(-5deg)}
+/* Название и описание — колонкой до края овала: он ближе всего к тексту на 52% ширины карточки,
+   колонка кончается на 12 px раньше. Шрифт растёт вместе с карточкой (cqi — доля её ширины):
+   «Протезирование» (самое длинное слово, 7,9 em) всегда помещается в колонку.
+   Первые значения — для старых браузеров без единиц контейнера. */
+.svc__title,.svc__desc{max-width:calc(52% - 12px)}
 .svc__title{
-  margin-top:clamp(11px,.95vw,14px);max-width:66%;
-  font-family:var(--font-display);font-weight:800;font-size:clamp(1.04rem,.8rem + .5vw,1.25rem);
+  margin-top:clamp(11px,.95vw,14px);
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(1.04rem,.8rem + .5vw,1.25rem);font-size:clamp(13.5px,6.2cqi - 1.5px,22px);
   line-height:1.14;letter-spacing:-.03em;color:var(--ink);
   overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto
 }
-/* Описание — в левой половине карточки, до края овала с фото */
 .svc__desc{
-  margin-top:clamp(5px,.45vw,7px);max-width:53%;
-  font-size:clamp(.8rem,.74rem + .15vw,.875rem);line-height:1.36;color:var(--muted);overflow-wrap:break-word
+  margin-top:clamp(5px,.45vw,7px);
+  font-size:clamp(.8rem,.74rem + .15vw,.875rem);font-size:clamp(12px,5.35cqi - 1.25px,15px);
+  line-height:1.38;color:var(--muted);overflow-wrap:break-word
 }
 /* Переносы — только для длинных немецких слов, остальные языки помещаются целыми словами */
 .svc__desc:lang(de){-webkit-hyphens:auto;hyphens:auto}
 .svc__foot{
   margin-top:auto;padding-top:clamp(9px,.8vw,12px);display:inline-flex;align-items:center;gap:8px;
-  font-family:var(--font-display);font-weight:700;font-size:clamp(.82rem,.77rem + .16vw,.92rem);
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(.82rem,.77rem + .16vw,.92rem);font-size:clamp(13px,3.6cqi + 3.5px,15.5px);
   letter-spacing:-.012em;color:var(--navy-600)
 }
 .svc__arrow{display:grid;place-items:center;transition:transform var(--d-2) var(--e-out)}
