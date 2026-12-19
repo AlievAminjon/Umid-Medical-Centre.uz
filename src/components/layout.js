@@ -4,7 +4,7 @@
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t, href, hrefLang, state, langMeta } from '../lib/core.js';
-import { CLINIC, LANGS, SERVICES, DOCUMENTS, SOCIALS } from '../data/clinic.js';
+import { CLINIC, LANGS, SERVICES, DOCUMENTS, SOCIALS, BRANCHES } from '../data/clinic.js';
 import { LOGO_MARK, LOGO_FULL } from '../lib/assets.js';
 import { btn, bookBtn } from './ui.js';
 
@@ -38,10 +38,10 @@ export function header(route) {
     <div class="topline">
       <div class="container">
         <div class="row">
-          <span>${icon('pin')} ${esc(t('common.addressFull'))}</span>
+          ${BRANCHES.map((b, i) => `${i ? '<i class="topline__sep"></i>' : ''}<span>${icon('pin')} ${esc(t(b.short))}</span>`).join('')}
         </div>
         <div class="row">
-          <span>${icon('clock')} ${esc(t('common.hours'))}</span>
+          <span class="topline__hours">${icon('clock')} ${esc(t('common.hours'))}</span>
           <i class="topline__sep"></i>
           <a href="${CLINIC.phoneHref}">${esc(CLINIC.phone)}</a>
         </div>
@@ -112,7 +112,7 @@ export function mobileMenu(route) {
 
       <div class="mmenu__foot">
         ${icon('pin')}
-        <span>${esc(t('common.addressFull'))}<br>${esc(t('common.hours'))}</span>
+        <span>${BRANCHES.map((b) => esc(t(b.short))).join('<br>')}<br>${esc(t('common.hours'))}</span>
       </div>
     </div>
   </div>`;
@@ -197,7 +197,7 @@ export function footer() {
         <div>
           <h4>${esc(t('footer.contactsTitle'))}</h4>
           <div class="footer__contact">
-            <div class="footer__item">${icon('pin')}<span>${esc(t('common.addressFull'))}</span></div>
+            ${BRANCHES.map((b) => `<div class="footer__item">${icon('pin')}<span>${esc(t(b.full))}</span></div>`).join('')}
             <div class="footer__item">${icon('phone')}<a href="${CLINIC.phoneHref}">${esc(CLINIC.phone)}</a></div>
             <div class="footer__item">${icon('clock')}<span>${esc(t('common.hours'))}</span></div>
           </div>

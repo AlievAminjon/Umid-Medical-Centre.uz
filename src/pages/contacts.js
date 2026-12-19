@@ -1,6 +1,6 @@
 import { esc, t, href } from '../lib/core.js';
 import { CLINIC } from '../data/clinic.js';
-import { btn, bookBtn, pageHero, ctaBand, note, chip, liveChip } from '../components/ui.js';
+import { btn, bookBtn, pageHero, ctaBand, chip, liveChip } from '../components/ui.js';
 import { mapBlock, contactInfo } from '../sections/contacts-panel.js';
 import { bookingSection } from '../sections/booking-panel.js';
 
@@ -9,7 +9,7 @@ export default function contactsPage() {
     title: t('contacts.title'),
     lead: t('contacts.lead'),
     crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.contacts') }],
-    meta: `${liveChip(t('common.open24'))}${chip('phone', CLINIC.phone)}${chip('pin', t('common.addressShort'))}`
+    meta: `${liveChip(t('common.open24'))}${chip('phone', CLINIC.phone)}${chip('pin', t('common.branchesCities'))}`
   }) + `
   <section class="section">
     <div class="container container--wide">
@@ -21,7 +21,6 @@ export default function contactsPage() {
 
         <div>
           ${mapBlock()}
-          ${CLINIC.coords ? '' : `<div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>`}
 
           <div class="card mt-4" data-reveal="up">
             <h3>${esc(t('contacts.formTitle'))}</h3>

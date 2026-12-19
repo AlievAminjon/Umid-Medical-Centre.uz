@@ -32,8 +32,25 @@ export const CLINIC = {
   currency: 'UZS'
 };
 
-/** Ссылки «Открыть в Google/Яндекс Картах»: по точке, если она задана, иначе по адресу */
+/** Ссылки «Открыть в Google/Яндекс Картах» основного филиала: по точке, если она задана, иначе по адресу */
 export const mapLinks = { google: '', yandex: '' };
+
+/* ---------------- Филиалы ----------------
+   Тексты — в словарях (src/i18n, раздел common): у основного филиала — street / city /
+   addressShort / addressFull, у второго — те же ключи с цифрой 2.
+   Карты основного филиала задаются в админке (точка или адрес для поиска — mapLinks),
+   у филиала в Бухаре — ссылки, которые прислала клиника. */
+export const BRANCHES = [
+  {
+    id: 'kogon', main: true, label: 'common.branchMain', city: 'common.city', street: 'common.street',
+    short: 'common.addressShort', full: 'common.addressFull', map: mapLinks
+  },
+  {
+    id: 'bukhara', main: false, label: 'common.branch2', city: 'common.city2', street: 'common.street2',
+    short: 'common.addressShort2', full: 'common.addressFull2',
+    map: { google: 'https://maps.app.goo.gl/MHoZzm5uWWCXtFEt7', yandex: 'https://yandex.uz/maps/-/CXH-FP2z' }
+  }
+];
 
 /* ---------------- Услуги ----------------
    price: null → цена не указана, на карточке «Уточнить цену».

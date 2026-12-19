@@ -9,7 +9,6 @@ import { CLINIC } from '../data/clinic.js';
 import { VIDEOS } from '../lib/assets.js';
 import { btn, bookBtn, frame, liveChip, maskLine } from '../components/ui.js';
 
-const HERO_FACT_ICONS = ['clock', 'pin', 'phone'];
 const MAX_THUMBS = 3;
 
 /** Плавающая карточка поверх видео. Данные — из словаря, а не из вёрстки. */
@@ -90,11 +89,18 @@ function videoThumbs() {
   </div>`;
 }
 
+/** Цифра карточки под кнопками. С count — «набегает» с нуля до count, когда карточка
+ *  появляется на экране (motion.js → initCounters). Итоговое число лежит в разметке сразу:
+ *  его видят поисковики, читалки экрана и браузеры без JS, а бегущие цифры — только глазами. */
+function statNum(s) {
+  if (!s.count) return `<b class="display-num">${esc(s.t)}</b>`;
+  return `<b class="display-num" data-count="${Number(s.count)}"><span class="sr-only">${esc(s.t)}</span><span class="count" aria-hidden="true">${esc(s.t)}</span></b>`;
+}
+
 /* ---------------- Разметка секции ---------------- */
 
 export function heroSection() {
   const stats = tl('home.hero.stats');
-  const facts = tl('home.hero.facts');
   return `<section class="hero" data-parallax-scene>
     <div class="hero__ambient parallax" style="--depth:.14" aria-hidden="true">
       <span class="hero__glow hero__glow--a"></span>
@@ -124,7 +130,7 @@ export function heroSection() {
 
           <div class="hero__stats" data-reveal="up" data-reveal-delay="7" data-stagger="70">
             ${stats.map((s) => `<div class="hero__stat" data-reveal="up-sm">
-              <b class="display-num">${esc(s.t)}</b>
+              ${statNum(s)}
               <span>${esc(s.d)}</span>
             </div>`).join('')}
           </div>
@@ -149,13 +155,6 @@ export function heroSection() {
           ${videoThumbs()}
         </div>
 
-      </div>
-
-      <div class="hero__band" data-reveal="up" data-reveal-delay="8">
-        ${facts.map((f, i) => `<div class="hero__band-item">
-          <span class="icon-tile icon-tile--sm">${icon(HERO_FACT_ICONS[i] || 'check')}</span>
-          <div><b>${esc(f.t)}</b><span>${esc(f.d)}</span></div>
-        </div>`).join('')}
       </div>
     </div>
   </section>`;

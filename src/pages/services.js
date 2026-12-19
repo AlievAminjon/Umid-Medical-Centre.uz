@@ -8,7 +8,7 @@ export function servicesPage() {
     title: t('services.title'),
     lead: t('services.lead'),
     crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.services') }],
-    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.addressShort'))}`
+    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.branchesCities'))}`
   }) + `
   <section class="section">
     <div class="container container--wide">
@@ -132,7 +132,7 @@ export function servicePage(slug) {
   <section class="section">
     <div class="container container--wide">
       ${secHead({ titleLines: [esc(t('services.labels.related'))] })}
-      ${servicesGrid(related, [{ span: 5, variant: 'soft' }, { span: 4 }, { span: 3, variant: 'soft' }])}
+      ${servicesGrid(related, { fallback: false })}
     </div>
   </section>
   ` + ctaBand();

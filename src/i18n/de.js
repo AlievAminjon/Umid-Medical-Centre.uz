@@ -5,6 +5,11 @@ export default {
     street: 'Buchara-Prospekt 21A', city: 'Kogon', region: 'Region Buchara',
     addressShort: 'Buchara-Prospekt 21A, Kogon',
     addressFull: 'Buchara-Prospekt 21A, Stadt Kogon, Region Buchara',
+    /* Zweiter Standort in Buchara (der Hauptstandort ist die Adresse oben) */
+    street2: 'Bahauddin-Naqshband-Straße 266', city2: 'Buchara',
+    addressShort2: 'Bahauddin-Naqshband-Straße 266, Buchara',
+    addressFull2: 'Bahauddin-Naqshband-Straße 266, Stadt Buchara',
+    branchMain: 'Hauptstandort', branch2: 'Standort Buchara', branchesCities: 'Standorte in Kogon und Buchara',
     hours: '24/7 — rund um die Uhr, ohne Ruhetag', hoursShort: '24/7',
     book: 'Termin', bookLong: 'Termin vereinbaren', bookConsult: 'Beratungstermin vereinbaren',
     call: 'Anrufen', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Schreiben Sie uns',
@@ -27,15 +32,10 @@ export default {
       titleB: 'Lächeln',
       titleC: 'jeden Tag',
       lead: 'Moderne Behandlung, ein ehrlicher Umgang und Komfort für Erwachsene und Kinder.',
-      facts: [
-        { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
-        { t: 'Kogon, Buchara-Prospekt 21A', d: 'In der Nähe des Stadtzentrums' },
-        { t: '{phone}', d: 'Die Rezeption ist erreichbar' }
-      ],
       stats: [
         { t: '24/7', d: 'Behandlung rund um die Uhr, jeden Tag' },
         { t: '30+', d: 'Qualifizierte Ärzte und erfahrene Fachkräfte' },
-        { t: '11K+', d: 'Zufriedene Patienten und verlässliche Ergebnisse' }
+        { t: '25.000+', d: 'Zufriedene Patienten und verlässliche Ergebnisse', count: 25000 }
       ],
       floatA: { b: 'Rund um die Uhr', s: '24 Stunden an 7 Tagen die Woche geöffnet' },
       floatB: { b: 'Ein klarer Plan', s: 'Kosten werden vor der Behandlung abgestimmt' },
@@ -43,12 +43,6 @@ export default {
       videoLabel: 'Video über die Klinik',
       scroll: 'Nach unten scrollen'
     },
-    trust: [
-      { t: '24/7', d: 'Durchgehende Versorgung — Sie können auch nachts kommen' },
-      { t: 'Moderne Zahnmedizin', d: 'Diagnostik, Behandlung und Prophylaxe an einem Ort' },
-      { t: 'Ein Team von Fachleuten', d: 'Konservierende Therapie, Chirurgie, Kieferorthopädie, Kinder' },
-      { t: 'Einfache Terminvergabe', d: 'Telegram, WhatsApp, Telefon oder das Formular auf der Website' }
-    ],
     services: {
       eyebrow: 'Fachbereiche',
       title: 'Leistungen der Klinik',
@@ -445,7 +439,7 @@ export default {
     labels: { address: 'Adresse', phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', landmarks: 'Anfahrt', form: 'Terminformular', socials: 'Soziale Netzwerke' },
     landmarksTitle: 'Orientierungspunkte und Parken',
     landmarksText: 'Eine ausführliche Beschreibung von Eingang, Parkmöglichkeiten und der nächsten Haltestelle ergänzt die Klinik. Wenn Sie den Eingang nicht finden, rufen Sie an — die Rezeption lotst Sie hin.',
-    mapNote: 'Der genaue Kartenpunkt erscheint, sobald die Klinik ihre Koordinaten bestätigt hat. Bis dahin können Sie die Adresse im Kartendienst Ihrer Wahl öffnen.',
+    mapNote: 'Der genaue Kartenpunkt des Hauptstandorts erscheint, sobald die Klinik ihre Koordinaten bestätigt hat. Bis dahin können Sie seine Adresse im Kartendienst Ihrer Wahl öffnen.',
     openGoogle: 'In Google Maps öffnen',
     openYandex: 'In Yandex Maps öffnen',
     formTitle: 'Anfrage senden',
@@ -507,7 +501,7 @@ export default {
       doctors: { title: 'Unsere Ärzte — UMID Medical Centre, Kogon', description: 'Die Fachkräfte der Zahnklinik UMID Medical Centre: Schwerpunkte, Ausbildung und Sprachen.' },
       reviews: { title: 'Patientenbewertungen — UMID Medical Centre', description: 'Echte Bewertungen der Zahnklinik UMID Medical Centre in Kogon und Links zu externen Plattformen.' },
       patients: { title: 'Für Patienten: Ablauf, FAQ und Dokumente — UMID Medical Centre', description: 'Vorbereitung auf den Termin, Antworten auf häufige Fragen, Zahlungsarten und Dokumente der Klinik UMID Medical Centre in Kogon.' },
-      contacts: { title: 'Kontakt und Adresse — UMID Medical Centre, Kogon', description: 'Buchara-Prospekt 21A, Stadt Kogon, Region Buchara. Telefon {phone}, Telegram und WhatsApp. Rund um die Uhr geöffnet.' },
+      contacts: { title: 'Kontakt und Adressen — UMID Medical Centre, Kogon und Buchara', description: 'Zwei Standorte: Buchara-Prospekt 21A, Stadt Kogon, und Bahauddin-Naqshband-Straße 266, Stadt Buchara. Telefon {phone}, Telegram und WhatsApp. Rund um die Uhr geöffnet.' },
       privacy: { title: 'Datenschutzerklärung — UMID Medical Centre', description: 'Wie das UMID Medical Centre personenbezogene Daten von Patienten verarbeitet und schützt, die eine Anfrage über die Website senden.' },
       terms: { title: 'Leistungsbedingungen — UMID Medical Centre', description: 'Regeln für Terminvergabe, Bezahlung und Erbringung zahnmedizinischer Leistungen in der Klinik UMID Medical Centre, Kogon.' }
     }

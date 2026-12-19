@@ -16,7 +16,7 @@ export default function aboutPage() {
     title: t('about.title'),
     lead: t('about.lead'),
     crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.about') }],
-    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.addressFull'))}`
+    meta: `${chip('clock', t('common.hours'))}${chip('pin', t('common.branchesCities'))}`
   }) + `
 
   <section class="section">
@@ -68,7 +68,7 @@ export default function aboutPage() {
         titleLines: [esc(t('about.galleryTitle'))],
         lead: t('about.galleryLead')
       })}
-      <div class="grid g-3" data-stagger="90">
+      <div class="grid g-3 gallery" data-stagger="90">
         ${gallery.map((g, i) => `<div data-reveal="rise">
           ${frame(photoKeys[i], { ratio: i === 5 ? '16/9' : '4/3', tag: String(i + 1).padStart(2, '0'), title: g.t, hint: g.d, small: true, shape: 'soft' })}
         </div>`).join('')}

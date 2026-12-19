@@ -5,6 +5,11 @@ export default {
     street: '21A avenue de Boukhara', city: 'Kogon', region: 'Région de Boukhara',
     addressShort: '21A av. de Boukhara, Kogon',
     addressFull: '21A avenue de Boukhara, ville de Kogon, région de Boukhara',
+    /* Deuxième cabinet, à Boukhara (le principal est l’adresse ci-dessus) */
+    street2: '266 rue Bahauddin Naqshband', city2: 'Boukhara',
+    addressShort2: '266 rue Bahauddin Naqshband, Boukhara',
+    addressFull2: '266 rue Bahauddin Naqshband, ville de Boukhara',
+    branchMain: 'Cabinet principal', branch2: 'Cabinet de Boukhara', branchesCities: 'Cabinets à Kogon et à Boukhara',
     hours: '24h/24 et 7j/7, sans jour de fermeture', hoursShort: '24/7',
     book: 'Rendez-vous', bookLong: 'Prendre rendez-vous', bookConsult: 'Prendre une consultation',
     call: 'Appeler', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Nous écrire',
@@ -27,15 +32,10 @@ export default {
       titleB: 'sourire',
       titleC: 'chaque jour',
       lead: 'Des soins modernes, une approche honnête et du confort pour les adultes comme pour les enfants.',
-      facts: [
-        { t: '24/7', d: 'Accueil 24h/24, tous les jours' },
-        { t: 'Kogon, 21A av. de Boukhara', d: 'À proximité du centre-ville' },
-        { t: '{phone}', d: 'Le secrétariat vous répond' }
-      ],
       stats: [
         { t: '24/7', d: 'Accueil 24h/24, tous les jours de la semaine' },
         { t: '30+', d: 'Des médecins qualifiés et des spécialistes expérimentés' },
-        { t: '11K+', d: 'Des patients satisfaits et des résultats fiables' }
+        { t: '25\u202f000+', d: 'Des patients satisfaits et des résultats fiables', count: 25000 }
       ],
       floatA: { b: '24 heures sur 24', s: 'Ouvert 24h/24, 7 jours sur 7' },
       floatB: { b: 'Un plan clair', s: 'Le coût est convenu avant les soins' },
@@ -43,12 +43,6 @@ export default {
       videoLabel: 'Vidéo de la clinique',
       scroll: 'Faites défiler'
     },
-    trust: [
-      { t: '24/7', d: 'Accueil continu — vous pouvez venir la nuit également' },
-      { t: 'Dentisterie moderne', d: 'Diagnostic, soins et prévention au même endroit' },
-      { t: 'Une équipe de spécialistes', d: 'Soins conservateurs, chirurgie, orthodontie, enfants' },
-      { t: 'Prise de rendez-vous simple', d: 'Telegram, WhatsApp, téléphone ou formulaire du site' }
-    ],
     services: {
       eyebrow: 'Nos domaines',
       title: 'Les soins de la clinique',
@@ -445,7 +439,7 @@ export default {
     labels: { address: 'Adresse', phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', landmarks: 'Comment venir', form: 'Formulaire de rendez-vous', socials: 'Réseaux sociaux' },
     landmarksTitle: 'Repères et stationnement',
     landmarksText: 'Une description détaillée de l’entrée, du stationnement et de l’arrêt le plus proche sera ajoutée par la clinique. Si vous ne trouvez pas l’entrée, appelez-nous : le secrétariat vous guidera.',
-    mapNote: 'Le point exact sur la carte apparaîtra dès que la clinique aura confirmé ses coordonnées. En attendant, vous pouvez ouvrir l’adresse dans le service de cartographie de votre choix.',
+    mapNote: 'Le point exact du cabinet principal apparaîtra sur la carte dès que la clinique aura confirmé ses coordonnées. En attendant, vous pouvez ouvrir son adresse dans le service de cartographie de votre choix.',
     openGoogle: 'Ouvrir dans Google Maps',
     openYandex: 'Ouvrir dans Yandex Maps',
     formTitle: 'Laisser une demande',
@@ -507,7 +501,7 @@ export default {
       doctors: { title: 'Nos praticiens — UMID Medical Centre, Kogon', description: 'Les spécialistes du cabinet dentaire UMID Medical Centre : domaines d’intervention, formation et langues parlées.' },
       reviews: { title: 'Avis des patients — UMID Medical Centre', description: 'Avis authentiques sur le cabinet dentaire UMID Medical Centre à Kogon et liens vers les plateformes externes.' },
       patients: { title: 'Patients : rendez-vous, questions et documents — UMID Medical Centre', description: 'Préparer sa visite, réponses aux questions fréquentes, modes de règlement et documents de la clinique UMID Medical Centre à Kogon.' },
-      contacts: { title: 'Contact et adresse — UMID Medical Centre, Kogon', description: '21A avenue de Boukhara, ville de Kogon, région de Boukhara. Téléphone {phone}, Telegram et WhatsApp. Ouvert 24h/24.' },
+      contacts: { title: 'Contact et adresses — UMID Medical Centre, Kogon et Boukhara', description: 'Deux cabinets : 21A avenue de Boukhara, ville de Kogon, et 266 rue Bahauddin Naqshband, ville de Boukhara. Téléphone {phone}, Telegram et WhatsApp. Ouvert 24h/24.' },
       privacy: { title: 'Politique de confidentialité — UMID Medical Centre', description: 'Comment UMID Medical Centre traite et protège les données personnelles des patients qui envoient une demande sur le site.' },
       terms: { title: 'Conditions de service — UMID Medical Centre', description: 'Règles de prise de rendez-vous, de règlement et de réalisation des soins dentaires au cabinet UMID Medical Centre, Kogon.' }
     }

@@ -5,6 +5,11 @@ export default {
     street: 'Buxoro shoh ko‘chasi, 21A', city: 'Kogon', region: 'Buxoro viloyati',
     addressShort: 'Buxoro shoh ko‘chasi, 21A, Kogon',
     addressFull: 'Buxoro shoh ko‘chasi, 21A, Kogon shahri, Buxoro viloyati',
+    /* Ikkinchi filial — Buxoroda (asosiysi — yuqoridagi manzil) */
+    street2: 'Bahouddin Naqshband ko‘chasi, 266', city2: 'Buxoro',
+    addressShort2: 'Bahouddin Naqshband ko‘chasi, 266, Buxoro',
+    addressFull2: 'Bahouddin Naqshband ko‘chasi, 266, Buxoro shahri',
+    branchMain: 'Asosiy filial', branch2: 'Buxorodagi filial', branchesCities: 'Kogon va Buxorodagi filiallar',
     hours: '24/7 — kecha-yu kunduz, dam olish kunlarisiz', hoursShort: '24/7',
     book: 'Yozilish', bookLong: 'Qabulga yozilish', bookConsult: 'Konsultatsiyaga yozilish',
     call: 'Qo‘ng‘iroq qilish', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Yozish',
@@ -27,15 +32,10 @@ export default {
       titleB: 'tabassumingiz',
       titleC: 'haqida g‘amxo‘rlik',
       lead: 'Zamonaviy davolash, halol yondashuv hamda kattalar va bolalar uchun qulaylik.',
-      facts: [
-        { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
-        { t: 'Kogon, Buxoro shoh ko‘chasi, 21A', d: 'Shahar markaziga yaqin' },
-        { t: '{phone}', d: 'Administrator aloqada' }
-      ],
       stats: [
         { t: '24/7', d: 'Kecha-yu kunduz qabul, dam olish kunlarisiz' },
         { t: '30+', d: 'Malakali shifokor va tajribali mutaxassislar' },
-        { t: '11K+', d: 'Xursand bemorlar va ishonchli natijalar' }
+        { t: '25\u00a0000+', d: 'Xursand bemorlar va ishonchli natijalar', count: 25000 }
       ],
       floatA: { b: 'Kecha-yu kunduz', s: 'Haftaning 7 kuni, 24 soat qabul' },
       floatB: { b: 'Tushunarli reja', s: 'Narxni davolashdan oldin kelishamiz' },
@@ -43,12 +43,6 @@ export default {
       videoLabel: 'Klinika haqida video',
       scroll: 'Pastga suring'
     },
-    trust: [
-      { t: '24/7', d: 'Kecha-yu kunduz qabul — tunda ham murojaat qilish mumkin' },
-      { t: 'Zamonaviy stomatologiya', d: 'Tashxis, davolash va profilaktika bir joyda' },
-      { t: 'Mutaxassislar jamoasi', d: 'Terapiya, jarrohlik, ortodontiya, bolalar qabuli' },
-      { t: 'Qulay yozilish', d: 'Telegram, WhatsApp, telefon yoki saytdagi shakl' }
-    ],
     services: {
       eyebrow: 'Yo‘nalishlar',
       title: 'Klinika xizmatlari',
@@ -445,7 +439,7 @@ export default {
     labels: { address: 'Manzil', phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', landmarks: 'Qanday yetib borish mumkin', form: 'Yozilish shakli', socials: 'Ijtimoiy tarmoqlar' },
     landmarksTitle: 'Mo‘ljallar va to‘xtash joyi',
     landmarksText: 'Kirish, to‘xtash joyi va eng yaqin bekat haqidagi batafsil ma’lumot klinika tomonidan qo‘shiladi. Kirishni topa olmasangiz — qo‘ng‘iroq qiling, administrator yo‘lni aytadi.',
-    mapNote: 'Xaritadagi aniq nuqta klinika koordinatalarni tasdiqlagandan so‘ng paydo bo‘ladi. Hozircha manzilni qulay xarita xizmatida ochish mumkin.',
+    mapNote: 'Asosiy filialning xaritadagi aniq nuqtasi klinika koordinatalarni tasdiqlagandan so‘ng paydo bo‘ladi. Hozircha uning manzilini qulay xarita xizmatida ochish mumkin.',
     openGoogle: 'Google Xaritalarda ochish',
     openYandex: 'Yandex Xaritalarda ochish',
     formTitle: 'Ariza qoldirish',
@@ -507,7 +501,7 @@ export default {
       doctors: { title: 'Klinika shifokorlari — UMID Medical Centre, Kogon', description: 'UMID Medical Centre stomatologiya klinikasi mutaxassislari: ish yo‘nalishlari, ma’lumoti va muloqot tillari.' },
       reviews: { title: 'Bemorlar sharhlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre stomatologiya klinikasi haqidagi haqiqiy sharhlar va tashqi platformalarga havolalar.' },
       patients: { title: 'Bemorlarga: qabul, savollar va hujjatlar — UMID Medical Centre', description: 'Tashrifga tayyorgarlik, ko‘p beriladigan savollarga javoblar, to‘lov usullari va Kogondagi UMID Medical Centre hujjatlari.' },
-      contacts: { title: 'Aloqa va manzil — UMID Medical Centre, Kogon', description: 'Buxoro shoh ko‘chasi, 21A, Kogon shahri, Buxoro viloyati. Telefon {phone}, Telegram va WhatsApp. Kecha-yu kunduz, dam olish kunlarisiz.' },
+      contacts: { title: 'Aloqa va manzillar — UMID Medical Centre, Kogon va Buxoro', description: 'Ikki filial: Buxoro shoh ko‘chasi, 21A, Kogon shahri va Bahouddin Naqshband ko‘chasi, 266, Buxoro shahri. Telefon {phone}, Telegram va WhatsApp. Kecha-yu kunduz, dam olish kunlarisiz.' },
       privacy: { title: 'Maxfiylik siyosati — UMID Medical Centre', description: 'UMID Medical Centre saytda ariza qoldirgan bemorlarning shaxsiy ma’lumotlarini qanday qayta ishlaydi va himoya qiladi.' },
       terms: { title: 'Xizmat ko‘rsatish qoidalari — UMID Medical Centre', description: 'Kogon shahridagi UMID Medical Centre klinikasida yozilish, to‘lov va stomatologiya xizmatlarini ko‘rsatish qoidalari.' }
     }

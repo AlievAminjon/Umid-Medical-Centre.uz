@@ -5,6 +5,11 @@ export default {
     street: 'Avenida Bujará, 21A', city: 'Kogon', region: 'Provincia de Bujará',
     addressShort: 'Av. Bujará 21A, Kogon',
     addressFull: 'Avenida Bujará 21A, ciudad de Kogon, provincia de Bujará',
+    /* Segunda sede, en Bujará (la principal es la dirección de arriba) */
+    street2: 'Calle Bahauddin Naqshband, 266', city2: 'Bujará',
+    addressShort2: 'C. Bahauddin Naqshband 266, Bujará',
+    addressFull2: 'Calle Bahauddin Naqshband 266, ciudad de Bujará',
+    branchMain: 'Sede principal', branch2: 'Sede de Bujará', branchesCities: 'Sedes en Kogon y Bujará',
     hours: '24/7 — las 24 horas, todos los días', hoursShort: '24/7',
     book: 'Reservar', bookLong: 'Pedir cita', bookConsult: 'Pedir una consulta',
     call: 'Llamar', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Escríbenos',
@@ -27,15 +32,10 @@ export default {
       titleB: 'sonrisa',
       titleC: 'cada día',
       lead: 'Tratamiento moderno, un enfoque honesto y comodidad para adultos y niños.',
-      facts: [
-        { t: '24/7', d: 'Atención las 24 horas, todos los días' },
-        { t: 'Kogon, Av. Bujará 21A', d: 'Cerca del centro de la ciudad' },
-        { t: '{phone}', d: 'Recepción siempre disponible' }
-      ],
       stats: [
         { t: '24/7', d: 'Atención las 24 horas, todos los días' },
         { t: '30+', d: 'Médicos cualificados y especialistas con experiencia' },
-        { t: '11K+', d: 'Pacientes satisfechos y resultados fiables' }
+        { t: '25.000+', d: 'Pacientes satisfechos y resultados fiables', count: 25000 }
       ],
       floatA: { b: 'Las 24 horas', s: 'Abierto 24 horas, 7 días a la semana' },
       floatB: { b: 'Un plan claro', s: 'El coste se acuerda antes del tratamiento' },
@@ -43,12 +43,6 @@ export default {
       videoLabel: 'Vídeo de la clínica',
       scroll: 'Desplázate'
     },
-    trust: [
-      { t: '24/7', d: 'Atención continua: también puedes venir de noche' },
-      { t: 'Odontología moderna', d: 'Diagnóstico, tratamiento y prevención en un mismo lugar' },
-      { t: 'Equipo de especialistas', d: 'Conservadora, cirugía, ortodoncia y odontopediatría' },
-      { t: 'Cita fácil', d: 'Telegram, WhatsApp, teléfono o el formulario de la web' }
-    ],
     services: {
       eyebrow: 'Especialidades',
       title: 'Servicios de la clínica',
@@ -445,7 +439,7 @@ export default {
     labels: { address: 'Dirección', phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', landmarks: 'Cómo llegar', form: 'Formulario de cita', socials: 'Redes sociales' },
     landmarksTitle: 'Referencias y aparcamiento',
     landmarksText: 'La clínica añadirá una descripción detallada de la entrada, el aparcamiento y la parada más cercana. Si no encuentras la entrada, llámanos y te guiamos.',
-    mapNote: 'El punto exacto en el mapa aparecerá cuando la clínica confirme sus coordenadas. Mientras tanto puedes abrir la dirección en tu servicio de mapas preferido.',
+    mapNote: 'El punto exacto de la sede principal aparecerá en el mapa cuando la clínica confirme sus coordenadas. Mientras tanto puedes abrir su dirección en tu servicio de mapas preferido.',
     openGoogle: 'Abrir en Google Maps',
     openYandex: 'Abrir en Yandex Maps',
     formTitle: 'Enviar una solicitud',
@@ -507,7 +501,7 @@ export default {
       doctors: { title: 'Nuestros doctores — UMID Medical Centre, Kogon', description: 'Especialistas de la clínica dental UMID Medical Centre: áreas de trabajo, formación e idiomas de atención.' },
       reviews: { title: 'Opiniones de pacientes — UMID Medical Centre', description: 'Opiniones reales sobre la clínica dental UMID Medical Centre en Kogon y enlaces a plataformas externas.' },
       patients: { title: 'Pacientes: citas, preguntas y documentos — UMID Medical Centre', description: 'Preparación de la visita, preguntas frecuentes, formas de pago y documentos de la clínica UMID Medical Centre en Kogon.' },
-      contacts: { title: 'Contacto y dirección — UMID Medical Centre, Kogon', description: 'Avenida Bujará 21A, ciudad de Kogon, provincia de Bujará. Teléfono {phone}, Telegram y WhatsApp. Abierto 24/7.' },
+      contacts: { title: 'Contacto y direcciones — UMID Medical Centre, Kogon y Bujará', description: 'Dos sedes: Avenida Bujará 21A, ciudad de Kogon, y calle Bahauddin Naqshband 266, ciudad de Bujará. Teléfono {phone}, Telegram y WhatsApp. Abierto 24/7.' },
       privacy: { title: 'Política de privacidad — UMID Medical Centre', description: 'Cómo trata y protege UMID Medical Centre los datos personales de los pacientes que envían una solicitud en la web.' },
       terms: { title: 'Condiciones del servicio — UMID Medical Centre', description: 'Normas de cita, pago y prestación de servicios odontológicos en la clínica UMID Medical Centre, Kogon.' }
     }

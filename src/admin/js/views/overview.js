@@ -32,7 +32,7 @@ function checklist() {
   const prices = Object.keys(c.prices || {}).length;
   add(prices > 0, 'Цены', prices ? `Заполнено позиций прайса: ${prices}` : 'Прайс пуст — на сайте «Прайс готовится»', 'prices');
 
-  add(!!(c.contacts && c.contacts.coords), 'Точка на карте', c.contacts && c.contacts.coords ? 'Указана' : 'Кнопки карт ищут клинику по адресу — точнее с точкой', 'contacts');
+  add(!!(c.contacts && c.contacts.coords), 'Точка основного филиала на карте', c.contacts && c.contacts.coords ? 'Указана' : 'Кнопки карт ищут клинику по адресу — точнее с точкой', 'contacts');
   const socials = Object.values(c.socials || {}).filter(Boolean).length;
   add(socials > 0, 'Соцсети', socials ? `Указано: ${socials}` : 'Instagram и другие соцсети не указаны', 'contacts');
 
