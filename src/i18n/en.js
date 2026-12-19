@@ -319,7 +319,7 @@ export default {
 
   doctors: {
     title: 'Doctors',
-    lead: 'In dentistry, people often choose a specific dentist as much as a clinic. Profiles of our specialists will appear here.',
+    lead: 'In dentistry, people often choose a specific dentist as much as a clinic. Meet our specialists: their experience, education and languages.',
     placeholderName: 'Clinic specialist',
     placeholderTitle: 'Profile in preparation',
     placeholderLead: 'Name, specialisation, experience, education and areas of work will appear once confirmed by the clinic and photographed in a consistent style.',

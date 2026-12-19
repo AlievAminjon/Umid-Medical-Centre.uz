@@ -319,7 +319,7 @@ export default {
 
   doctors: {
     title: 'Praticiens',
-    lead: 'En dentisterie, on choisit souvent autant un praticien qu’une clinique. Les fiches de nos spécialistes apparaîtront ici.',
+    lead: 'En dentisterie, on choisit souvent autant un praticien qu’une clinique. Découvrez nos spécialistes : expérience, formation et langues parlées.',
     placeholderName: 'Spécialiste de la clinique',
     placeholderTitle: 'Fiche en préparation',
     placeholderLead: 'Nom, spécialité, expérience, formation et domaines d’intervention seront publiés après validation par la clinique et une séance photo dans un style commun.',

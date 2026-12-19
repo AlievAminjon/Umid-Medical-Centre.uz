@@ -319,7 +319,7 @@ export default {
 
   doctors: {
     title: 'Shifokorlar',
-    lead: 'Stomatologiyada ko‘pincha nafaqat klinika, balki aniq shifokor ham tanlanadi. Bu yerda klinika mutaxassislarining kartochkalari paydo bo‘ladi.',
+    lead: 'Stomatologiyada ko‘pincha nafaqat klinika, balki aniq shifokor ham tanlanadi. Bu yerda — klinika mutaxassislari: ish staji, ma’lumoti va qabul tillari.',
     placeholderName: 'Klinika mutaxassisi',
     placeholderTitle: 'Kartochka tayyorlanmoqda',
     placeholderLead: 'F.I.Sh., mutaxassisligi, ish staji, ma’lumoti va yo‘nalishlari klinika bilan kelishilgach hamda yagona uslubda suratga olingach paydo bo‘ladi.',

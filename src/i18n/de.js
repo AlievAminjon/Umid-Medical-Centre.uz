@@ -319,7 +319,7 @@ export default {
 
   doctors: {
     title: 'Ärzte',
-    lead: 'In der Zahnmedizin wählt man oft nicht nur eine Klinik, sondern eine bestimmte Ärztin oder einen bestimmten Arzt. Hier erscheinen die Profile unserer Fachkräfte.',
+    lead: 'In der Zahnmedizin wählt man oft nicht nur eine Klinik, sondern eine bestimmte Ärztin oder einen bestimmten Arzt. Hier stellen sich unsere Fachkräfte vor: Berufserfahrung, Ausbildung und Sprachen.',
     placeholderName: 'Fachkraft der Klinik',
     placeholderTitle: 'Profil in Vorbereitung',
     placeholderLead: 'Name, Fachrichtung, Berufserfahrung, Ausbildung und Schwerpunkte erscheinen, sobald sie von der Klinik bestätigt und einheitlich fotografiert wurden.',
