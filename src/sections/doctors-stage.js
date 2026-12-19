@@ -9,7 +9,7 @@ import { esc, t, href } from '../lib/core.js';
 import { DOCTORS } from '../data/clinic.js';
 import { LOGO_MARK } from '../lib/assets.js';
 import { isPlaceholder, doctorName, doctorRole, doctorExperience, doctorLangs, doctorPhoto, pickText, photoImg } from '../lib/content.js';
-import { btn, secHead, note } from '../components/ui.js';
+import { btn, bookBtn, secHead, note } from '../components/ui.js';
 
 /** Подписи врача: у заготовок — «Уточняется», у заполненных пустые поля скрываются */
 export function doctorFacts(d) {
@@ -27,15 +27,27 @@ export function doctorFacts(d) {
 /** Есть ли среди врачей заготовки без данных (тогда показываем пояснение) */
 export const hasPlaceholders = () => DOCTORS.some(isPlaceholder);
 
+/** Фото врача — загружается в админке; без фото — аккуратная заглушка */
+function docPhoto(d, name, sizes) {
+  const file = doctorPhoto(d);
+  return file
+    ? photoImg(file, { alt: name, pos: d.photoPos, sizes })
+    : `<span class="ph ph--sm"><img class="ph__mark" src="${LOGO_MARK}" alt="" aria-hidden="true"><span class="ph__title">${esc(t('doctors.photoNote'))}</span></span>`;
+}
+
+/** Первые пункты образования: строки текста из админки без маркеров «- », «• », «1.» */
+function eduItems(text, max) {
+  return String(text || '').split(/\n+/)
+    .map((s) => s.replace(/\*\*/g, '').replace(/^\s*(?:[-–—•*]|\d+[.)])\s+/, '').trim())
+    .filter(Boolean)
+    .slice(0, max);
+}
+
 /** Карточка врача. o.lead — крупный «главный» портрет. */
 export function doctorCard(d, i = 0, o = {}) {
   const { name, role, exp, edu, langs } = doctorFacts(d);
 
-  /* Фото врача — загружается в админке; без фото — аккуратная заглушка */
-  const file = doctorPhoto(d);
-  const photo = file
-    ? photoImg(file, { alt: name, pos: d.photoPos, sizes: o.lead ? '(max-width: 899px) 100vw, 45vw' : '(max-width: 899px) 50vw, 25vw' })
-    : `<span class="ph ph--sm"><img class="ph__mark" src="${LOGO_MARK}" alt="" aria-hidden="true"><span class="ph__title">${esc(t('doctors.photoNote'))}</span></span>`;
+  const photo = docPhoto(d, name, o.lead ? '(max-width: 899px) 100vw, 45vw' : '(max-width: 899px) 50vw, 25vw');
 
   const mod = [o.lead ? 'doc--lead' : '', o.compact ? 'doc--compact' : ''].filter(Boolean).join(' ');
   return `<article class="doc ${mod}" data-reveal="${o.lead ? 'clip' : 'rise'}" data-reveal-delay="${i}">
@@ -68,13 +80,50 @@ export function doctorCard(d, i = 0, o = {}) {
 /** Сколько врачей помещается в композицию «крупный портрет + колонка» */
 export const STAGE_SIZE = 4;
 
-/** Композиция: один крупный портрет и колонка меньших (первые STAGE_SIZE врачей). */
+/** Один врач: цельная карточка на всю ширину — портрет слева, данные и запись справа. */
+function doctorSolo(d) {
+  const { name, role, exp, edu, focus, langs } = doctorFacts(d);
+  const fact = (ic, label, value) => value
+    ? `<div>${icon(ic)}<span><b>${esc(label)}:</b> ${esc(value)}</span></div>`
+    : '';
+  const edus = eduItems(edu, 3);
+  return `<article class="doc doc--solo" data-reveal="clip">
+    <div class="doc__photo">${docPhoto(d, name, '(max-width: 699px) 100vw, 42vw')}</div>
+    <div class="doc__body">
+      <div>
+        <div class="doc__name">${esc(name)}</div>
+        <div class="doc__role">${esc(role)}</div>
+      </div>
+      <div class="doc__meta">
+        ${fact('award', t('doctors.card.experience'), exp)}
+        ${fact('stethoscope', t('doctors.card.focus'), focus)}
+        ${fact('language', t('doctors.card.langs'), langs)}
+      </div>
+      ${edus.length ? `<div class="doc__edu">
+        <b>${icon('doc')}${esc(t('doctors.card.education'))}</b>
+        <ul>${edus.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>` : ''}
+      <div class="doc__cta">
+        ${bookBtn({ label: t('doctors.card.book'), service: d.specialty })}
+        <a class="link-arrow" href="${href('doctors', d.slug)}">${esc(t('common.more'))}${icon('arrowUpRight')}</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+/** Композиция первых STAGE_SIZE врачей: один — цельная карточка, двое — два портрета рядом,
+    трое и больше — крупный портрет и колонка меньших. */
 export function doctorsStage() {
   const [lead, ...rest] = DOCTORS.slice(0, STAGE_SIZE);
   if (!lead) return '';
-  return `<div class="docstage" data-stagger="110">
+  if (!rest.length) return `<div class="docstage docstage--solo">${doctorSolo(lead)}</div>`;
+  if (rest.length === 1) return `<div class="docstage docstage--duo" data-stagger="110">
     ${doctorCard(lead, 0, { lead: true })}
-    <div class="docstage__side">
+    ${doctorCard(rest[0], 1, { lead: true })}
+  </div>`;
+  return `<div class="docstage${rest.length === 2 ? ' docstage--trio' : ''}" data-stagger="110">
+    ${doctorCard(lead, 0, { lead: true })}
+    <div class="docstage__side" style="--n:${rest.length}">
       ${rest.map((d, i) => doctorCard(d, i + 1, { compact: true })).join('')}
     </div>
   </div>`;

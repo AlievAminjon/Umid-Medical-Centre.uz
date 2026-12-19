@@ -319,7 +319,7 @@ export default {
 
   doctors: {
     title: 'Doctores',
-    lead: 'En odontología muchas veces se elige tanto al profesional como a la clínica. Aquí aparecerán las fichas de nuestros especialistas.',
+    lead: 'En odontología muchas veces se elige tanto al profesional como a la clínica. Aquí están nuestros especialistas: su experiencia, formación e idiomas.',
     placeholderName: 'Especialista de la clínica',
     placeholderTitle: 'Ficha en preparación',
     placeholderLead: 'Nombre, especialidad, experiencia, formación y áreas de trabajo aparecerán cuando la clínica los confirme y se realice la sesión de fotos con un estilo común.',

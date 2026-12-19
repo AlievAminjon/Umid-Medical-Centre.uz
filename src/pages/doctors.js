@@ -99,15 +99,15 @@ export function doctorPage(slug) {
 
   <section class="section section--paper">
     <div class="container container--wide">
-      ${secHead({
+      ${others.length ? `${secHead({
         eyebrow: t('nav.doctors'),
         titleLines: [esc(t('home.doctors.title'))],
         right: btn({ variant: 'ghost', label: t('home.doctors.cta'), iconAfter: 'arrowUpRight', href: href('doctors') })
       })}
       <div class="docs" data-stagger="90">
         ${others.map((x, i) => doctorCard(x, i)).join('')}
-      </div>
-      <div class="mt-5 card card--tint" data-reveal="up">
+      </div>` : ''}
+      <div class="${others.length ? 'mt-5 ' : ''}card card--tint" data-reveal="up">
         <span class="icon-tile icon-tile--ink">${icon('handshake')}</span>
         <h3 class="mt-3">${esc(t('doctors.ctaTitle'))}</h3>
         <p class="muted mt-2">${esc(t('doctors.ctaLead'))}</p>

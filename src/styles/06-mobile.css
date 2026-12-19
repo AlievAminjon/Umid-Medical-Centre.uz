@@ -225,6 +225,14 @@
   .doc__meta{font-size:.76rem;padding-top:10px}
   .doc--lead .doc__body{padding:18px}
   .doc--lead .doc__name{font-size:1.15rem}
+  .doc--solo .doc__body{padding:18px;gap:14px}
+  .doc--solo .doc__name{font-size:1.15rem}
+  .doc--solo .doc__meta{font-size:.84rem;padding-top:12px}
+  .doc__edu li{font-size:.82rem}
+  .doc__cta{gap:10px 20px}
+  /* Последняя карточка без пары — на всю ширину: фото слева, текст справа */
+  .docstage__side>.doc:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row}
+  .docstage__side>.doc:last-child:nth-child(odd) .doc__photo{width:42%;flex:none;aspect-ratio:auto}
 
   /* ================= ОТЗЫВЫ ================= */
   .empty{padding:28px 20px;gap:10px;border-radius:var(--r-lg)}
