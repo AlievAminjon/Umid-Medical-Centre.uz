@@ -6,7 +6,7 @@ import { h, icon, logo, button, busy, toast, openModal, confirmDialog, note, cle
 import { api, loadJson } from './api.js';
 import {
   store, setBase, restoreDraft, subscribe, subscribeStatus, hasChanges, changedSections, sectionName,
-  uploadsState, draftErrors, publish, discardDraft, reloadBase
+  uploadsState, draftErrors, publish, discardDraft, reloadBase, draftIsStale
 } from './store.js';
 import { openPreview } from './preview.js';
 import overview from './views/overview.js';
@@ -131,7 +131,9 @@ async function enter() {
   const restored = await restoreDraft();
   renderShell();
   route();
-  if (restored) toast(`Восстановлены неопубликованные правки${store.savedAt ? ` от ${formatDate(store.savedAt)}` : ''}`, 'info', 6000);
+  if (restored && draftIsStale()) {
+    toast(`Восстановлены неопубликованные правки${store.savedAt ? ` от ${formatDate(store.savedAt)}` : ''}, но сайт с тех пор уже обновлялся. Если эти правки не нужны — нажмите «Отменить правки» вверху; при публикации админка спросит, что оставить.`, 'info', 15000);
+  } else if (restored) toast(`Восстановлены неопубликованные правки${store.savedAt ? ` от ${formatDate(store.savedAt)}` : ''}`, 'info', 6000);
   resumeDeploy();
 }
 
@@ -312,7 +314,7 @@ function onConflict() {
   openModal({
     title: 'Данные изменились',
     body: h('div', { class: 'grid' },
-      h('p', {}, 'После того как вы открыли админку, данные сайта уже кто-то опубликовал (в другой вкладке или с другого устройства).'),
+      h('p', {}, 'Пока ваши правки ждали публикации, данные сайта уже обновили (в другой вкладке, с другого устройства или напрямую в репозитории).'),
       h('p', { class: 'muted small' }, '«Опубликовать мои правки» заменит данные вашей версией целиком. «Загрузить свежие данные» покажет то, что сейчас на сайте, а ваши правки будут отброшены.')),
     actions: [
       { label: 'Загрузить свежие данные', icon: 'refresh', onClick: async (close) => { close(); await discardDraft(); await reloadBase(); toast('Загружены актуальные данные'); } },

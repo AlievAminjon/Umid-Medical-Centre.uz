@@ -27,12 +27,16 @@ export function doctorFacts(d) {
 /** Есть ли среди врачей заготовки без данных (тогда показываем пояснение) */
 export const hasPlaceholders = () => DOCTORS.some(isPlaceholder);
 
-/** Фото врача — загружается в админке; без фото — аккуратная заглушка */
+/** Фото врача — загружается в админке. Пока фото нет: у заполненной
+    карточки — спокойная заглушка со знаком клиники, у заготовки —
+    с подписью «Место под фотографию врача». */
 function docPhoto(d, name, sizes) {
   const file = doctorPhoto(d);
-  return file
-    ? photoImg(file, { alt: name, pos: d.photoPos, sizes })
-    : `<span class="ph ph--sm"><img class="ph__mark" src="${LOGO_MARK}" alt="" aria-hidden="true"><span class="ph__title">${esc(t('doctors.photoNote'))}</span></span>`;
+  if (file) return photoImg(file, { alt: name, pos: d.photoPos, sizes });
+  const mark = `<img class="ph__mark" src="${LOGO_MARK}" alt="" aria-hidden="true">`;
+  return isPlaceholder(d)
+    ? `<span class="ph ph--sm">${mark}<span class="ph__title">${esc(t('doctors.photoNote'))}</span></span>`
+    : `<span class="ph ph--quiet">${mark}</span>`;
 }
 
 /** Первые пункты образования: строки текста из админки без маркеров «- », «• », «1.» */

@@ -74,7 +74,9 @@ export function doctorPage(slug) {
       <div class="split split--wide">
         <div data-reveal="clip">${file
           ? frame('team', { file, pos: d.photoPos, ratio: '4/4.6', shape: 'soft', title: name, sizes: '(max-width: 899px) 100vw, 45vw' })
-          : frame('team', { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })}</div>
+          : ph
+            ? frame('team', { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })
+            : frame('team', { ratio: '4/4.6', shape: 'soft', quiet: true, title: name })}</div>
         <div>
           <div class="eyebrow" data-reveal="fade">${esc(t('doctors.specialtyLabel'))}</div>
           <h2 data-reveal="fade">${maskLines([esc(t('doctors.profileTitle'))])}</h2>

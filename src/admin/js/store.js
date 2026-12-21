@@ -26,7 +26,8 @@ export const store = {
   labels: null,       /* /admin/labels.json: названия на русском */
   content: null,      /* данные черновика */
   files: {},          /* файлы черновика: путь → { sha, size } | { local, id, … } */
-  savedAt: null
+  savedAt: null,
+  draftBase: null     /* contentSha, с которого начат восстановленный черновик */
 };
 
 const blobs = new Map();        /* id → Blob выбранного файла */
@@ -43,7 +44,14 @@ export function setBase(state) {
   store.base = state;
   store.content = clone(state.content || {});
   store.files = clone(state.files || {});
+  store.draftBase = null;
 }
+
+/* Черновик из браузера начат на данных, которые с тех пор уже
+   опубликовали заново (с другого устройства или прямо в GitHub).
+   Публикация тогда спросит, что оставить, а не затрёт сайт молча. */
+const draftBaseSha = () => store.draftBase || (store.base && store.base.contentSha);
+export const draftIsStale = () => !!(store.draftBase && store.base && store.draftBase !== store.base.contentSha);
 
 /** Восстанавливает черновик после перезагрузки страницы */
 export async function restoreDraft() {
@@ -53,6 +61,7 @@ export async function restoreDraft() {
   store.content = raw.content;
   store.files = raw.files || {};
   store.savedAt = raw.savedAt || null;
+  store.draftBase = raw.baseContentSha || null;
   for (const [path, e] of Object.entries(store.files)) {
     if (!e.local) continue;
     const blob = await idbGet('blob:' + e.id);
@@ -75,7 +84,7 @@ function persist() {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         v: 1,
         baseHead: store.base && store.base.head,
-        baseContentSha: store.base && store.base.contentSha,
+        baseContentSha: draftBaseSha(),
         savedAt: store.savedAt,
         content: store.content,
         files: store.files
@@ -299,7 +308,7 @@ export async function publish({ force = false } = {}) {
   if (up.pending.length) throw new Error('Дождитесь окончания загрузки файлов');
   if (up.failed.length) throw new Error('Некоторые файлы не загрузились — загрузите их заново или удалите');
   const result = await api.publish({
-    baseContentSha: force ? undefined : store.base.contentSha,
+    baseContentSha: force ? undefined : draftBaseSha(),
     force,
     content: store.content,
     files: fileChanges(),

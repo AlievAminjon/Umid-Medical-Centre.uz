@@ -30,7 +30,10 @@
       "role": {
         "ru": "Главный врач - Хирург, имплантолог",
         "uz": "Bosh shifokor",
-        "en": "Chief doctor"
+        "en": "Chief doctor",
+        "es": "Directora médica",
+        "fr": "Directrice médicale",
+        "de": "Ärztliche Leiterin"
       },
       "since": 2006,
       "langs": [
@@ -44,14 +47,1092 @@
       "education": {
         "ru": "- В 2004 году окончила Бухарский государственный медицинский институт.\n- В 2006 году окончила клиническую ординатуру по специальности «Хирургическая стоматология».\n- В период с 15 декабря 2025 года по 31 марта 2026 года прошла курс специализации по направлению «Дентальная имплантология» в Центре развития профессиональной квалификации медицинских работников.\n- С 1 по 31 марта 2023 года прошла цикл повышения квалификации по теме «Заболевания пародонта и их комплексное лечение (хирургическая стоматология)» в Центре развития профессиональной квалификации медицинских работников.\n- 2 февраля 2026 года присвоена первая квалификационная категория по специальности «Хирургическая стоматология».",
         "uz": "- 2004 yilda Buxoro davlat tibbiyot institutini tamomlagan.\n\n- 2006 yilda «Xirurgik stomatologiya» mutaxassisligi boʻyicha klinik ordinaturani tamomlagan.\n\n- 2025 yil 15 dekabrdan 2026 yil 31 martga qadar Tibbiyot xodimlarining kasbiy malakasini rivojlantirish markazida «Dental implantologiya» mutaxassisligi boʻyicha ixtisoslashtirish kursini oʻtagan.\n\n- 2023 yil 1 martdan 31 martga qadar Tibbiyot xodimlarining kasbiy malakasini rivojlantirish markazida «Parodont kasalliklari va ularni kompleks davolash (xirurgik stomatologiya)» mavzusida sayyor malaka oshirish siklida ishtirok etgan.\n\n- 2026 yil 2 fevral kuni «Xirurgik stomatologiya» mutaxassisligi boʻyicha birinchi malaka toifasiga ega boʻlgan.",
-        "en": "- Graduated from Bukhara State Medical Institute in 2004.\n- Completed a clinical residency in Surgical Dentistry in 2006.\n- From December 15, 2025, to March 31, 2026, completed a specialization course in Dental Implantology at the Center for the Development of Professional Qualifications of Medical Personnel.\n- From March 1 to March 31, 2023, completed an advanced training program on “Periodontal Diseases and Their Comprehensive Treatment (Surgical Dentistry)” at the Center for the Development of Professional Qualifications of Medical Personnel.\n- On February 2, 2026, was awarded the First Qualification Category in Surgical Dentistry."
+        "en": "- Graduated from Bukhara State Medical Institute in 2004.\n- Completed a clinical residency in Surgical Dentistry in 2006.\n- From December 15, 2025, to March 31, 2026, completed a specialization course in Dental Implantology at the Center for the Development of Professional Qualifications of Medical Personnel.\n- From March 1 to March 31, 2023, completed an advanced training program on “Periodontal Diseases and Their Comprehensive Treatment (Surgical Dentistry)” at the Center for the Development of Professional Qualifications of Medical Personnel.\n- On February 2, 2026, was awarded the First Qualification Category in Surgical Dentistry.",
+        "es": "- En 2004 se graduó en el Instituto Médico Estatal de Bujará.\n- En 2006 completó la residencia clínica en Cirugía oral.\n- Del 15 de diciembre de 2025 al 31 de marzo de 2026 realizó un curso de especialización en Implantología dental en el Centro de Desarrollo de la Cualificación Profesional del Personal Sanitario.\n- Del 1 al 31 de marzo de 2023 realizó un curso de perfeccionamiento profesional sobre «Enfermedades periodontales y su tratamiento integral (cirugía oral)» en el Centro de Desarrollo de la Cualificación Profesional del Personal Sanitario.\n- El 2 de febrero de 2026 obtuvo la primera categoría de cualificación en Cirugía oral.",
+        "fr": "- 2004 : diplôme de l’Institut médical d’État de Boukhara.\n- 2006 : résidence clinique en chirurgie orale.\n- Du 15 décembre 2025 au 31 mars 2026 : formation de spécialisation en implantologie dentaire au Centre de développement des qualifications professionnelles des personnels de santé.\n- Du 1er au 31 mars 2023 : formation continue sur le thème « Maladies parodontales et leur traitement global (chirurgie orale) » au Centre de développement des qualifications professionnelles des personnels de santé.\n- 2 février 2026 : première catégorie de qualification en chirurgie orale.",
+        "de": "- 2004: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 2006: Abschluss der klinischen Weiterbildung (Ordinatur) in Oralchirurgie.\n- 15. Dezember 2025 – 31. März 2026: Spezialisierungskurs „Dentale Implantologie“ am Zentrum für die Entwicklung der beruflichen Qualifikation medizinischer Fachkräfte.\n- 1.–31. März 2023: Fortbildung „Parodontalerkrankungen und ihre umfassende Behandlung (Oralchirurgie)“ am Zentrum für die Entwicklung der beruflichen Qualifikation medizinischer Fachkräfte.\n- 2. Februar 2026: erste Qualifikationskategorie in Oralchirurgie."
       },
       "focus": {
         "ru": "Врач хирург, имплантолог",
         "uz": "Xirurg, implantolog",
-        "en": "Surgeon, implantologist"
+        "en": "Surgeon, implantologist",
+        "es": "Cirugía oral e implantología",
+        "fr": "Chirurgie orale et implantologie",
+        "de": "Oralchirurgie und Implantologie"
       },
       "photoPos": "51% 5%"
+    },
+    {
+      "slug": "asadova-farida-ixtiyor-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "pediatric",
+      "name": {
+        "ru": "Асадова Фарида Ихтиёр кизи",
+        "latin": "Asadova Farida Ixtiyor qizi"
+      },
+      "role": {
+        "ru": "Детский стоматолог",
+        "uz": "Bolalar stomatologi",
+        "en": "Paediatric dentist",
+        "es": "Odontopediatra",
+        "fr": "Dentiste pédiatrique",
+        "de": "Kinderzahnärztin"
+      },
+      "since": 2018,
+      "education": {
+        "ru": "- В 2017 году окончила Бухарский государственный медицинский институт.\n- В 2018 году окончила клиническую ординатуру по специальности «Детская терапевтическая стоматология».",
+        "uz": "- 2017-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2018-yilda «Bolalar terapevtik stomatologiyasi» mutaxassisligi bo‘yicha klinik ordinaturani tamomlagan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2017.\n- Completed a clinical residency in Paediatric Therapeutic Dentistry in 2018.",
+        "es": "- En 2017 se graduó en el Instituto Médico Estatal de Bujará.\n- En 2018 completó la residencia clínica en Odontología conservadora infantil.",
+        "fr": "- 2017 : diplôme de l’Institut médical d’État de Boukhara.\n- 2018 : résidence clinique en odontologie conservatrice pédiatrique.",
+        "de": "- 2017: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 2018: Abschluss der klinischen Weiterbildung (Ordinatur) in konservierender Kinderzahnheilkunde."
+      }
+    },
+    {
+      "slug": "baxshilloyev-azizbek-bobirovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Бахшиллоев Азизбек Бобирович",
+        "latin": "Baxshilloyev Azizbek Bobirovich"
+      },
+      "role": {
+        "ru": "Стоматолог-терапевт",
+        "uz": "Terapevt stomatolog",
+        "en": "General dentist",
+        "es": "Dentista general",
+        "fr": "Dentiste généraliste",
+        "de": "Zahnarzt für konservierende Zahnheilkunde"
+      },
+      "since": 2025,
+      "education": {
+        "ru": "- В 2025 году окончил Бухарский государственный медицинский институт.\n- С 2025 года обучается в магистратуре Бухарского государственного медицинского института по специальности «Ортопедическая стоматология».",
+        "uz": "- 2025-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2025-yilda Buxoro davlat tibbiyot institutining magistratura bosqichiga «Ortopediya» mutaxassisligi bo‘yicha qabul qilingan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2025.\n- Master’s student in Prosthodontics at Bukhara State Medical Institute since 2025.",
+        "es": "- En 2025 se graduó en el Instituto Médico Estatal de Bujará.\n- Desde 2025 cursa un máster en Prostodoncia en el Instituto Médico Estatal de Bujará.",
+        "fr": "- 2025 : diplôme de l’Institut médical d’État de Boukhara.\n- Depuis 2025 : master en prothèse dentaire à l’Institut médical d’État de Boukhara.",
+        "de": "- 2025: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- Seit 2025: Masterstudium der zahnärztlichen Prothetik am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "zoyerov-fazliddin-fozil-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Зоеров Фазлиддин Фозил угли",
+        "latin": "Zoyerov Fazliddin Fozil o‘g‘li"
+      },
+      "role": {
+        "ru": "Стоматолог-ортопед",
+        "uz": "Ortoped stomatolog",
+        "en": "Prosthodontist",
+        "es": "Prostodoncista",
+        "fr": "Dentiste, prothèse dentaire",
+        "de": "Zahnarzt für Prothetik"
+      },
+      "since": 2025,
+      "education": {
+        "ru": "- В 2023 году окончил Бухарский государственный медицинский институт.\n- В 2025 году окончил клиническую ординатуру по специальности «Ортопедическая стоматология».",
+        "uz": "- 2023-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2025-yilda «Ortopedik stomatologiya» mutaxassisligi bo‘yicha klinik ordinaturani tamomlagan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2023.\n- Completed a clinical residency in Prosthodontics in 2025.",
+        "es": "- En 2023 se graduó en el Instituto Médico Estatal de Bujará.\n- En 2025 completó la residencia clínica en Prostodoncia.",
+        "fr": "- 2023 : diplôme de l’Institut médical d’État de Boukhara.\n- 2025 : résidence clinique en prothèse dentaire.",
+        "de": "- 2023: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 2025: Abschluss der klinischen Weiterbildung (Ordinatur) in zahnärztlicher Prothetik."
+      }
+    },
+    {
+      "slug": "ilhomov-abduqodir-abdumannon-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Илхомов Абдукодир Абдуманнон угли",
+        "latin": "Ilhomov Abduqodir Abdumannon o‘g‘li"
+      },
+      "role": {
+        "ru": "Стоматолог-ортопед",
+        "uz": "Ortoped stomatolog",
+        "en": "Prosthodontist",
+        "es": "Prostodoncista",
+        "fr": "Dentiste, prothèse dentaire",
+        "de": "Zahnarzt für Prothetik"
+      },
+      "since": 2025,
+      "education": {
+        "ru": "В 2025 году окончил Бухарский государственный медицинский институт.",
+        "uz": "2025-yilda Buxoro davlat tibbiyot institutini tamomlagan.",
+        "en": "Graduated from Bukhara State Medical Institute in 2025.",
+        "es": "En 2025 se graduó en el Instituto Médico Estatal de Bujará.",
+        "fr": "2025 : diplôme de l’Institut médical d’État de Boukhara.",
+        "de": "2025: Studienabschluss am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "ozsoy-chagri",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Озсой Чагри",
+        "latin": "O‘zsoy Chagri"
+      },
+      "role": {
+        "ru": "Стоматолог-терапевт",
+        "uz": "Terapevt stomatolog",
+        "en": "General dentist",
+        "es": "Dentista general",
+        "fr": "Dentiste généraliste",
+        "de": "Konservierende Zahnheilkunde"
+      },
+      "since": 2025,
+      "education": {
+        "ru": "Бухарский государственный медицинский институт, выпуск 2025 года.",
+        "uz": "2025-yilda Buxoro davlat tibbiyot institutini tamomlagan.",
+        "en": "Graduated from Bukhara State Medical Institute in 2025.",
+        "es": "En 2025 se graduó en el Instituto Médico Estatal de Bujará.",
+        "fr": "2025 : diplôme de l’Institut médical d’État de Boukhara.",
+        "de": "2025: Studienabschluss am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "halimova-zarnigor-baxshillo-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "pediatric",
+      "name": {
+        "ru": "Халимова Зарнигор Бахшилло кизи",
+        "latin": "Halimova Zarnigor Baxshillo qizi"
+      },
+      "role": {
+        "ru": "Детский стоматолог",
+        "uz": "Bolalar stomatologi",
+        "en": "Paediatric dentist",
+        "es": "Odontopediatra",
+        "fr": "Dentiste pédiatrique",
+        "de": "Kinderzahnärztin"
+      },
+      "since": 2022,
+      "education": {
+        "ru": "- В 2022 году окончила Бухарский государственный медицинский институт.\n- С 2026 года проходит клиническую ординатуру по специальности «Детская стоматология» в Азиатском международном университете.",
+        "uz": "- 2022-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2026-yilda Osiyo Xalqaro universitetining klinik ordinaturasiga «Bolalar stomatologiyasi» mutaxassisligi bo‘yicha qabul qilingan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2022.\n- Clinical resident in Paediatric Dentistry at Asia International University since 2026.",
+        "es": "- En 2022 se graduó en el Instituto Médico Estatal de Bujará.\n- Desde 2026 realiza la residencia clínica en Odontopediatría en la Asia International University.",
+        "fr": "- 2022 : diplôme de l’Institut médical d’État de Boukhara.\n- Depuis 2026 : résidence clinique en odontologie pédiatrique à l’Asia International University.",
+        "de": "- 2022: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- Seit 2026: klinische Weiterbildung (Ordinatur) in Kinderzahnheilkunde an der Asia International University."
+      }
+    },
+    {
+      "slug": "murodov-azizbek-erkin-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Муродов Азизбек Эркин угли",
+        "latin": "Murodov Azizbek Erkin o‘g‘li"
+      },
+      "role": {
+        "ru": "Стоматолог-терапевт",
+        "uz": "Terapevt stomatolog",
+        "en": "General dentist",
+        "es": "Dentista general",
+        "fr": "Dentiste généraliste",
+        "de": "Zahnarzt für konservierende Zahnheilkunde"
+      },
+      "since": 2023,
+      "education": {
+        "ru": "- В 2023 году окончил Бухарский государственный медицинский институт.\n- С 1 июня 2024 года по 25 января 2025 года прошёл курс первичной специализации по специальности «Детская терапевтическая стоматология» в Самаркандском государственном медицинском университете.",
+        "uz": "- 2023-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2024-yil 1-iyundan 2025-yil 25-yanvargacha Samarqand davlat tibbiyot universitetida «Bolalar terapevtik stomatologiyasi» mutaxassisligi bo‘yicha birlamchi ixtisoslashtirish kursini o‘tagan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2023.\n- From 1 June 2024 to 25 January 2025, completed a primary specialisation course in Paediatric Therapeutic Dentistry at Samarkand State Medical University.",
+        "es": "- En 2023 se graduó en el Instituto Médico Estatal de Bujará.\n- Del 1 de junio de 2024 al 25 de enero de 2025 realizó un curso de especialización primaria en Odontología conservadora infantil en la Universidad Médica Estatal de Samarcanda.",
+        "fr": "- 2023 : diplôme de l’Institut médical d’État de Boukhara.\n- Du 1er juin 2024 au 25 janvier 2025 : formation de spécialisation primaire en odontologie conservatrice pédiatrique à l’Université médicale d’État de Samarcande.",
+        "de": "- 2023: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 1. Juni 2024 – 25. Januar 2025: primärer Spezialisierungskurs in konservierender Kinderzahnheilkunde an der Staatlichen Medizinischen Universität Samarkand."
+      }
+    },
+    {
+      "slug": "xayrullayev-islom-umid-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Хайруллаев Ислом Умид угли",
+        "latin": "Xayrullayev Islom Umid o‘g‘li"
+      },
+      "role": {
+        "ru": "Хирург-имплантолог",
+        "uz": "Xirurg-implantolog",
+        "en": "Oral surgeon and implantologist",
+        "es": "Cirujano oral e implantólogo",
+        "fr": "Chirurgien oral et implantologue",
+        "de": "Oralchirurg und Implantologe"
+      },
+      "since": 2026,
+      "education": {
+        "ru": "В 2026 году окончил Бухарский государственный медицинский институт.",
+        "uz": "2026-yilda Buxoro davlat tibbiyot institutini tamomlagan.",
+        "en": "Graduated from Bukhara State Medical Institute in 2026.",
+        "es": "En 2026 se graduó en el Instituto Médico Estatal de Bujará.",
+        "fr": "2026 : diplôme de l’Institut médical d’État de Boukhara.",
+        "de": "2026: Studienabschluss am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "isroilova-jasmina-jamshidovna",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Исроилова Жасмина Жамшидовна",
+        "latin": "Isroilova Jasmina Jamshidovna"
+      },
+      "role": {
+        "ru": "Стоматолог-хирург",
+        "uz": "Xirurg stomatolog",
+        "en": "Oral surgeon",
+        "es": "Cirujana oral",
+        "fr": "Chirurgienne orale",
+        "de": "Oralchirurgin"
+      },
+      "since": 2026,
+      "education": {
+        "ru": "- В 2026 году окончила Ташкентский государственный медицинский университет.\n- С 2026 года обучается в магистратуре Бухарского государственного медицинского института по специальности «Челюстно-лицевая хирургия».",
+        "uz": "- 2026-yilda Toshkent davlat tibbiyot universitetini tamomlagan.\n- 2026-yilda Buxoro davlat tibbiyot institutining magistratura bosqichiga «Yuz-jag‘ jarrohligi» mutaxassisligi bo‘yicha qabul qilingan.",
+        "en": "- Graduated from Tashkent State Medical University in 2026.\n- Master’s student in Oral and Maxillofacial Surgery at Bukhara State Medical Institute since 2026.",
+        "es": "- En 2026 se graduó en la Universidad Médica Estatal de Taskent.\n- Desde 2026 cursa un máster en Cirugía oral y maxilofacial en el Instituto Médico Estatal de Bujará.",
+        "fr": "- 2026 : diplôme de l’Université médicale d’État de Tachkent.\n- Depuis 2026 : master en chirurgie maxillo-faciale à l’Institut médical d’État de Boukhara.",
+        "de": "- 2026: Studienabschluss an der Staatlichen Medizinischen Universität Taschkent.\n- Seit 2026: Masterstudium der Mund-, Kiefer- und Gesichtschirurgie am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "mukimov-shaxobiddin-ilxomovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "orthodontics",
+      "name": {
+        "ru": "Мукимов Шахобиддин Илхомович",
+        "latin": "Mukimov Shaxobiddin Ilxomovich"
+      },
+      "role": {
+        "ru": "Стоматолог-ортодонт",
+        "uz": "Ortodont stomatolog",
+        "en": "Orthodontist",
+        "es": "Ortodoncista",
+        "fr": "Orthodontiste",
+        "de": "Kieferorthopäde"
+      },
+      "since": 2022,
+      "education": {
+        "ru": "- В 2022 году окончил Бухарский государственный медицинский институт.\n- В 2025 году окончил магистратуру Ташкентского государственного стоматологического института по специальности «Стоматология (по направлениям)».",
+        "uz": "- 2022-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2025-yilda Toshkent davlat stomatologiya institutining magistraturasini «Stomatologiya (yo‘nalishlar bo‘yicha)» mutaxassisligi bo‘yicha tamomlagan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2022.\n- Completed a master’s degree in Dentistry at Tashkent State Dental Institute in 2025.",
+        "es": "- En 2022 se graduó en el Instituto Médico Estatal de Bujará.\n- En 2025 completó un máster en Odontología en el Instituto Estatal de Odontología de Taskent.",
+        "fr": "- 2022 : diplôme de l’Institut médical d’État de Boukhara.\n- 2025 : master en odontologie à l’Institut dentaire d’État de Tachkent.",
+        "de": "- 2022: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 2025: Masterabschluss in Zahnmedizin am Staatlichen Zahnmedizinischen Institut Taschkent."
+      }
+    },
+    {
+      "slug": "nabiyeva-maxliyo-sobirovna",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Набиева Махлиё Собировна",
+        "latin": "Nabiyeva Maxliyo Sobirovna"
+      },
+      "role": {
+        "ru": "Стоматолог-терапевт",
+        "uz": "Terapevt stomatolog",
+        "en": "General dentist",
+        "es": "Dentista general",
+        "fr": "Dentiste généraliste",
+        "de": "Zahnärztin für konservierende Zahnheilkunde"
+      },
+      "since": 2014,
+      "education": {
+        "ru": "- В 2012 году окончила Бухарский государственный медицинский институт.\n- В 2014 году окончила клиническую ординатуру по специальности «Терапевтическая стоматология».\n- С 16 ноября по 12 декабря 2020 года прошла повышение квалификации по теме «Стоматология» в Бухарском государственном медицинском институте.",
+        "uz": "- 2012-yilda Buxoro davlat tibbiyot institutini tamomlagan.\n- 2014-yilda «Terapevtik stomatologiya» mutaxassisligi bo‘yicha klinik ordinaturani tamomlagan.\n- 2020-yil 16-noyabrdan 12-dekabrgacha Buxoro davlat tibbiyot institutida «Stomatologiya» mavzusida malakasini oshirgan.",
+        "en": "- Graduated from Bukhara State Medical Institute in 2012.\n- Completed a clinical residency in Therapeutic Dentistry in 2014.\n- From 16 November to 12 December 2020, completed an advanced training course in Dentistry at Bukhara State Medical Institute.",
+        "es": "- En 2012 se graduó en el Instituto Médico Estatal de Bujará.\n- En 2014 completó la residencia clínica en Odontología conservadora.\n- Del 16 de noviembre al 12 de diciembre de 2020 realizó un curso de perfeccionamiento profesional en Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "- 2012 : diplôme de l’Institut médical d’État de Boukhara.\n- 2014 : résidence clinique en odontologie conservatrice.\n- Du 16 novembre au 12 décembre 2020 : formation continue en odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "- 2012: Studienabschluss am Staatlichen Medizinischen Institut Buchara.\n- 2014: Abschluss der klinischen Weiterbildung (Ordinatur) in konservierender Zahnheilkunde.\n- 16. November – 12. Dezember 2020: Fortbildung in Zahnmedizin am Staatlichen Medizinischen Institut Buchara."
+      }
+    },
+    {
+      "slug": "salixov-akobir-akmalovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Салихов Акобир Акмалович",
+        "latin": "Salixov Akobir Akmalovich"
+      },
+      "role": {
+        "ru": "Стоматолог-ортопед",
+        "uz": "Ortoped stomatolog",
+        "en": "Prosthodontist",
+        "es": "Prostodoncista",
+        "fr": "Dentiste, prothèse dentaire",
+        "de": "Zahnarzt für Prothetik"
+      },
+      "since": 2025,
+      "education": {
+        "ru": "В 2025 году окончил Бухарский университет инновационного образования и медицины.",
+        "uz": "2025-yilda Buxoro innovatsion ta’lim va tibbiyot universitetini tamomlagan.",
+        "en": "Graduated from Bukhara University of Innovative Education and Medicine in 2025.",
+        "es": "En 2025 se graduó en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "2025 : diplôme de l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "2025: Studienabschluss an der Universität für innovative Bildung und Medizin Buchara."
+      }
+    },
+    {
+      "slug": "deqonova-sitora-sadridinovna",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "pediatric",
+      "name": {
+        "ru": "Дехконова Ситора Садридиновна",
+        "latin": "Deqonova Sitora Sadridinovna"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Бухарского университета инновационного образования и медицины, направление «Стоматология».",
+        "uz": "Buxoro innovatsion ta’lim va tibbiyot universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara University of Innovative Education and Medicine.",
+        "es": "Estudiante de 4.º curso de Odontología en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr an der Universität für innovative Bildung und Medizin Buchara."
+      },
+      "focus": {
+        "ru": "Детская стоматология",
+        "uz": "Bolalar stomatologiyasi",
+        "en": "Paediatric dentistry",
+        "es": "Odontopediatría",
+        "fr": "Dentisterie pédiatrique",
+        "de": "Kinderzahnheilkunde"
+      }
+    },
+    {
+      "slug": "naimov-abduraxmon-rasul-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Наимов Абдурахмон Расул угли",
+        "latin": "Naimov Abduraxmon Rasul o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 5.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Хирургия и имплантация",
+        "uz": "Jarrohlik va implantatsiya",
+        "en": "Oral surgery and implantology",
+        "es": "Cirugía oral e implantología",
+        "fr": "Chirurgie orale et implantologie",
+        "de": "Oralchirurgie und Implantologie"
+      }
+    },
+    {
+      "slug": "yuldoshev-shavkat-normominovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Юлдашев Шавкат Нормуминович",
+        "latin": "Yuldoshev Shavkat Normo‘minovich"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 3-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 3-kurs talabasi.",
+        "en": "3rd-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 3.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 3e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 3. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "axadov-farxod-abdufozil-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Ахадов Фарход Абдуфозил угли",
+        "latin": "Axadov Farxod Abdufozil o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 4-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 4.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 4e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 4. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "dauletbayev-ruslan-kadirbay-uli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Даулетбаев Руслан Кадирбай улы",
+        "latin": "Dauletbayev Ruslan Kadirbay uli"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 4-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 4.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 4e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 4. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Ортопедическая стоматология (протезирование)",
+        "uz": "Ortopedik stomatologiya (protezlash)",
+        "en": "Prosthodontics",
+        "es": "Prótesis dental",
+        "fr": "Prothèse dentaire",
+        "de": "Zahnersatz (Prothetik)"
+      }
+    },
+    {
+      "slug": "nazarov-mirjalol-rustam-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Назаров Миржалол Рустам угли",
+        "latin": "Nazarov Mirjalol Rustam o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 5.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "xayrullayeva-shohsanam-umidovna",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "orthodontics",
+      "name": {
+        "ru": "Хайруллаева Шохсанам Умидовна",
+        "latin": "Xayrullayeva Shohsanam Umidovna"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 2-го курса Central Asian University, направление «Стоматология».",
+        "uz": "Central Asian University «Stomatologiya» yo‘nalishi bo‘yicha 2-kurs talabasi.",
+        "en": "2nd-year Dentistry student at Central Asian University.",
+        "es": "Estudiante de 2.º curso de Odontología en la Central Asian University.",
+        "fr": "Étudiante en 2e année d’odontologie à la Central Asian University.",
+        "de": "Studentin der Zahnmedizin im 2. Studienjahr an der Central Asian University."
+      },
+      "focus": {
+        "ru": "Ортодонтия",
+        "uz": "Ortodontiya",
+        "en": "Orthodontics",
+        "es": "Ortodoncia",
+        "fr": "Orthodontie",
+        "de": "Kieferorthopädie"
+      }
+    },
+    {
+      "slug": "soatov-suhrob-turaqul-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Соатов Сухроб Туракул угли",
+        "latin": "Soatov Suhrob Turaqul o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 5.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "mominova-parizoda-bekzod-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Муминова Паризода Бекзод кизи",
+        "latin": "Mo‘minova Parizoda Bekzod qizi"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 2-го курса университета Zarmed, направление «Стоматология».",
+        "uz": "Zarmed universiteti «Stomatologiya» yo‘nalishi bo‘yicha 2-kurs talabasi.",
+        "en": "2nd-year Dentistry student at Zarmed University.",
+        "es": "Estudiante de 2.º curso de Odontología en la Universidad Zarmed.",
+        "fr": "Étudiante en 2e année d’odontologie à l’Université Zarmed.",
+        "de": "Studentin der Zahnmedizin im 2. Studienjahr an der Zarmed-Universität."
+      },
+      "focus": {
+        "ru": "Хирургическая стоматология",
+        "uz": "Xirurgik stomatologiya",
+        "en": "Oral surgery",
+        "es": "Cirugía oral",
+        "fr": "Chirurgie orale",
+        "de": "Oralchirurgie"
+      }
+    },
+    {
+      "slug": "radjabov-shahzodbek-axmadovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Раджабов Шахзодбек Ахмадович",
+        "latin": "Radjabov Shahzodbek Axmadovich"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Бухарского университета инновационного образования и медицины, направление «Стоматология».",
+        "uz": "Buxoro innovatsion ta’lim va tibbiyot universiteti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Bukhara University of Innovative Education and Medicine.",
+        "es": "Estudiante de 5.º curso de Odontología en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr an der Universität für innovative Bildung und Medizin Buchara."
+      },
+      "focus": {
+        "ru": "Ортопедическая стоматология (протезирование)",
+        "uz": "Ortopedik stomatologiya (protezlash)",
+        "en": "Prosthodontics",
+        "es": "Prótesis dental",
+        "fr": "Prothèse dentaire",
+        "de": "Zahnersatz (Prothetik)"
+      }
+    },
+    {
+      "slug": "rasulov-botirbek-mehriddinovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Расулов Ботирбек Мехриддинович",
+        "latin": "Rasulov Botirbek Mehriddinovich"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 2-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 2-kurs talabasi.",
+        "en": "2nd-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 2.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiant en 2e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Student der Zahnmedizin im 2. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Хирургическая стоматология",
+        "uz": "Xirurgik stomatologiya",
+        "en": "Oral surgery",
+        "es": "Cirugía oral",
+        "fr": "Chirurgie orale",
+        "de": "Oralchirurgie"
+      }
+    },
+    {
+      "slug": "ismoilov-asadbek-erkinovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "prosthetics",
+      "name": {
+        "ru": "Исмоилов Асадбек Эркинович",
+        "latin": "Ismoilov Asadbek Erkinovich"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 4-го курса Бухарского университета инновационного образования и медицины, направление «Стоматология».",
+        "uz": "Buxoro innovatsion ta’lim va tibbiyot universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara University of Innovative Education and Medicine.",
+        "es": "Estudiante de 4.º curso de Odontología en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "Étudiant en 4e année d’odontologie à l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "Student der Zahnmedizin im 4. Studienjahr an der Universität für innovative Bildung und Medizin Buchara."
+      },
+      "focus": {
+        "ru": "Ортопедическая стоматология (протезирование)",
+        "uz": "Ortopedik stomatologiya (protezlash)",
+        "en": "Prosthodontics",
+        "es": "Prótesis dental",
+        "fr": "Prothèse dentaire",
+        "de": "Zahnersatz (Prothetik)"
+      }
+    },
+    {
+      "slug": "djurayeva-moxinur-fatillo-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Джураева Мохинур Фатилло кизи",
+        "latin": "Djurayeva Moxinur Fatillo qizi"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Бухарского университета инновационного образования и медицины, направление «Стоматология».",
+        "uz": "Buxoro innovatsion ta’lim va tibbiyot universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara University of Innovative Education and Medicine.",
+        "es": "Estudiante de 4.º curso de Odontología en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr an der Universität für innovative Bildung und Medizin Buchara."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "toshbekov-bekzod-orzuqul-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "pediatric",
+      "name": {
+        "ru": "Тошбеков Бекзод Орзукул угли",
+        "latin": "Toshbekov Bekzod Orzuqul o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 5.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Детская стоматология",
+        "uz": "Bolalar stomatologiyasi",
+        "en": "Paediatric dentistry",
+        "es": "Odontopediatría",
+        "fr": "Dentisterie pédiatrique",
+        "de": "Kinderzahnheilkunde"
+      }
+    },
+    {
+      "slug": "xolmurzoyeva-maxliyo",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "surgery",
+      "name": {
+        "ru": "Холмурзоева Махлиё",
+        "latin": "Xolmurzoyeva Maxliyo"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 4.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Asia International University.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Хирургическая стоматология",
+        "uz": "Xirurgik stomatologiya",
+        "en": "Oral surgery",
+        "es": "Cirugía oral",
+        "fr": "Chirurgie orale",
+        "de": "Oralchirurgie"
+      }
+    },
+    {
+      "slug": "xusanova-gulsanam-normamat-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Хусанова Гулсанам Нормамат кизи",
+        "latin": "Xusanova Gulsanam Normamat qizi"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 4.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "subxonov-samandar-himatullo-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Субхонов Самандар Химатулло угли",
+        "latin": "Subxonov Samandar Himatullo o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 4-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 4.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 4e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 4. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "ismoilova-lola-imomjon-qizi",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "pediatric",
+      "name": {
+        "ru": "Исмоилова Лола Имомжон кизи",
+        "latin": "Ismoilova Lola Imomjon qizi"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Бухарского университета инновационного образования и медицины, направление «Стоматология».",
+        "uz": "Buxoro innovatsion ta’lim va tibbiyot universiteti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara University of Innovative Education and Medicine.",
+        "es": "Estudiante de 4.º curso de Odontología en la Universidad de Educación Innovadora y Medicina de Bujará.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Université d’éducation innovante et de médecine de Boukhara.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr an der Universität für innovative Bildung und Medizin Buchara."
+      },
+      "focus": {
+        "ru": "Детская стоматология",
+        "uz": "Bolalar stomatologiyasi",
+        "en": "Paediatric dentistry",
+        "es": "Odontopediatría",
+        "fr": "Dentisterie pédiatrique",
+        "de": "Kinderzahnheilkunde"
+      }
+    },
+    {
+      "slug": "shoyimov-dilshod-shuxratovich",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Шоимов Дилшод Шухратович",
+        "latin": "Shoyimov Dilshod Shuxratovich"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 5.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "atoyev-bexruz-shavkat-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Атоев Бехруз Шавкат угли",
+        "latin": "Atoyev Bexruz Shavkat o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 5-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 5-kurs talabasi.",
+        "en": "5th-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 5.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiant en 5e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Student der Zahnmedizin im 5. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "soatov-farruxbek-turaqul-ogli",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Соатов Фаррухбек Туракул угли",
+        "latin": "Soatov Farruxbek Turaqul o‘g‘li"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistant dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студент 2-го курса Азиатского международного университета, направление «Стоматология».",
+        "uz": "Osiyo Xalqaro universiteti «Stomatologiya» yo‘nalishi bo‘yicha 2-kurs talabasi.",
+        "en": "2nd-year Dentistry student at Asia International University.",
+        "es": "Estudiante de 2.º curso de Odontología en la Asia International University.",
+        "fr": "Étudiant en 2e année d’odontologie à l’Asia International University.",
+        "de": "Student der Zahnmedizin im 2. Studienjahr an der Asia International University."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
+    },
+    {
+      "slug": "shiraliyeva-malika-saidovna",
+      "placeholder": false,
+      "visible": true,
+      "specialty": "therapy",
+      "name": {
+        "ru": "Ширалиева Малика Саидовна",
+        "latin": "Shiraliyeva Malika Saidovna"
+      },
+      "role": {
+        "ru": "Ассистент стоматолога",
+        "uz": "Stomatolog assistenti",
+        "en": "Dental assistant",
+        "es": "Asistente dental",
+        "fr": "Assistante dentaire",
+        "de": "Zahnmedizinische Assistenz"
+      },
+      "education": {
+        "ru": "Студентка 4-го курса Бухарского государственного медицинского института, направление «Стоматология».",
+        "uz": "Buxoro davlat tibbiyot instituti «Stomatologiya» yo‘nalishi bo‘yicha 4-kurs talabasi.",
+        "en": "4th-year Dentistry student at Bukhara State Medical Institute.",
+        "es": "Estudiante de 4.º curso de Odontología en el Instituto Médico Estatal de Bujará.",
+        "fr": "Étudiante en 4e année d’odontologie à l’Institut médical d’État de Boukhara.",
+        "de": "Studentin der Zahnmedizin im 4. Studienjahr am Staatlichen Medizinischen Institut Buchara."
+      },
+      "focus": {
+        "ru": "Терапевтическая стоматология",
+        "uz": "Terapevtik stomatologiya",
+        "en": "General dentistry",
+        "es": "Odontología conservadora",
+        "fr": "Soins conservateurs",
+        "de": "Konservierende Zahnheilkunde"
+      }
     }
   ],
   "photos": {},
@@ -62,5 +1143,5 @@
     "twogis": "",
     "instagram": ""
   },
-  "updatedAt": "2026-12-19T12:33:04.337Z"
+  "updatedAt": "2026-12-21T06:35:26.471Z"
 }
