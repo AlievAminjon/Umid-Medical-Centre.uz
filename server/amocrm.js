@@ -30,12 +30,19 @@ export function amoBase() {
   const override = String(process.env.AMOCRM_API_URL || '').trim().replace(/\/+$/, '');
   if (override) return override;
   let d = String(process.env.AMOCRM_DOMAIN || '').trim().toLowerCase();
-  d = d.replace(/^https?:\/\//, '').replace(/[/?#].*$/, '');
+  d = d.replace(/^https?:\/\//, '').replace(/[/?#].*$/, '').replace(/^www\./, '');
   if (/^[a-z0-9][a-z0-9-]{0,62}$/.test(d)) d += '.amocrm.ru';
   return HOST_RE.test(d) ? `https://${d}` : null;
 }
 
-const amoToken = () => String(process.env.AMOCRM_TOKEN || '').trim().replace(/^Bearer\s+/i, '');
+/* При копировании легко захватить «Bearer», кавычки, пробелы или перенос
+   строки — в самом токене их не бывает, поэтому убираем. */
+const amoToken = () => String(process.env.AMOCRM_TOKEN || '')
+  .trim()
+  .replace(/^["'`«»]+|["'`«»]+$/g, '')
+  .trim()
+  .replace(/^Bearer\s+/i, '')
+  .replace(/\s+/g, '');
 const positiveInt = (v) => (/^\d{1,12}$/.test(String(v || '').trim()) ? Number(String(v).trim()) : null);
 
 export const amocrmConfigured = () => !!(amoBase() && amoToken());
@@ -155,7 +162,13 @@ export async function createAmoLead({ name, phone, serviceName = '', text = '', 
 
 /** Проверка из админки: аккаунт, воронка и этап, куда попадут заявки. Ничего не создаёт. */
 export async function checkAmocrm() {
-  const account = await amo('/api/v4/account', { timeout: CHECK_TIMEOUT });
+  let account;
+  try {
+    account = await amo('/api/v4/account', { timeout: CHECK_TIMEOUT });
+  } catch (e) {
+    if (e.status === 401) e.hint = await explainAuth(e.message);
+    throw e;
+  }
   const list = await amo('/api/v4/leads/pipelines', { timeout: CHECK_TIMEOUT });
   const pipelines = (list && list._embedded && Array.isArray(list._embedded.pipelines)) ? list._embedded.pipelines : [];
   const wantPipeline = positiveInt(process.env.AMOCRM_PIPELINE_ID);
@@ -188,6 +201,7 @@ const openStatuses = (p) => statusesOf(p)
 
 /** Понятное сообщение для админки */
 export function amoMessage(e) {
+  if (e && e.hint) return e.hint;
   const s = e && e.status;
   if (s === 401) return 'amoCRM не принял токен: он неверный, истёк или его удалили. Создайте новый долгосрочный токен и обновите AMOCRM_TOKEN в Vercel.';
   if (s === 402) return 'Аккаунт amoCRM не оплачен — amoCRM не принимает заявки через API.';
@@ -198,4 +212,78 @@ export function amoMessage(e) {
   if (s === 429) return 'amoCRM временно ограничил число запросов. Попробуйте через минуту.';
   if (!s) return `${(e && e.message) || 'нет связи с amoCRM'}. Проверьте AMOCRM_DOMAIN и попробуйте ещё раз.`;
   return `amoCRM ответил ошибкой: ${e.message}`;
+}
+
+/* ---------- Почему amoCRM не принял токен (значение токена не показывается) ---------- */
+
+const BASE_ORIGINS = { 'amocrm.ru': 'https://www.amocrm.ru', 'amocrm.com': 'https://www.amocrm.com', 'kommo.com': 'https://www.kommo.com' };
+const HOW_TO_TOKEN = 'Нужен долгосрочный токен интеграции: amoCRM → amoМаркет → «⋯» → «Создать интеграцию» → в интеграции вкладка «Ключи и доступы» → «Долгосрочные токены» → создать и скопировать.';
+const UPDATE = ' Затем замените AMOCRM_TOKEN в Vercel и сделайте Redeploy.';
+
+/** Что вставлено в AMOCRM_TOKEN — по виду строки */
+export function tokenKind(t) {
+  if (!t) return 'empty';
+  if (/^\d{6,12}:[\w-]{30,}$/.test(t)) return 'telegram';                 /* 123456789:AAH… */
+  if (/^def50200[0-9a-f]{40,}$/i.test(t)) return 'auth_code';            /* «Код авторизации» */
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) return 'client_id';  /* «ID интеграции» */
+  if (/^eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+$/.test(t)) return 'jwt';            /* долгосрочный токен */
+  if (/^[A-Za-z0-9]{40,90}$/.test(t)) return 'secret';                   /* «Секретный ключ» */
+  return 'other';
+}
+
+function jwtClaims(t) {
+  try {
+    const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString('utf8'));
+    return c && typeof c === 'object' ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+const ruDate = (sec) => {
+  const d = new Date(sec * 1000);
+  return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`;
+};
+
+/* Адрес аккаунта, которому выдан токен. Если amoCRM так не отвечает — пусто. */
+async function tokenOwner(token, base) {
+  const origin = BASE_ORIGINS[base];
+  if (!origin) return '';
+  try {
+    const r = await fetch(`${origin}/oauth2/account/subdomain`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!r.ok) return '';
+    const j = await r.json().catch(() => null);
+    const d = j && (typeof j.domain === 'string' ? j.domain : (typeof j.subdomain === 'string' ? `${j.subdomain}.${base}` : ''));
+    const host = String(d || '').trim().toLowerCase();
+    return HOST_RE.test(host) ? host : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Понятная причина ответа 401 для админки */
+export async function explainAuth(answer = '') {
+  const token = amoToken();
+  const host = (amoBase() || '').replace(/^https?:\/\//, '');
+  const kind = tokenKind(token);
+  if (kind === 'telegram') return 'В AMOCRM_TOKEN вставлен токен Telegram-бота — amoCRM его не принимает. ' + HOW_TO_TOKEN + UPDATE;
+  if (kind === 'auth_code') return 'В AMOCRM_TOKEN вставлен «Код авторизации» — он действует 20 минут и для сайта не подходит. ' + HOW_TO_TOKEN + UPDATE;
+  if (kind === 'client_id') return 'В AMOCRM_TOKEN вставлен «ID интеграции» — это не токен. ' + HOW_TO_TOKEN + UPDATE;
+  if (kind === 'secret') return 'В AMOCRM_TOKEN, похоже, вставлен «Секретный ключ» интеграции — это не токен. ' + HOW_TO_TOKEN + UPDATE;
+  if (kind !== 'jwt') return `В AMOCRM_TOKEN не долгосрочный токен amoCRM: настоящий токен очень длинный (сотни символов) и начинается с «eyJ», а сейчас в переменной ${token.length} симв. ` + HOW_TO_TOKEN + UPDATE;
+
+  const c = jwtClaims(token) || {};
+  if (Number.isFinite(c.exp) && c.exp * 1000 < Date.now()) return `Срок действия токена закончился ${ruDate(c.exp)}. Создайте новый долгосрочный токен.` + UPDATE;
+  if (Array.isArray(c.scopes) && c.scopes.length && !c.scopes.includes('crm')) return 'У интеграции нет доступа к данным аккаунта. В amoCRM откройте интеграцию, разрешите доступ к данным аккаунта и создайте новый долгосрочный токен.' + UPDATE;
+
+  const base = host.split('.').slice(1).join('.');
+  const tokenBase = typeof c.base_domain === 'string' && BASE_ORIGINS[c.base_domain.toLowerCase()] ? c.base_domain.toLowerCase() : '';
+  const owner = await tokenOwner(token, tokenBase || base);
+  if (owner && owner !== host) return `Токен выдан для аккаунта ${owner}, а в AMOCRM_DOMAIN указан ${host}. Поставьте в AMOCRM_DOMAIN значение ${owner} и сделайте Redeploy.`;
+  if (!owner && tokenBase && tokenBase !== base) return `Токен от аккаунта на ${tokenBase}, а в AMOCRM_DOMAIN указан ${host}. Впишите в AMOCRM_DOMAIN адрес аккаунта точно как в браузере (оканчивается на ${tokenBase}) и сделайте Redeploy.`;
+  return `amoCRM не принял токен для аккаунта ${host}. Проверьте, что AMOCRM_DOMAIN — адрес именно того аккаунта, где создана интеграция (как в адресной строке браузера), и что токен скопирован целиком. Если всё верно, токен отозван или интеграция удалена — создайте новый долгосрочный токен.` + UPDATE + (answer ? ` Ответ amoCRM: ${answer.replace(/^amoCRM\s+/, '')}.` : '');
 }

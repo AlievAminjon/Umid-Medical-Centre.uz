@@ -390,6 +390,66 @@ const codeBefore = gh.files()['src/app.js'];
   r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
   console.error = quietErr;
   ok(r.status === 502 && r.json.error === 'amocrm_failed' && /токен/.test(r.json.message) && !/amo-token/.test(JSON.stringify(r.json)), 'amoCRM неверный токен: ' + JSON.stringify(r.json));
+
+  /* Разбор причины 401: что вставлено вместо токена (сам токен в ответ не попадает) */
+  let whoami = { status: 404, body: {} };
+  const whoCalls = [];
+  const prevFetch3 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (/^https:\/\/www\.(amocrm\.ru|kommo\.com)\/oauth2\/account\/subdomain$/.test(String(url))) {
+      whoCalls.push({ url: String(url), auth: init.headers.Authorization });
+      return new Response(JSON.stringify(whoami.body), { status: whoami.status });
+    }
+    return prevFetch3(url, init);
+  };
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const jwt = (payload) => `${b64({ typ: 'JWT', alg: 'RS256' })}.${b64(payload)}.c2lnbmF0dXJl`;
+  const future = Math.floor(Date.now() / 1000) + 86400 * 365;
+  const explain = async (token) => {
+    process.env.AMOCRM_TOKEN = token;
+    console.error = () => {};
+    const res = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+    console.error = quietErr;
+    const text = JSON.stringify(res.json);
+    ok(res.status === 502 && !text.includes(token.trim().replace(/^"|"$/g, '').slice(0, 24)), 'amoCRM: в ответе админки виден токен ' + text);
+    return (res.json && res.json.message) || '';
+  };
+  let m = await explain('123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw');
+  ok(/токен Telegram-бота/.test(m), 'amoCRM: токен бота ' + m);
+  m = await explain('def50200' + 'a1b2c3d4'.repeat(80));
+  ok(/Код авторизации/.test(m), 'amoCRM: код авторизации ' + m);
+  m = await explain('86b8b3c5-a4cd-4bc0-bc2c-b4cd8c2a9b7e');
+  ok(/ID интеграции/.test(m), 'amoCRM: ID интеграции ' + m);
+  m = await explain('fNTdxXwRPnn7ILnxm3wqUi4TkjZSDBrxR9yglCQ4RgETgxiVzVzKV2B4Kp3nyhFC');
+  ok(/Секретный ключ/.test(m), 'amoCRM: секретный ключ ' + m);
+  m = await explain('short-token');
+  ok(/11 симв/.test(m), 'amoCRM: короткий токен ' + m);
+  m = await explain(jwt({ exp: 1600000000, base_domain: 'amocrm.ru', scopes: ['crm'] }));
+  ok(/закончился 13\.09\.2020/.test(m), 'amoCRM: истёкший токен ' + m);
+  m = await explain(jwt({ exp: future, base_domain: 'amocrm.ru', scopes: ['notifications'] }));
+  ok(/нет доступа к данным аккаунта/.test(m), 'amoCRM: токен без доступа к сделкам ' + m);
+  whoami = { status: 200, body: { id: 1, subdomain: 'umidclinic', domain: 'umidclinic.amocrm.ru', top_level_domain: 'ru' } };
+  const good = jwt({ exp: future, base_domain: 'amocrm.ru', scopes: ['crm', 'notifications'] });
+  m = await explain(good);
+  ok(/выдан для аккаунта umidclinic\.amocrm\.ru/.test(m) && /umid-test\.amocrm\.ru/.test(m), 'amoCRM: токен другого аккаунта ' + m);
+  ok(whoCalls.length && whoCalls.at(-1).url === 'https://www.amocrm.ru/oauth2/account/subdomain' && whoCalls.at(-1).auth === `Bearer ${good}`, 'amoCRM: запрос владельца токена ' + JSON.stringify(whoCalls.at(-1)));
+  whoami = { status: 404, body: {} };
+  m = await explain(jwt({ exp: future, base_domain: 'kommo.com', scopes: ['crm'] }));
+  ok(/на kommo\.com/.test(m) && whoCalls.at(-1).url.startsWith('https://www.kommo.com/'), 'amoCRM: аккаунт на kommo.com ' + m);
+  whoami = { status: 401, body: {} };
+  m = await explain(good);
+  ok(/не принял токен для аккаунта umid-test\.amocrm\.ru/.test(m) && /Ответ amoCRM: 401/.test(m), 'amoCRM: токен отозван ' + m);
+  globalThis.fetch = prevFetch3;
+
+  /* Кавычки, «Bearer», пробелы и перенос строки вокруг и внутри токена не мешают */
+  amoStatus = 200;
+  amoCalls.length = 0;
+  process.env.AMOCRM_TOKEN = '  "Bearer amo-\n token"  ';
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 200 && amoCalls.length && amoCalls.every((c) => c.auth === 'Bearer amo-token'), 'amoCRM: токен с кавычками и пробелами ' + JSON.stringify(amoCalls.map((c) => c.auth)));
+  process.env.AMOCRM_DOMAIN = 'https://www.umid-test.amocrm.ru/';
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 200 && r.json.domain === 'umid-test.amocrm.ru', 'amoCRM: адрес с www ' + JSON.stringify(r.json));
   globalThis.fetch = prevFetch2;
   delete process.env.AMOCRM_DOMAIN;
   delete process.env.AMOCRM_TOKEN;
