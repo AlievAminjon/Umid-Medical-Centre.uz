@@ -6,6 +6,7 @@
      npm run dev                       → http://localhost:3000
      PORT=8080 npm run dev
      TELEGRAM_BOT_TOKEN=… TELEGRAM_CHAT_ID=… npm run dev   — с отправкой заявок
+     AMOCRM_DOMAIN=… AMOCRM_TOKEN=… npm run dev           — заявки в amoCRM
 
    Без переменных Telegram форма записи показывает демо-сценарий
    (функция отвечает 503) — как на Vercel до настройки.
@@ -14,6 +15,7 @@ import { createServer } from 'node:http';
 import { createReadStream, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { amocrmConfigured } from './server/amocrm.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
@@ -130,5 +132,8 @@ server.listen(PORT, () => {
   console.log(`dist/ с правилами vercel.json: http://localhost:${PORT}`);
   console.log(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
     ? 'Заявки с формы уходят в Telegram.'
-    : 'TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID не заданы — форма работает в демо-режиме (503).');
+    : 'TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID не заданы — заявки в Telegram не уходят.');
+  console.log(amocrmConfigured()
+    ? 'Заявки с формы создают сделки в amoCRM.'
+    : 'AMOCRM_DOMAIN/AMOCRM_TOKEN не заданы — заявки в amoCRM не уходят.');
 });

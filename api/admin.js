@@ -23,6 +23,7 @@
    history      GET    последние публикации
    restore      POST   { sha } — вернуть данные и файлы к этой версии
    telegram     POST   тестовое сообщение в Telegram клиники
+   amocrm       POST   проверка подключения к amoCRM (ничего не создаёт)
    ============================================================ */
 import { HttpError, send, sendBinary, query, readJson, readRaw, isHttps, clientIp, sameOrigin } from '../server/admin/http.js';
 import {
@@ -33,6 +34,7 @@ import { createGitHub, githubConfig, GitHubError } from '../server/admin/github.
 import { loadState, uploadChunk, publish, history, restore, deployStatus } from '../server/admin/publish.js';
 import { classifyPath, CHUNK_BYTES, sniffOk } from '../server/admin/media.js';
 import { telegramConfigured, sendTelegram } from '../server/telegram.js';
+import { amocrmConfigured, checkAmocrm, amoMessage } from '../server/amocrm.js';
 
 const JSON_LIMIT = 2 * 1024 * 1024;
 const FILE_PROXY_LIMIT = 4 * 1024 * 1024;   /* ответ функции Vercel — до 4,5 МБ */
@@ -69,7 +71,7 @@ const OPS = {
     send(res, 200, {
       ok: true,
       authed: isAuthed(req),
-      configured: { password: passwordConfigured(), github: gh.configured, telegram: telegramConfigured() },
+      configured: { password: passwordConfigured(), github: gh.configured, telegram: telegramConfigured(), amocrm: amocrmConfigured() },
       repo: gh.repo,
       branch: gh.branch
     });
@@ -169,6 +171,19 @@ const OPS = {
       throw new HttpError(502, 'telegram_failed', `Telegram не принял сообщение: ${e.message}`);
     }
     send(res, 200, { ok: true });
+  },
+
+  async amocrm(req, res) {
+    requireMethod(req, 'POST');
+    if (!amocrmConfigured()) throw new HttpError(503, 'amocrm_not_configured', 'Не заданы AMOCRM_DOMAIN и AMOCRM_TOKEN (или адрес аккаунта указан неверно) — заявки с сайта сейчас не попадают в amoCRM.');
+    let info;
+    try {
+      info = await checkAmocrm();
+    } catch (e) {
+      console.error('[admin] amocrm:', e.message);
+      throw new HttpError(502, 'amocrm_failed', amoMessage(e));
+    }
+    send(res, 200, { ok: true, ...info });
   }
 };
 

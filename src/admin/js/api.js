@@ -52,6 +52,7 @@ export const api = {
   history: () => request('history'),
   restore: (sha) => request('restore', { method: 'POST', json: { sha }, timeout: 90000 }),
   telegram: () => request('telegram', { method: 'POST', json: {} }),
+  amocrm: () => request('amocrm', { method: 'POST', json: {} }),
   /** Кусок файла → { sha, size } */
   upload: (blob, kind, index) => request('upload', {
     method: 'POST',

@@ -30,6 +30,7 @@ Object.assign(process.env, {
 delete process.env.ADMIN_SESSION_SECRET;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.TELEGRAM_CHAT_ID;
+for (const k of ['AMOCRM_DOMAIN', 'AMOCRM_TOKEN', 'AMOCRM_PIPELINE_ID', 'AMOCRM_STATUS_ID', 'AMOCRM_API_URL']) delete process.env[k];
 
 let gh = createFakeGitHub({ repo: 'owner/site', files: filesFromDisk(root) });
 const realFetch = globalThis.fetch;
@@ -116,7 +117,7 @@ async function call(opts) {
 let cookie = '';
 {
   let r = await call({ op: 'status' });
-  ok(r.status === 200 && r.json.configured.password && r.json.configured.github && !r.json.configured.telegram && !r.json.authed, 'status: ' + JSON.stringify(r.json));
+  ok(r.status === 200 && r.json.configured.password && r.json.configured.github && !r.json.configured.telegram && r.json.configured.amocrm === false && !r.json.authed, 'status: ' + JSON.stringify(r.json));
 
   r = await call({ op: 'state' });
   ok(r.status === 401, `state без входа: ожидался 401, получили ${r.status}`);
@@ -336,6 +337,62 @@ const codeBefore = gh.files()['src/app.js'];
   globalThis.fetch = prevFetch;
   delete process.env.TELEGRAM_BOT_TOKEN;
   delete process.env.TELEGRAM_CHAT_ID;
+
+  /* amoCRM: проверка подключения ничего не создаёт, только читает аккаунт и воронки */
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 503 && r.json.error === 'amocrm_not_configured', 'amoCRM без переменных: ' + r.status);
+  r = await call({ op: 'amocrm', method: 'POST', body: {} });
+  ok(r.status === 401, 'amoCRM без входа: ' + r.status);
+  process.env.AMOCRM_DOMAIN = 'umid-test';
+  process.env.AMOCRM_TOKEN = 'amo-token';
+  const amoCalls = [];
+  let amoStatus = 200;
+  const pipelines = { _embedded: { pipelines: [
+    { id: 11, name: 'Продажи', is_main: false, _embedded: { statuses: [{ id: 1101, name: 'Новые', sort: 10, type: 0 }] } },
+    { id: 22, name: 'Воронка', is_main: true, _embedded: { statuses: [
+      { id: 143, name: 'Закрыто и не реализовано', sort: 10000, type: 0 },
+      { id: 2202, name: 'Записан', sort: 20, type: 0 },
+      { id: 2200, name: 'Неразобранное', sort: 0, type: 1 },
+      { id: 2201, name: 'Первичный контакт', sort: 10, type: 0 },
+      { id: 142, name: 'Успешно реализовано', sort: 10000, type: 0 }
+    ] } }
+  ] } };
+  const prevFetch2 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith('https://umid-test.amocrm.ru/')) {
+      const path = new URL(url).pathname;
+      amoCalls.push({ path, method: init.method || 'GET', auth: init.headers.Authorization });
+      if (amoStatus !== 200) return new Response(JSON.stringify({ title: 'Unauthorized', status: amoStatus }), { status: amoStatus });
+      if (path === '/api/v4/account') return new Response(JSON.stringify({ id: 1, name: 'Umid Medical' }), { status: 200 });
+      if (path === '/api/v4/leads/pipelines') return new Response(JSON.stringify(pipelines), { status: 200 });
+      return new Response('{}', { status: 404 });
+    }
+    return prevFetch2(url, init);
+  };
+  r = await call({ op: 'status' });
+  ok(r.json.configured.amocrm === true, 'status: amoCRM настроен');
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 200 && r.json.account === 'Umid Medical' && r.json.domain === 'umid-test.amocrm.ru' && r.json.pipeline === 'Воронка' && r.json.status === 'Первичный контакт', 'проверка amoCRM: ' + JSON.stringify(r.json));
+  ok(amoCalls.length === 2 && amoCalls.every((c) => c.method === 'GET' && c.auth === 'Bearer amo-token'), 'проверка amoCRM только читает: ' + JSON.stringify(amoCalls));
+  const main = r.json.pipelines && r.json.pipelines.find((p) => p.id === 22);
+  ok(main && main.main && main.statuses.map((s) => s.id).join() === '2201,2202', 'amoCRM: этапы основной воронки ' + JSON.stringify(r.json.pipelines));
+  process.env.AMOCRM_PIPELINE_ID = '11';
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 200 && r.json.pipeline === 'Продажи' && r.json.status === 'Новые', 'amoCRM: своя воронка ' + JSON.stringify(r.json));
+  process.env.AMOCRM_STATUS_ID = '999';
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  ok(r.status === 502 && /AMOCRM_STATUS_ID/.test(r.json.message), 'amoCRM: нет такого этапа ' + JSON.stringify(r.json));
+  delete process.env.AMOCRM_PIPELINE_ID;
+  delete process.env.AMOCRM_STATUS_ID;
+  amoStatus = 401;
+  const quietErr = console.error;
+  console.error = () => {};
+  r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
+  console.error = quietErr;
+  ok(r.status === 502 && r.json.error === 'amocrm_failed' && /токен/.test(r.json.message) && !/amo-token/.test(JSON.stringify(r.json)), 'amoCRM неверный токен: ' + JSON.stringify(r.json));
+  globalThis.fetch = prevFetch2;
+  delete process.env.AMOCRM_DOMAIN;
+  delete process.env.AMOCRM_TOKEN;
 
   r = await call({ op: 'logout', method: 'POST', cookie });
   ok(/Max-Age=0/.test(r.headers['set-cookie'] || ''), 'выход: cookie не удалена');

@@ -1,19 +1,26 @@
 /* ============================================================
-   POST /api/booking — заявка с формы записи → Telegram клиники.
-   Vercel Function (Node.js), без зависимостей.
+   POST /api/booking — заявка с формы записи → Telegram клиники
+   и/или amoCRM (сделка с контактом). Vercel Function (Node.js),
+   без зависимостей.
 
-   Нужны две переменные окружения (Vercel → Project → Settings →
+   Переменные окружения (Vercel → Project → Settings →
    Environment Variables):
      TELEGRAM_BOT_TOKEN   токен бота от @BotFather
      TELEGRAM_CHAT_ID     id чата или группы, куда бот пишет заявки
-   Пока они не заданы, функция отвечает 503, а сайт показывает
-   демо-сценарий: просит продублировать заявку в Telegram/WhatsApp.
+     AMOCRM_DOMAIN, AMOCRM_TOKEN — заявки в amoCRM (server/amocrm.js)
+   Достаточно одного из каналов. Пока ни один не настроен, функция
+   отвечает 503, а сайт показывает демо-сценарий: просит
+   продублировать заявку в Telegram/WhatsApp.
+
+   Заявка уходит во все настроенные каналы одновременно и считается
+   доставленной, если её принял хотя бы один из них.
 
    Ответы: 200 — заявка доставлена; 400 — не прошла проверку;
-   403 — чужой сайт; 405/413/415 — неверный запрос; 502 — Telegram
-   не принял сообщение; 503 — функция не настроена.
+   403 — чужой сайт; 405/413/415 — неверный запрос; 502 — ни один
+   канал не принял заявку; 503 — функция не настроена.
    Персональные данные нигде не сохраняются и не пишутся в логи.
    ============================================================ */
+import { amocrmConfigured, createAmoLead } from '../server/amocrm.js';
 
 const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
 
@@ -130,6 +137,20 @@ export function formatMessage(d) {
   ].filter((l, i) => l || i === 1).join('\n');
 }
 
+/* Та же заявка обычным текстом — для примечания в amoCRM */
+export function formatPlain(d) {
+  const when = [d.date, d.time ? TIMES[d.time] : 'любое время'].filter(Boolean).join(' · ');
+  return [
+    'Заявка с сайта umid-medical-centre.uz',
+    `Имя: ${d.name}`,
+    `Телефон: ${d.phone}`,
+    `Услуга: ${d.service ? SERVICES[d.service] : 'не выбрана'}`,
+    `Когда: ${when}`,
+    d.comment ? `Комментарий: ${d.comment}` : '',
+    `Язык сайта: ${d.lang.toUpperCase()}`
+  ].filter(Boolean).join('\n');
+}
+
 async function sendToTelegram(token, chatId, text) {
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
@@ -142,6 +163,16 @@ async function sendToTelegram(token, chatId, text) {
     /* В лог — только код и описание ошибки Telegram, без токена и данных пациента */
     throw new Error(`telegram ${r.status}: ${(j && j.description) || 'no description'}`);
   }
+}
+
+/** Страница, с которой отправили форму (только этот же сайт) — для amoCRM */
+function formPage(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  try {
+    const u = new URL(String(req.headers.referer || ''));
+    if (u.host === host && /^https?:$/.test(u.protocol)) return (u.origin + u.pathname).slice(0, 300);
+  } catch { /* нет или чужой Referer */ }
+  return host ? `https://${host}` : '';
 }
 
 /** Запрос пришёл с этого же сайта? Без заголовка Origin (не браузер) — не мешаем. */
@@ -158,7 +189,9 @@ export default async function handler(req, res) {
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return send(res, 503, { ok: false, error: 'not_configured' });
+  const telegramOn = !!(token && chatId);
+  const amoOn = amocrmConfigured();
+  if (!telegramOn && !amoOn) return send(res, 503, { ok: false, error: 'not_configured' });
 
   if (!sameOrigin(req)) return send(res, 403, { ok: false, error: 'forbidden' });
   if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return send(res, 415, { ok: false, error: 'unsupported_media_type' });
@@ -174,11 +207,22 @@ export default async function handler(req, res) {
   const { errors, data } = validateBooking(input);
   if (errors.length) return send(res, 400, { ok: false, error: 'invalid', fields: errors });
 
-  try {
-    await sendToTelegram(token, chatId, formatMessage(data));
-  } catch (e) {
-    console.error('[booking] не удалось отправить в Telegram:', e.message);
-    return send(res, 502, { ok: false, error: 'delivery_failed' });
+  /* Во все настроенные каналы сразу; достаточно, чтобы принял хотя бы один */
+  const channels = [];
+  if (telegramOn) channels.push(['Telegram', sendToTelegram(token, chatId, formatMessage(data))]);
+  if (amoOn) {
+    channels.push(['amoCRM', createAmoLead({
+      name: data.name,
+      phone: data.phone,
+      serviceName: data.service ? SERVICES[data.service] : '',
+      text: formatPlain(data),
+      page: formPage(req)
+    })]);
   }
+  const results = await Promise.allSettled(channels.map(([, job]) => job));
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') console.error(`[booking] не удалось отправить в ${channels[i][0]}:`, r.reason && r.reason.message);
+  });
+  if (!results.some((r) => r.status === 'fulfilled')) return send(res, 502, { ok: false, error: 'delivery_failed' });
   return send(res, 200, { ok: true });
 }

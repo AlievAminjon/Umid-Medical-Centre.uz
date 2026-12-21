@@ -24,8 +24,9 @@ export const CLINIC = {
   /* Точная точка на карте [широта, долгота] — задаётся в админке */
   coords: null,
   /* Куда отправлять заявку с формы: Vercel-функция api/booking.js пересылает
-     её в Telegram клиники (нужны TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в
-     настройках проекта на Vercel). Если функция не настроена или недоступна,
+     её в Telegram клиники (TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID) и/или
+     создаёт сделку в amoCRM (AMOCRM_DOMAIN и AMOCRM_TOKEN) — переменные
+     в настройках проекта на Vercel. Если функция не настроена или недоступна,
      а также при открытии файла с диска форма работает в демо-режиме и
      предлагает продублировать заявку в Telegram/WhatsApp. null — всегда демо. */
   bookingEndpoint: '/api/booking',

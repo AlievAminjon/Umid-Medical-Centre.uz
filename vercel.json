@@ -6,7 +6,8 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "functions": {
-    "api/admin.js": { "maxDuration": 60 }
+    "api/admin.js": { "maxDuration": 60 },
+    "api/booking.js": { "maxDuration": 30 }
   },
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },

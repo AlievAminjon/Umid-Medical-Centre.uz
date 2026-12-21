@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import bookingHandler from './api/booking.js';
+import { normalizePhone, amoBase } from './server/amocrm.js';
 
 const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8');
 const sitemap = readFileSync(new URL('./dist/sitemap.xml', import.meta.url), 'utf8');
@@ -533,7 +534,23 @@ async function call(opts) {
   const realFetch = globalThis.fetch;
   const tg = [];
   let tgOk = true;
+  const amo = [];
+  let amoMode = 'ok';
   globalThis.fetch = async (url, init) => {
+    /* Подменный amoCRM: сделка 777, контакт 888 */
+    if (String(url).startsWith('https://umid-test.amocrm.ru/')) {
+      const u = new URL(url);
+      const body = init.body ? JSON.parse(init.body) : null;
+      amo.push({ path: u.pathname, method: init.method, auth: init.headers.Authorization, body });
+      const reply = (status, j) => ({ ok: status >= 200 && status < 300, status, json: async () => j });
+      if (amoMode === 'fail') return reply(500, { title: 'Internal Server Error', status: 500 });
+      if (u.pathname === '/api/v4/leads/complex') {
+        if (amoMode === 'meta400' && body[0]._embedded.metadata) return reply(400, { title: 'Bad Request', 'validation-errors': [{ request_id: '0', errors: [{ code: 'NotSupportedChoice', path: '_embedded.metadata.form_id' }] }] });
+        return reply(200, [{ id: 777, contact_id: 888, company_id: null, request_id: ['0'], merged: false }]);
+      }
+      if (u.pathname === '/api/v4/leads/777/notes') return amoMode === 'note-fail' ? reply(500, {}) : reply(200, { _embedded: { notes: [{ id: 1 }] } });
+      return reply(404, {});
+    }
     tg.push({ url, body: JSON.parse(init.body) });
     return { ok: tgOk, status: tgOk ? 200 : 400, json: async () => (tgOk ? { ok: true } : { ok: false, description: 'Bad Request: chat not found' }) };
   };
@@ -586,11 +603,91 @@ async function call(opts) {
     tgOk = false;
     r = await call({ body: valid });
     if (r.status !== 502) fail(`API Telegram недоступен: ожидался 502, получили ${r.status}`);
+
+    /* ---- amoCRM: сделка с контактом и примечанием, вместе с Telegram ---- */
+    const setTg = (on) => {
+      if (on) { process.env.TELEGRAM_BOT_TOKEN = 'test-token'; process.env.TELEGRAM_CHAT_ID = '-100123'; }
+      else { delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID; }
+    };
+    tgOk = true;
+    process.env.AMOCRM_DOMAIN = 'https://umid-test.amocrm.ru/leads/pipeline/';
+    process.env.AMOCRM_TOKEN = 'amo-token';
+    let tgBefore = tg.length;
+    r = await call({ body: valid, headers: { referer: 'https://umid-medical-centre.uz/ru/services/therapy?utm=1' } });
+    const cx = amo.find((a) => a.path === '/api/v4/leads/complex');
+    const lead = cx && cx.body[0];
+    const contact = lead && lead._embedded.contacts[0];
+    if (r.status !== 200 || tg.length !== tgBefore + 1) fail(`amoCRM + Telegram: ожидались 200 и сообщение в Telegram, получили ${r.status}`);
+    if (!cx || cx.method !== 'POST' || cx.auth !== 'Bearer amo-token') fail('amoCRM: неверный запрос сделки ' + JSON.stringify(cx && { method: cx.method, auth: cx.auth }));
+    if (lead && (lead.name !== 'Заявка с сайта: Терапия' || !lead._embedded.tags.some((t) => t.name === 'Сайт') || !lead._embedded.tags.some((t) => t.name === 'Терапия')
+      || contact.name !== 'Тест <b>Пациент</b>' || contact.custom_fields_values[0].field_code !== 'PHONE' || contact.custom_fields_values[0].values[0].value !== '+998901234567'
+      || lead._embedded.metadata.category !== 'forms' || lead._embedded.metadata.form_page !== 'https://umid-medical-centre.uz/ru/services/therapy' || 'pipeline_id' in lead)) fail('amoCRM: поля сделки ' + JSON.stringify(lead));
+    const nt = amo.find((a) => a.path === '/api/v4/leads/777/notes');
+    if (!nt || nt.body[0].note_type !== 'common' || !/Комментарий: Болит зуб & <script>/.test(nt.body[0].params.text) || !/Телефон: \+998 90 123 45 67/.test(nt.body[0].params.text)) fail('amoCRM: примечание ' + JSON.stringify(nt && nt.body));
+
+    /* Воронка и этап из переменных */
+    process.env.AMOCRM_PIPELINE_ID = '3383152';
+    process.env.AMOCRM_STATUS_ID = '33929749';
+    amo.length = 0;
+    r = await call({ body: valid });
+    const lp = amo[0] && amo[0].body[0];
+    if (r.status !== 200 || !lp || lp.pipeline_id !== 3383152 || lp.status_id !== 33929749) fail('amoCRM: воронка и этап не переданы ' + JSON.stringify(lp));
+    delete process.env.AMOCRM_PIPELINE_ID;
+    delete process.env.AMOCRM_STATUS_ID;
+
+    /* Только amoCRM, без Telegram */
+    setTg(false);
+    tgBefore = tg.length;
+    amo.length = 0;
+    r = await call({ body: valid });
+    if (r.status !== 200 || tg.length !== tgBefore || !amo.length) fail(`amoCRM без Telegram: ожидался 200 без Telegram, получили ${r.status}`);
+
+    /* Один канал упал — заявка всё равно доставлена */
+    setTg(true);
+    tgOk = false;
+    r = await call({ body: valid });
+    if (r.status !== 200) fail(`Telegram упал, amoCRM принял: ожидался 200, получили ${r.status}`);
+    tgOk = true;
+    amoMode = 'fail';
+    r = await call({ body: valid });
+    if (r.status !== 200) fail(`amoCRM упал, Telegram принял: ожидался 200, получили ${r.status}`);
+    tgOk = false;
+    r = await call({ body: valid });
+    if (r.status !== 502) fail(`оба канала упали: ожидался 502, получили ${r.status}`);
+
+    /* amoCRM не принял метаданные формы — сделка создаётся без них */
+    tgOk = true;
+    amoMode = 'meta400';
+    amo.length = 0;
+    r = await call({ body: valid });
+    const tries = amo.filter((a) => a.path === '/api/v4/leads/complex');
+    if (r.status !== 200 || tries.length !== 2 || tries[1].body[0]._embedded.metadata) fail('amoCRM: повтор без метаданных ' + JSON.stringify(tries.map((t) => Object.keys(t.body[0]._embedded))));
+
+    /* Примечание не добавилось — сделка всё равно засчитана */
+    setTg(false);
+    amoMode = 'note-fail';
+    r = await call({ body: valid });
+    if (r.status !== 200) fail(`amoCRM без примечания: ожидался 200, получили ${r.status}`);
+
+    /* Не адрес amoCRM — канал не считается настроенным */
+    process.env.AMOCRM_DOMAIN = 'evil.example.com';
+    r = await call({ body: valid });
+    if (r.status !== 503) fail(`amoCRM с чужим адресом: ожидался 503, получили ${r.status}`);
+
+    /* Адрес аккаунта и телефон */
+    const bases = { 'umid': 'https://umid.amocrm.ru', 'UMID.amocrm.ru': 'https://umid.amocrm.ru', 'https://umid.amocrm.ru/leads/': 'https://umid.amocrm.ru', 'umid.kommo.com': 'https://umid.kommo.com', 'evil.com': null, 'umid.amocrm.ru.evil.com': null, '': null };
+    for (const [v, want] of Object.entries(bases)) {
+      process.env.AMOCRM_DOMAIN = v;
+      if (amoBase() !== want) fail(`amoCRM адрес «${v}»: ожидался ${want}, получили ${amoBase()}`);
+    }
+    const phones = { '90 123 45 67': '+998901234567', '+998 (90) 123-45-67': '+998901234567', '998901234567': '+998901234567', '+7 912 000 00 00': '+79120000000' };
+    for (const [v, want] of Object.entries(phones)) if (normalizePhone(v) !== want) fail(`телефон «${v}»: ожидался ${want}, получили ${normalizePhone(v)}`);
   } finally {
     globalThis.fetch = realFetch;
     console.error = quiet;
     delete process.env.TELEGRAM_BOT_TOKEN;
     delete process.env.TELEGRAM_CHAT_ID;
+    for (const k of ['AMOCRM_DOMAIN', 'AMOCRM_TOKEN', 'AMOCRM_PIPELINE_ID', 'AMOCRM_STATUS_ID']) delete process.env[k];
   }
 }
 
