@@ -298,6 +298,14 @@ win.fetch = async (url, init) => {
   return { ok: status === 200, status, json: async () => ({ ok: status === 200 }) };
 };
 
+/* События формы записи в dataLayer (для GTM) */
+const bookingEvents = () => (win.dataLayer || []).filter((e) => e && /^booking_/.test(e.event));
+function checkBookingEvent(label, want) {
+  const ev = bookingEvents().at(-1);
+  if (!ev || ev.event !== want.event || ev.booking_form !== want.form || ev.booking_service !== want.service
+    || Object.keys(ev).sort().join() !== 'booking_form,booking_service,event') fail(`GTM ${label}: событие ${JSON.stringify(ev)}`);
+}
+
 async function submitValid(doc, form) {
   form.elements.name.value = 'Тест';
   form.elements.phone.value = '+998 90 123 45 67';
@@ -321,8 +329,16 @@ async function submitValid(doc, form) {
   if (doc.querySelectorAll('#booking-form .field[data-invalid="true"]').length !== 3) fail('VALIDATION DID NOT FIRE');
   if (sent.length) fail('INVALID FORM WAS SENT');
 
+  /* Вебвизор Метрики не записывает имя, телефон и комментарий */
+  for (const n of ['name', 'phone', 'comment']) {
+    const cl = form.elements[n].classList;
+    if (!cl.contains('ym-disable-keys') || !cl.contains('ym-hide-content')) fail(`ВЕБВИЗОР: поле ${n} без защиты от записи`);
+  }
+
   /* 503 (функция не настроена) → демо-сценарий */
   await submitValid(doc, form);
+  checkBookingEvent('503', { event: 'booking_fallback', form: 'modal', service: '' });
+  if (!doc.querySelector('.success__summary.ym-hide-content')) fail('ВЕБВИЗОР: сводка заявки с именем и телефоном не скрыта');
   const req = sent[0];
   if (!req || req.url !== '/api/booking') fail(`BOOKING: запрос ушёл не на /api/booking (${req && req.url})`);
   if (req && (req.body.name !== 'Тест' || req.body.consent !== true || req.body.website !== '' || req.body.lang !== 'ru')) fail('BOOKING: неверное тело запроса ' + JSON.stringify(req && req.body));
@@ -336,8 +352,35 @@ async function submitValid(doc, form) {
   fetchMode = 'ok';
   click(win, doc.querySelector('[data-book]'));
   await wait();
+  doc.getElementById('booking-form').elements.service.value = 'therapy';
+  doc.getElementById('booking-form').elements.comment.value = 'Болит зуб';
   await submitValid(doc, doc.getElementById('booking-form'));
   if (!doc.querySelector('.success') || doc.querySelector('.success [data-demo-note]')) fail('BOOKING 200: должен быть успех без демо-пометки');
+  checkBookingEvent('200', { event: 'booking_success', form: 'modal', service: 'therapy' });
+
+  /* WhatsApp на экране успеха: в адресе ссылки нет данных заявки
+     (аналитика пишет адреса ссылок), текст подставляется при клике */
+  const wa = doc.querySelector('.success [data-wa-booking]');
+  const waHref = wa ? wa.getAttribute('href') : '';
+  if (!wa || /[?&]text=/.test(waHref) || /%D0%A2|90%20123/.test(waHref)) fail('WHATSAPP: в адресе ссылки данные заявки: ' + waHref);
+  let opened = null;
+  const realOpen = win.open;
+  win.open = (u) => { opened = u; return {}; };
+  const waClick = new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+  if (wa) wa.dispatchEvent(waClick);
+  win.open = realOpen;
+  if (!opened || !waClick.defaultPrevented || !opened.includes(encodeURIComponent('Тест')) || !opened.includes(encodeURIComponent('+998 90 123 45 67'))) fail('WHATSAPP: при клике не открылся чат с текстом заявки: ' + opened);
+  click(win, doc.querySelector('.success [data-close-modal]'));
+  await wait();
+
+  /* Бот заполнил ловушку: сервер отвечает «ок», но заявка никуда не ушла —
+     событие для рекламы не отправляем */
+  const before = bookingEvents().length;
+  click(win, doc.querySelector('[data-book]'));
+  await wait();
+  doc.getElementById('booking-form').elements.website.value = 'http://spam.example';
+  await submitValid(doc, doc.getElementById('booking-form'));
+  if (bookingEvents().length !== before) fail('GTM: заявка бота засчитана как booking_success');
   click(win, doc.querySelector('.success [data-close-modal]'));
   await wait();
 
@@ -348,7 +391,12 @@ async function submitValid(doc, form) {
   if (inline) {
     await submitValid(doc, inline);
     if (!doc.querySelector('.bookcard .success [data-demo-note]')) fail('BOOKING NETWORK ERROR: нет демо-сценария во встроенной форме');
+    checkBookingEvent('встроенная форма, нет сети', { event: 'booking_fallback', form: 'inline', service: '' });
   } else fail('NO INLINE BOOKING FORM on /ru/contacts');
+
+  /* Ни имени, ни телефона, ни комментария в dataLayer */
+  const layerText = JSON.stringify(win.dataLayer || []);
+  if (/Тест|123 45 67|Болит/.test(layerText)) fail('GTM: персональные данные в dataLayer');
 
   let stored = null;
   try { stored = win.localStorage.getItem('umid.requests'); } catch { /* нет хранилища */ }
@@ -359,6 +407,62 @@ async function submitValid(doc, form) {
   const w = await boot(SITE + '/ru', { before: (window) => window.localStorage.setItem('umid.requests', '[{"name":"x","phone":"1"}]') });
   if (w.localStorage.getItem('umid.requests') !== null) fail('BOOKING: старые заявки не удалены из localStorage');
   w.close();
+}
+
+/* ============================================================
+   8а. Google Tag Manager: код в <head> и переходы по страницам
+   ============================================================ */
+{
+  /* Официальный загрузчик gtm.js выше <title>; без gtag('js') — иначе
+     событие gtm.js (триггер «Все страницы») сработает дважды */
+  const head = html.slice(0, html.indexOf('</head>'));
+  const at = head.indexOf("'GTM-KHMXBZ78');");
+  if (at < 0 || at > head.indexOf('<title>') || head.indexOf('<meta charset') > at) fail('GTM: код контейнера не в начале <head>');
+  if (!head.includes("'https://www.googletagmanager.com/gtm.js?id='+i+dl")) fail('GTM: нет загрузчика gtm.js');
+  if (/gtag\(\s*['"]js['"]/.test(html)) fail("GTM: вызов gtag('js') продублирует событие gtm.js");
+  const adminHtml = readFileSync(new URL('./dist/admin/index.html', import.meta.url), 'utf8');
+  if (/googletagmanager/.test(adminHtml)) fail('GTM: код попал в админку');
+
+  const gtmScript = (w) => w.document.querySelector('script[src="https://www.googletagmanager.com/gtm.js?id=GTM-KHMXBZ78"]');
+  const w = await boot(SITE + '/ru/services');
+  const dl = w.dataLayer || [];
+  if (!gtmScript(w) || !gtmScript(w).async) fail('GTM: скрипт контейнера не добавлен');
+  if (!dl.some((e) => e && e.event === 'gtm.js' && typeof e['gtm.start'] === 'number')) fail('GTM: нет события gtm.js');
+  if (typeof w.gtag !== 'function') fail('GTM: нет функции gtag');
+  const views = () => dl.filter((e) => e && e.event === 'virtual_page_view');
+  if (views().length) fail('GTM: virtual_page_view на первой загрузке (её считает «Все страницы»)');
+
+  /* Переход внутри сайта — событие с новым адресом, заголовком и языком */
+  let doc = await go(w, '/ru/doctors');
+  let v = views();
+  if (v.length !== 1 || v[0].page_path !== '/ru/doctors' || v[0].page_location !== SITE + '/ru/doctors' || v[0].page_referrer !== SITE + '/ru/services'
+    || v[0].page_title !== doc.title || !/врач/i.test(v[0].page_title) || v[0].page_language !== 'ru') fail('GTM: virtual_page_view ' + JSON.stringify(v));
+  await go(w, '/ru/doctors');
+  if (views().length !== 1) fail('GTM: повторное событие для той же страницы');
+  doc = await go(w, '/de/doctors');
+  v = views();
+  if (v.length !== 2 || v[1].page_path !== '/de/doctors' || v[1].page_language !== 'de' || v[1].page_title !== doc.title || v[1].page_referrer !== SITE + '/ru/doctors') fail('GTM: смена языка ' + JSON.stringify(v[1]));
+  /* Клик по обычной ссылке меню */
+  const link = doc.querySelector('a[href="/de/contacts"]');
+  if (link) {
+    click(w, link);
+    await wait();
+    if (views().length !== 3 || views()[2].page_path !== '/de/contacts') fail('GTM: переход по ссылке ' + JSON.stringify(views()[2]));
+  } else fail('GTM: нет ссылки на /de/contacts');
+  w.close();
+
+  /* Предпросмотр черновика из админки — не визит: GTM не загружается,
+     в том числе после переходов в той же вкладке; ?preview=0 — снова загружается */
+  const snap = { content, photos: {}, docs: {} };
+  const p1 = await boot(SITE + '/ru?preview=1', { before: (x) => { x.__UMID_PREVIEW__ = snap; } });
+  if (gtmScript(p1) || (p1.dataLayer || []).some((e) => e && e.event === 'gtm.js')) fail('GTM: загружен в предпросмотре');
+  p1.close();
+  const p2 = await boot(SITE + '/ru/contacts', { before: (x) => { x.sessionStorage.setItem('umid.preview', '1'); x.__UMID_PREVIEW__ = snap; } });
+  if (gtmScript(p2)) fail('GTM: загружен в предпросмотре после перехода');
+  p2.close();
+  const p3 = await boot(SITE + '/ru?preview=0', { before: (x) => { x.sessionStorage.setItem('umid.preview', '1'); } });
+  if (!gtmScript(p3)) fail('GTM: не загружен после выхода из предпросмотра');
+  p3.close();
 }
 
 /* ============================================================

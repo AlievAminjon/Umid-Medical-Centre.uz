@@ -4,7 +4,7 @@
 import { $, $$, on, state, detectLang, isLang, parseRoute, usePaths, toHref, hrefLang, applySeo, safeSet, safeRemove } from './lib/core.js';
 import { runPageMotion, initScrollState, hideLoader, prefersReducedMotion } from './lib/motion.js';
 import { header, mobileMenu, footer, bottomBar, floaters } from './components/layout.js';
-import { bookingModal, bookingForm, validate, submitBooking, successView } from './components/booking.js';
+import { bookingModal, bookingForm, validate, submitBooking, successView, bookingWaHref } from './components/booking.js';
 import { bookingCardInner } from './sections/booking-panel.js';
 import { initHeroVideo } from './sections/hero.js';
 import { previewRequested, readPreviewSnapshot, applyPreview, previewBar } from './lib/preview.js';
@@ -53,6 +53,33 @@ function paint(route, opts = {}) {
   initHeroVideo();
   closeMenu();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  trackPageView();
+}
+
+/* ---------------- Аналитика: события для Google Tag Manager ----------------
+   Код GTM — в src/index.template.html, описание событий — README, 4.5.
+   В dataLayer только обезличенные данные: без имён, телефонов и комментариев.
+
+   Страницы сайта открываются без перезагрузки. Первую страницу визита GTM
+   видит сам (триггер «Все страницы»), о каждом следующем переходе сообщаем
+   событием virtual_page_view — уже с новым заголовком и языком. */
+let lastPage = null;
+
+function trackPageView() {
+  const page = currentAddress();
+  if (lastPage === null) { lastPage = { page, url: location.href }; return; }
+  if (page === lastPage.page) return;   /* та же страница нарисована заново */
+  const referrer = lastPage.url;
+  lastPage = { page, url: location.href };
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: 'virtual_page_view',
+    page_path: usePaths() ? location.pathname : page.replace(/^#/, ''),
+    page_location: location.href,
+    page_referrer: referrer,
+    page_title: document.title,
+    page_language: state.lang
+  });
 }
 
 /**
@@ -205,6 +232,19 @@ async function handleSubmit(e, form) {
   /* Не доставили (функция не настроена или недоступна) — показываем
      демо-сценарий: экран успеха с просьбой продублировать заявку в мессенджер. */
   const { delivered } = await submitBooking(data);
+  /* Событие для GTM (ТЗ маркетологов): booking_success — заявка дошла до
+     /api/booking, booking_fallback — нет, показан демо-экран с просьбой
+     написать в мессенджер. Имя, телефон и комментарий не передаём.
+     Заполненное поле-ловушка — это бот: сервер ответил «ок», но заявку
+     никуда не отправил, поэтому в рекламе такую «заявку» не считаем. */
+  if (!data.website) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: delivered ? 'booking_success' : 'booking_fallback',
+      booking_service: data.service || '',
+      booking_form: inline ? 'inline' : 'modal'
+    });
+  }
   if (inline) {
     const card = form.closest('.bookcard');
     if (card) card.innerHTML = successView(data, { inline: true, delivered });
@@ -283,6 +323,15 @@ function init() {
     e.preventDefault();
     const card = el.closest('.bookcard');
     if (card) { card.innerHTML = bookingCardInner(); runPageMotion(card); }
+  });
+  /* WhatsApp на экране успеха: текст заявки подставляем только при клике,
+     в адресе ссылки его нет (см. bookingWaHref в components/booking.js) */
+  on('click', '[data-wa-booking]', (e) => {
+    const url = bookingWaHref();
+    if (!url || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const w = window.open(url, '_blank');
+    if (w) w.opener = null; else window.location.href = url;
   });
   on('click', '[data-menu-toggle]', () => (document.body.classList.contains('menu-open') ? closeMenu() : openMenu()));
   on('click', '.mmenu__link', () => closeMenu());

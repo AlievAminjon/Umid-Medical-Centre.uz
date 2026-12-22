@@ -11,6 +11,19 @@ import { btn } from './ui.js';
 
 const TIME_KEYS = ['morning', 'day', 'evening', 'night'];
 
+/* Классы для Вебвизора Яндекс Метрики (если его включат в GTM):
+   ym-disable-keys — не записывать ввод в поле, ym-hide-content — скрыть
+   текст в записи. Имена, телефоны и комментарии пациентов не должны
+   попадать в записи сессий. */
+const NO_RECORD = 'ym-disable-keys ym-hide-content';
+
+/* Текст заявки для кнопки WhatsApp на экране успеха. Держим его в памяти,
+   а не в адресе ссылки: аналитика (в GA4 — «клики по внешним ссылкам»,
+   в GTM — триггеры по ссылкам) записывает адреса ссылок, а в тексте имя
+   и телефон пациента. Подставляется при клике — app.js, [data-wa-booking]. */
+let bookingWaText = '';
+export const bookingWaHref = () => (bookingWaText ? waLink(bookingWaText) : '');
+
 export function bookingModal() {
   return `<div class="modal" id="booking" data-open="false" role="dialog" aria-modal="true" aria-labelledby="booking-title">
     <div class="modal__scrim" data-close-modal></div>
@@ -34,12 +47,12 @@ export function bookingFields(preselect = '', o = {}) {
       <div class="form-grid">
         <div class="field">
           <label for="${p}-name">${esc(t('booking.fields.name'))} <span class="req">*</span></label>
-          <input class="input" id="${p}-name" name="name" type="text" autocomplete="name" placeholder="${esc(t('booking.ph.name'))}" required>
+          <input class="input ${NO_RECORD}" id="${p}-name" name="name" type="text" autocomplete="name" placeholder="${esc(t('booking.ph.name'))}" required>
           <span class="field__err">${icon('alert')}${esc(t('booking.errors.name'))}</span>
         </div>
         <div class="field">
           <label for="${p}-phone">${esc(t('booking.fields.phone'))} <span class="req">*</span></label>
-          <input class="input" id="${p}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(t('booking.ph.phone'))}" required>
+          <input class="input ${NO_RECORD}" id="${p}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(t('booking.ph.phone'))}" required>
           <span class="field__err">${icon('alert')}${esc(t('booking.errors.phone'))}</span>
         </div>
         <div class="field col-2">
@@ -62,7 +75,7 @@ export function bookingFields(preselect = '', o = {}) {
         </div>
         <div class="field col-2">
           <label for="${p}-comment">${esc(t('booking.fields.comment'))}</label>
-          <textarea class="textarea" id="${p}-comment" name="comment" rows="3" placeholder="${esc(t('booking.ph.comment'))}"></textarea>
+          <textarea class="textarea ${NO_RECORD}" id="${p}-comment" name="comment" rows="3" placeholder="${esc(t('booking.ph.comment'))}"></textarea>
         </div>
       </div>
 
@@ -168,6 +181,7 @@ export function successView(data, o = {}) {
     `${t('booking.success.labels.when')}: ${when}`,
     data.comment ? `— ${data.comment}` : ''
   ].filter(Boolean).join('\n');
+  bookingWaText = message;
 
   /* В модальном окне кнопка закрывает окно, во встроенной секции — возвращает к сайту. */
   const closeBtn = o.inline
@@ -178,7 +192,7 @@ export function successView(data, o = {}) {
     <div class="success__ico">${icon('checkCircle')}</div>
     <h3>${esc(t('booking.success.title'))}</h3>
     <p>${esc(t('booking.success.text'))}</p>
-    <div class="success__summary">
+    <div class="success__summary ${NO_RECORD}">
       <div><span>${esc(t('booking.success.labels.name'))}</span><b>${esc(data.name)}</b></div>
       <div><span>${esc(t('booking.success.labels.phone'))}</span><b>${esc(data.phone)}</b></div>
       <div><span>${esc(t('booking.success.labels.service'))}</span><b>${esc(svc)}</b></div>
@@ -188,7 +202,7 @@ export function successView(data, o = {}) {
       <p class="small muted mb-2 tc"><b>${esc(t('booking.success.dupTitle'))}</b><br>${esc(t('booking.success.dupText'))}</p>
       <div class="row" style="justify-content:center">
         ${btn({ variant: 'tg', label: 'Telegram', icon: 'telegram', href: CLINIC.telegram, target: '_blank', size: 'sm' })}
-        ${btn({ variant: 'wa', label: 'WhatsApp', icon: 'whatsapp', href: waLink(message), target: '_blank', size: 'sm' })}
+        ${btn({ variant: 'wa', label: 'WhatsApp', icon: 'whatsapp', href: waLink(''), target: '_blank', size: 'sm', data: 'data-wa-booking' })}
       </div>
     </div>
     ${closeBtn}
