@@ -45,7 +45,8 @@ const TIMES = {
 /* То же правило, что и в форме на сайте (src/components/booking.js) */
 const PHONE_RE = /^[+\d][\d\s()\-]{8,19}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_BODY = 8 * 1024;
+/* 16 КБ: заявка с длинным комментарием на кириллице и метками рекламы помещается с запасом */
+const MAX_BODY = 16 * 1024;
 const TELEGRAM_TIMEOUT = 8000;
 
 /* ---------- Ответ ---------- */
@@ -117,7 +118,72 @@ export function validateBooking(input) {
   if (comment.length > 1000) errors.push('comment');
   if (input.consent !== true) errors.push('consent');
 
-  return { errors, data: { name, phone, service, date, time, comment, lang } };
+  /* Метки рекламы заявку не останавливают: неподходящее значение просто становится пустым */
+  return { errors, data: { name, phone, service, date, time, comment, lang, attribution: cleanAttribution(input.attribution) } };
+}
+
+/* ---------- Источник заявки (ТЗ «UTM в заявках», src/lib/attribution.js) ----------
+   Метки рекламы, страница входа, referrer, время входа и ClientID Метрики.
+   Персональных данных в них нет. */
+const ATTR_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'yclid'];
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+
+function cleanUrl(v) {
+  const s = clean(v);
+  if (!s || s.length > 2000) return '';
+  try {
+    const u = new URL(s);
+    return /^https?:$/.test(u.protocol) ? u.href.slice(0, 500) : '';
+  } catch {
+    return '';
+  }
+}
+
+export function cleanAttribution(input) {
+  const a = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  const out = {};
+  for (const k of ATTR_PARAMS) out[k] = clean(a[k]).slice(0, 200);
+  out.landing_page = cleanUrl(a.landing_page);
+  out.referrer = cleanUrl(a.referrer);
+  out.landed_at = typeof a.landed_at === 'string' && ISO_RE.test(a.landed_at) && !Number.isNaN(Date.parse(a.landed_at)) ? a.landed_at : '';
+  out.ym_client_id = typeof a.ym_client_id === 'string' && /^\d{5,32}$/.test(a.ym_client_id) ? a.ym_client_id : '';
+  return out;
+}
+
+const hostOf = (u) => {
+  try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; }
+};
+
+/** Источник одной строкой: «google / cpc / весна», «Google Ads», «переход с yandex.ru», «прямой заход» */
+export function sourceLine(a = {}) {
+  const utm = [a.utm_source, a.utm_medium, a.utm_campaign];
+  while (utm.length && !utm[utm.length - 1]) utm.pop();
+  if (utm.length) return utm.map((v) => v || '—').join(' / ');
+  if (a.gclid || a.gbraid || a.wbraid) return 'Google Ads (без UTM-меток)';
+  if (a.yclid) return 'Яндекс Директ (без UTM-меток)';
+  const host = hostOf(a.referrer);
+  if (host) return `переход с ${host}`;
+  /* Нет даже страницы входа — заявка со старой версии страницы из кэша браузера */
+  return a.landing_page ? 'прямой заход' : 'не определён';
+}
+
+function tashkentTime(iso) {
+  try {
+    return new Date(iso).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return iso;
+  }
+}
+
+/** Источник подробно — для примечания в amoCRM */
+export function sourceDetails(a = {}) {
+  const lines = [`Источник: ${sourceLine(a)}`];
+  for (const k of ATTR_PARAMS) if (a[k]) lines.push(`${k}: ${a[k]}`);
+  if (a.landing_page) lines.push(`Страница входа: ${a.landing_page}`);
+  if (a.referrer) lines.push(`Переход с: ${a.referrer}`);
+  if (a.landed_at) lines.push(`Вход на сайт: ${tashkentTime(a.landed_at)} (Ташкент)`);
+  if (a.ym_client_id) lines.push(`ClientID Метрики: ${a.ym_client_id}`);
+  return lines;
 }
 
 /* ---------- Сообщение для Telegram ---------- */
@@ -133,14 +199,15 @@ export function formatMessage(d) {
     `Услуга: ${d.service ? SERVICES[d.service] : 'не выбрана'}`,
     `Когда: ${escHtml(when)}`,
     d.comment ? `Комментарий: ${escHtml(d.comment)}` : '',
-    `Язык сайта: ${d.lang.toUpperCase()}`
+    `Язык сайта: ${d.lang.toUpperCase()}`,
+    `Источник: ${escHtml(sourceLine(d.attribution))}`
   ].filter((l, i) => l || i === 1).join('\n');
 }
 
 /* Та же заявка обычным текстом — для примечания в amoCRM */
 export function formatPlain(d) {
   const when = [d.date, d.time ? TIMES[d.time] : 'любое время'].filter(Boolean).join(' · ');
-  return [
+  const main = [
     'Заявка с сайта umid-medical-centre.uz',
     `Имя: ${d.name}`,
     `Телефон: ${d.phone}`,
@@ -148,7 +215,8 @@ export function formatPlain(d) {
     `Когда: ${when}`,
     d.comment ? `Комментарий: ${d.comment}` : '',
     `Язык сайта: ${d.lang.toUpperCase()}`
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean);
+  return [...main, '', ...sourceDetails(d.attribution)].join('\n');
 }
 
 async function sendToTelegram(token, chatId, text) {
@@ -216,7 +284,8 @@ export default async function handler(req, res) {
       phone: data.phone,
       serviceName: data.service ? SERVICES[data.service] : '',
       text: formatPlain(data),
-      page: formPage(req)
+      page: formPage(req),
+      attribution: data.attribution
     })]);
   }
   const results = await Promise.allSettled(channels.map(([, job]) => job));

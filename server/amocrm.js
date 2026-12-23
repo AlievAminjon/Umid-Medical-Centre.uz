@@ -14,6 +14,12 @@
    Без воронки и этапа сделка попадает на первый этап основной
    воронки. AMOCRM_API_URL — только для тестов (подменный сервер).
 
+   Метки рекламы (ТЗ «UTM в заявках») пишутся в системные поля сделки
+   amoCRM: UTM_SOURCE … UTM_TERM, GCLID, YCLID и _YM_UID (ClientID
+   Метрики). Системного поля для страницы входа нет: сайт ищет поле
+   сделки с названием «Страница входа» (тип «Ссылка» или «Текст»).
+   Всё это продублировано в примечании к сделке.
+
    Токен и данные пациента не пишутся в логи: в ошибках только код
    ответа amoCRM и его краткое описание.
    ============================================================ */
@@ -23,6 +29,10 @@ const NOTE_TIMEOUT = 3000;
 /* Форма на сайте ждёт ответа 12 с: на amoCRM целиком — не больше 9 с */
 const LEAD_BUDGET = 9000;
 const CHECK_TIMEOUT = 8000;
+/* Список полей сделок — до создания сделки, поэтому не дольше 1,5 с */
+const FIELDS_TIMEOUT = 1500;
+const FIELDS_TTL = 10 * 60 * 1000;
+const FIELD_MAX = 255;
 const HOST_RE = /^[a-z0-9][a-z0-9-]{0,62}\.(?:amocrm\.ru|amocrm\.com|kommo\.com)$/;
 
 /** https://<аккаунт>.amocrm.ru или null, если адрес не задан или не похож на amoCRM */
@@ -89,8 +99,77 @@ async function amo(path, { method = 'GET', body, timeout = LEAD_TIMEOUT } = {}) 
   if (r.status >= 300 && r.status < 400) throw new AmoError(r.status, `amoCRM ${r.status}: перенаправление — неверный адрес аккаунта`);
   if (r.status === 204) return null;
   const j = await r.json().catch(() => null);
-  if (!r.ok) throw new AmoError(r.status, describe(r.status, j));
+  if (!r.ok) {
+    const err = new AmoError(r.status, describe(r.status, j));
+    err.paths = validationPaths(j);
+    throw err;
+  }
   return j;
+}
+
+/* Пути полей, которые amoCRM не принял: «custom_fields_values.2.field_code» */
+const validationPaths = (j) => (j && Array.isArray(j['validation-errors']) ? j['validation-errors'] : [])
+  .flatMap((e) => (Array.isArray(e && e.errors) ? e.errors : []))
+  .map((e) => String((e && e.path) || ''))
+  .filter(Boolean)
+  .slice(0, 20);
+
+/* ---------- Поля сделки для меток рекламы ---------- */
+/* [ключ в заявке, код системного поля amoCRM, название для админки] */
+export const TRACKING_FIELDS = [
+  ['utm_source', 'UTM_SOURCE', 'utm_source'],
+  ['utm_medium', 'UTM_MEDIUM', 'utm_medium'],
+  ['utm_campaign', 'UTM_CAMPAIGN', 'utm_campaign'],
+  ['utm_content', 'UTM_CONTENT', 'utm_content'],
+  ['utm_term', 'UTM_TERM', 'utm_term'],
+  ['gclid', 'GCLID', 'gclid'],
+  ['yclid', 'YCLID', 'yclid'],
+  ['ym_client_id', '_YM_UID', 'ClientID Метрики']
+];
+const LANDING_NAMES = ['страница входа', 'посадочная страница', 'landing page'];
+const LANDING_TYPES = ['url', 'text', 'textarea'];
+
+let fieldsCache = null;   /* { key, at, list } — пока жив экземпляр функции */
+export function resetAmoFieldsCache() { fieldsCache = null; }
+
+/** Поля сделок аккаунта: id, название, код и тип. Кэш на 10 минут. */
+async function leadFields(timeout, { fresh = false } = {}) {
+  const key = amoBase();
+  if (!fresh && fieldsCache && fieldsCache.key === key && Date.now() - fieldsCache.at < FIELDS_TTL) return fieldsCache.list;
+  const deadline = Date.now() + timeout;
+  const list = [];
+  for (let page = 1; page <= 5; page++) {
+    const left = deadline - Date.now();
+    if (left < 300) throw new AmoError(0, 'amoCRM не ответил вовремя');
+    const j = await amo(`/api/v4/leads/custom_fields?limit=50&page=${page}`, { timeout: left });
+    const items = (j && j._embedded && Array.isArray(j._embedded.custom_fields)) ? j._embedded.custom_fields : [];
+    for (const f of items) {
+      list.push({ id: Number(f.id), name: String(f.name || ''), code: typeof f.code === 'string' ? f.code.toUpperCase() : '', type: String(f.type || '') });
+    }
+    if (items.length < 50 || !(j._links && j._links.next)) break;
+  }
+  fieldsCache = { key, at: Date.now(), list };
+  return list;
+}
+
+const landingField = (fields) => fields.find((f) => LANDING_NAMES.includes(f.name.trim().toLowerCase()) && LANDING_TYPES.includes(f.type)) || null;
+
+/**
+ * Значения меток для полей сделки. fields — поля аккаунта; null — список
+ * получить не удалось, тогда пишем по кодам системных полей наудачу.
+ */
+export function leadFieldValues(a = {}, fields = null) {
+  const out = [];
+  const byCode = fields ? new Map(fields.filter((f) => f.code).map((f) => [f.code, f])) : null;
+  for (const [key, code] of TRACKING_FIELDS) {
+    const value = String(a[key] || '').slice(0, FIELD_MAX);
+    if (!value) continue;
+    if (!byCode) out.push({ field_code: code, values: [{ value }] });
+    else if (byCode.has(code)) out.push({ field_id: byCode.get(code).id, values: [{ value }] });
+  }
+  const landing = fields && a.landing_page ? landingField(fields) : null;
+  if (landing) out.push({ field_id: landing.id, values: [{ value: String(a.landing_page).slice(0, FIELD_MAX) }] });
+  return out;
 }
 
 /** Телефон для карточки контакта: +998901234567 (9 цифр без кода — номер Узбекистана) */
@@ -104,19 +183,32 @@ export function normalizePhone(v) {
 }
 
 /**
- * Создаёт сделку с контактом (имя и телефон) и примечанием с полной заявкой.
- * @param lead { name, phone, serviceName, text, page } — text: заявка обычным текстом
+ * Создаёт сделку с контактом (имя и телефон), метками рекламы в полях сделки
+ * и примечанием с полной заявкой.
+ * @param lead { name, phone, serviceName, text, page, attribution } — text: заявка
+ *   обычным текстом; attribution: метки из api/booking.js (cleanAttribution)
  * @returns {{ leadId: number, contactId: number|null, merged: boolean }}
  */
-export async function createAmoLead({ name, phone, serviceName = '', text = '', page = '' }, { now = Date.now() } = {}) {
+export async function createAmoLead({ name, phone, serviceName = '', text = '', page = '', attribution = {} }, { now = Date.now() } = {}) {
   const deadline = Date.now() + LEAD_BUDGET;
   const left = (max) => Math.min(max, deadline - Date.now());
   const pipelineId = positiveInt(process.env.AMOCRM_PIPELINE_ID);
   const statusId = positiveInt(process.env.AMOCRM_STATUS_ID);
+
+  /* Поля аккаунта нужны, чтобы писать метки по id и найти «Страницу входа».
+     Не получилось — метки идут по кодам системных полей, всё есть в примечании. */
+  let fields = null;
+  if (TRACKING_FIELDS.some(([key]) => attribution[key]) || attribution.landing_page) {
+    try { fields = await leadFields(left(FIELDS_TIMEOUT)); }
+    catch (e) { console.error('[amocrm] список полей сделки не получен:', e.message); }
+  }
+  const values = leadFieldValues(attribution, fields);
+
   const lead = {
     name: `Заявка с сайта${serviceName ? `: ${serviceName}` : ''}`,
     ...(pipelineId ? { pipeline_id: pipelineId } : {}),
     ...(statusId ? { status_id: statusId } : {}),
+    ...(values.length ? { custom_fields_values: values } : {}),
     _embedded: {
       tags: [{ name: 'Сайт' }, ...(serviceName ? [{ name: serviceName }] : [])],
       contacts: [{
@@ -138,9 +230,26 @@ export async function createAmoLead({ name, phone, serviceName = '', text = '', 
   try {
     created = await amo('/api/v4/leads/complex', { method: 'POST', body: [lead], timeout: left(LEAD_TIMEOUT) });
   } catch (e) {
-    /* Если amoCRM не принял метаданные формы — создаём сделку без них */
+    /* amoCRM не принял поле меток или метаданные формы: убираем то, на что он
+       указал (непонятно на что — все поля меток и метаданные), и создаём
+       сделку ещё раз. Метки при этом остаются в примечании. */
     if (e.status !== 400 || left(LEAD_TIMEOUT) < 1500) throw e;
-    delete lead._embedded.metadata;
+    const paths = e.paths || [];
+    const badIdx = new Set();
+    let badAll = false;
+    for (const p of paths) {
+      const m = /^(?:\d+\.)?custom_fields_values(?:\.(\d+))?\b/.exec(p);
+      if (m) { if (m[1] === undefined) badAll = true; else badIdx.add(Number(m[1])); }
+    }
+    const badFields = badAll || badIdx.size > 0;
+    const badMeta = paths.some((p) => /metadata/.test(p));
+    if (lead.custom_fields_values && (badFields || !badMeta)) {
+      const keep = badFields && !badAll ? lead.custom_fields_values.filter((_, i) => !badIdx.has(i)) : [];
+      console.error(`[amocrm] поля меток не приняты (${keep.length ? 'часть' : 'все'}), сделка создаётся без них:`, e.message);
+      if (keep.length) lead.custom_fields_values = keep;
+      else delete lead.custom_fields_values;
+    }
+    if (badMeta || !badFields) delete lead._embedded.metadata;
     created = await amo('/api/v4/leads/complex', { method: 'POST', body: [lead], timeout: left(LEAD_TIMEOUT) });
   }
   const row = Array.isArray(created) ? created[0] : null;
@@ -178,8 +287,25 @@ export async function checkAmocrm() {
   const statuses = statusesOf(pipeline);
   const status = wantStatus ? statuses.find((s) => s.id === wantStatus) : openStatuses(pipeline)[0];
   if (wantStatus && !status) throw new AmoError(404, `в воронке «${pipeline ? pipeline.name : '?'}» нет этапа с id ${wantStatus} (AMOCRM_STATUS_ID)`);
+
+  /* Поля для меток рекламы: какие системные поля есть и есть ли «Страница входа» */
+  let marks;
+  try {
+    const fields = await leadFields(CHECK_TIMEOUT, { fresh: true });
+    const codes = new Set(fields.map((f) => f.code).filter(Boolean));
+    const landing = landingField(fields);
+    marks = {
+      found: TRACKING_FIELDS.filter(([, code]) => codes.has(code)).map(([, , label]) => label),
+      missing: TRACKING_FIELDS.filter(([, code]) => !codes.has(code)).map(([, , label]) => label),
+      landing: landing ? landing.name : ''
+    };
+  } catch (e) {
+    marks = { error: e.message };
+  }
+
   return {
     account: (account && account.name) || '',
+    marks,
     domain: amoBase().replace(/^https?:\/\//, ''),
     pipeline: pipeline ? pipeline.name : '',
     status: status ? status.name : '',

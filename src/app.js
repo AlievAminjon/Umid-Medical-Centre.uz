@@ -8,6 +8,7 @@ import { bookingModal, bookingForm, validate, submitBooking, successView, bookin
 import { bookingCardInner } from './sections/booking-panel.js';
 import { initHeroVideo } from './sections/hero.js';
 import { previewRequested, readPreviewSnapshot, applyPreview, previewBar } from './lib/preview.js';
+import { captureAttribution, bookingAttribution } from './lib/attribution.js';
 
 import homePage from './pages/home.js';
 import aboutPage from './pages/about.js';
@@ -210,11 +211,13 @@ function trapFocus(e) {
    Одна и та же логика для модального окна и встроенной секции. */
 async function handleSubmit(e, form) {
   e.preventDefault();
+  const submitBtn = form.querySelector('button[type="submit"]');
+  /* Enter в поле, пока заявка уходит, не должен отправить её второй раз */
+  if (submitBtn.classList.contains('btn--loading')) return;
   if (!validate(form)) {
     form.querySelector('[data-invalid="true"] input, [data-invalid="true"] select')?.focus();
     return;
   }
-  const submitBtn = form.querySelector('button[type="submit"]');
   submitBtn.classList.add('btn--loading');
   const f = form.elements;
   const data = {
@@ -229,6 +232,9 @@ async function handleSubmit(e, form) {
     lang: state.lang
   };
   const inline = form.id !== 'booking-form';
+  /* Источник заявки: метки рекламы, страница входа, ClientID Метрики.
+     Персональных данных нет; ждём их не дольше 0,4 с и отправку не блокируем. */
+  data.attribution = await bookingAttribution().catch(() => null);
   /* Не доставили (функция не настроена или недоступна) — показываем
      демо-сценарий: экран успеха с просьбой продублировать заявку в мессенджер. */
   const { delivered } = await submitBooking(data);
@@ -301,6 +307,11 @@ function filterPrices() {
 
 /* ---------------- Инициализация ---------------- */
 function init() {
+  /* Метки рекламы из адреса — до любых переходов (ТЗ «UTM в заявках», lib/attribution.js).
+     Предпросмотр черновика из админки — не визит пациента. */
+  if (!state.preview) {
+    try { captureAttribution(); } catch { /* без меток сайт работает как обычно */ }
+  }
   upgradeLegacyHash();
   const first = parseRoute(currentAddress());
   state.lang = isLang(first.lang) ? first.lang : detectLang();

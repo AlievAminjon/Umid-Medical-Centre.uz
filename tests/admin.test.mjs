@@ -365,6 +365,13 @@ const codeBefore = gh.files()['src/app.js'];
       if (amoStatus !== 200) return new Response(JSON.stringify({ title: 'Unauthorized', status: amoStatus }), { status: amoStatus });
       if (path === '/api/v4/account') return new Response(JSON.stringify({ id: 1, name: 'Umid Medical' }), { status: 200 });
       if (path === '/api/v4/leads/pipelines') return new Response(JSON.stringify(pipelines), { status: 200 });
+      /* Поля сделок: часть полей меток и поле «Страница входа» */
+      if (path === '/api/v4/leads/custom_fields') return new Response(JSON.stringify({ _embedded: { custom_fields: [
+        { id: 101, name: 'utm_source', type: 'tracking_data', code: 'UTM_SOURCE' },
+        { id: 102, name: 'utm_medium', type: 'tracking_data', code: 'UTM_MEDIUM' },
+        { id: 106, name: 'gclid', type: 'tracking_data', code: 'GCLID' },
+        { id: 200, name: 'Страница входа', type: 'url', code: null }
+      ] } }), { status: 200 });
       return new Response('{}', { status: 404 });
     }
     return prevFetch2(url, init);
@@ -373,7 +380,9 @@ const codeBefore = gh.files()['src/app.js'];
   ok(r.json.configured.amocrm === true, 'status: amoCRM настроен');
   r = await call({ op: 'amocrm', method: 'POST', cookie, body: {} });
   ok(r.status === 200 && r.json.account === 'Umid Medical' && r.json.domain === 'umid-test.amocrm.ru' && r.json.pipeline === 'Воронка' && r.json.status === 'Первичный контакт', 'проверка amoCRM: ' + JSON.stringify(r.json));
-  ok(amoCalls.length === 2 && amoCalls.every((c) => c.method === 'GET' && c.auth === 'Bearer amo-token'), 'проверка amoCRM только читает: ' + JSON.stringify(amoCalls));
+  ok(amoCalls.length === 3 && amoCalls.every((c) => c.method === 'GET' && c.auth === 'Bearer amo-token'), 'проверка amoCRM только читает: ' + JSON.stringify(amoCalls));
+  const marks = r.json.marks || {};
+  ok(String(marks.found) === 'utm_source,utm_medium,gclid' && String(marks.missing) === 'utm_campaign,utm_content,utm_term,yclid,ClientID Метрики' && marks.landing === 'Страница входа', 'amoCRM: поля для меток рекламы ' + JSON.stringify(marks));
   const main = r.json.pipelines && r.json.pipelines.find((p) => p.id === 22);
   ok(main && main.main && main.statuses.map((s) => s.id).join() === '2201,2202', 'amoCRM: этапы основной воронки ' + JSON.stringify(r.json.pipelines));
   process.env.AMOCRM_PIPELINE_ID = '11';

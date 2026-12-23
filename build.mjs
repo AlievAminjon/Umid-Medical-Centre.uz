@@ -80,6 +80,7 @@ const MODULES = [
   'src/lib/core.js',
   'src/lib/content.js',
   'src/lib/preview.js',
+  'src/lib/attribution.js',
   'src/lib/motion.js',
   'src/components/ui.js',
   'src/components/layout.js',
@@ -516,6 +517,19 @@ const videoEntries = videos.list
 const photoEntries = Object.entries(photos.manifest).map(([k, v]) => `${JSON.stringify(k)}:${inlineJson(v)}`).join(',');
 const docEntries = Object.entries(docs.manifest).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',');
 const css = STYLES.map((f) => `/* ${f} */\n${read(f)}`).join('\n');
+/* Модули склеиваются в одну функцию: одинаковое имя верхнего уровня в двух
+   модулях либо ломает весь бандл (const, let), либо молча подменяет чужую
+   функцию (function). Ловим это при сборке. */
+{
+  const owners = new Map();
+  for (const f of MODULES) {
+    for (const m of read(f).matchAll(/^(?:export\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      const prev = owners.get(m[1]);
+      if (prev && prev !== f) throw new Error(`Имя «${m[1]}» объявлено и в ${prev}, и в ${f}: в общем бандле они столкнутся — переименуйте одно из них`);
+      owners.set(m[1], f);
+    }
+  }
+}
 let js = MODULES.map((f) => strip(read(f), f)).join('\n');
 /* Важно: подстановки только через функцию-замену — иначе `$$` в коде
    будет съеден правилами замены строк JavaScript. */

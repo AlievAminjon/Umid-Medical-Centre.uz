@@ -26,6 +26,22 @@ export default {
     }));
 
     const amoOk = !!(store.status && store.status.configured.amocrm);
+    /* Поля для меток рекламы (UTM, gclid, yclid, ClientID Метрики) и «Страница входа» */
+    const marksNote = (m) => {
+      if (!m) return null;
+      const box = (content, kind) => h('div', { style: { marginTop: '12px' } }, note(content, kind));
+      if (m.error) return box(`Поля для меток рекламы проверить не удалось: ${m.error}. Метки всё равно будут в примечании к сделке.`, 'warn');
+      const missing = Array.isArray(m.missing) ? m.missing : [];
+      return box(h('div', {},
+        h('b', {}, 'Метки рекламы. '),
+        missing.length
+          ? `Нет полей: ${missing.join(', ')} — эти значения будут только в примечании к сделке. `
+          : 'Поля для UTM-меток, gclid, yclid и ClientID Метрики в amoCRM есть. ',
+        m.landing
+          ? `Страница входа пишется в поле «${m.landing}».`
+          : 'Поля «Страница входа» нет: создайте в amoCRM поле сделки с таким названием (тип «Ссылка» или «Текст»), иначе страница входа будет только в примечании.'),
+      !missing.length && m.landing ? 'ok' : 'warn');
+    };
     const amoResult = h('div', {});
     const amoBtn = button('Проверить подключение', { icon: 'refresh', disabled: !amoOk });
     amoBtn.addEventListener('click', () => busy(amoBtn, async () => {
@@ -36,6 +52,7 @@ export default {
           note(h('div', {},
             h('b', {}, `Подключено: аккаунт «${r.account || r.domain}»`), ` (${r.domain}). `,
             r.pipeline ? `Новые заявки попадут в воронку «${r.pipeline}»${r.status ? `, этап «${r.status}»` : ''}.` : ''), 'ok'),
+          marksNote(r.marks),
           pipes.length ? h('details', { class: 'acc', style: { marginTop: '12px' } },
             h('summary', {}, 'Другая воронка или этап'),
             h('div', { class: 'acc__body' },
@@ -63,7 +80,7 @@ export default {
             h('li', {}, 'В Vercel → проект → Settings → Environment Variables добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID, затем Redeploy.'))), 'warn'),
         h('div', { class: 'row', style: { marginTop: '14px' } }, testBtn)),
       h('div', { class: 'card' },
-        h('div', { class: 'card__head' }, h('div', {}, h('h2', {}, 'Заявки с сайта → amoCRM'), h('p', { class: 'muted small' }, 'Каждая заявка с формы «Записаться» становится сделкой в amoCRM: контакт с именем и телефоном, теги «Сайт» и услуга, примечание со всеми полями заявки. В Telegram заявки приходят как раньше.'))),
+        h('div', { class: 'card__head' }, h('div', {}, h('h2', {}, 'Заявки с сайта → amoCRM'), h('p', { class: 'muted small' }, 'Каждая заявка с формы «Записаться» становится сделкой в amoCRM: контакт с именем и телефоном, теги «Сайт» и услуга, метки рекламы в полях сделки и примечание со всеми полями заявки. В Telegram заявки приходят как раньше.'))),
         amoOk
           ? note('Настроено: заявки с сайта создают сделки в amoCRM. «Проверить подключение» покажет аккаунт, воронку и этап, куда они попадают, — тестовая сделка при этом не создаётся.', 'ok')
           : note(h('div', {}, h('b', {}, 'Не настроено — заявки с сайта в amoCRM не попадают.'), h('ol', {},

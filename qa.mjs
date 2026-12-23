@@ -6,8 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import bookingHandler from './api/booking.js';
-import { normalizePhone, amoBase } from './server/amocrm.js';
+import bookingHandler, { cleanAttribution, sourceLine } from './api/booking.js';
+import { normalizePhone, amoBase, resetAmoFieldsCache } from './server/amocrm.js';
 
 const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8');
 const sitemap = readFileSync(new URL('./dist/sitemap.xml', import.meta.url), 'utf8');
@@ -25,7 +25,7 @@ const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 /* ---------- Запуск сайта в jsdom ----------
    jsdom не реализует matchMedia — подставляем минимальный полифил.
    media: { '(prefers-reduced-motion: reduce)': true, ... } — какие запросы «срабатывают». */
-async function boot(url, { media = {}, saveData = false, before } = {}) {
+async function boot(url, { media = {}, saveData = false, before, referrer } = {}) {
   const vc = new VirtualConsole();
   /* jsdom не реализует scrollTo/play/load у видео — это ограничение среды, не сайта */
   vc.on('jsdomError', (e) => { if (!/Not implemented/.test(e.message)) fail(`jsdomError at ${url}: ${e.message}`); });
@@ -33,6 +33,7 @@ async function boot(url, { media = {}, saveData = false, before } = {}) {
   vc.on('warn', (...a) => { if (/i18n/.test(a.join(' '))) fail('i18n: ' + a.join(' ')); });
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', url, virtualConsole: vc, pretendToBeVisual: true,
+    ...(referrer ? { referrer } : {}),
     beforeParse(window) {
       window.matchMedia = (q) => ({ matches: !!media[q], media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
       if (saveData) Object.defineProperty(window.navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } });
@@ -306,6 +307,10 @@ function checkBookingEvent(label, want) {
     || Object.keys(ev).sort().join() !== 'booking_form,booking_service,event') fail(`GTM ${label}: событие ${JSON.stringify(ev)}`);
 }
 
+const ATTR_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'yclid'];
+const ATTR_KEYS = [...ATTR_PARAMS, 'landing_page', 'referrer', 'landed_at', 'ym_client_id'].sort().join();
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
 async function submitValid(doc, form) {
   form.elements.name.value = 'Тест';
   form.elements.phone.value = '+998 90 123 45 67';
@@ -342,6 +347,11 @@ async function submitValid(doc, form) {
   const req = sent[0];
   if (!req || req.url !== '/api/booking') fail(`BOOKING: запрос ушёл не на /api/booking (${req && req.url})`);
   if (req && (req.body.name !== 'Тест' || req.body.consent !== true || req.body.website !== '' || req.body.lang !== 'ru')) fail('BOOKING: неверное тело запроса ' + JSON.stringify(req && req.body));
+  /* Источник заявки (раздел 8б): все поля на месте, пустые — пустые строки.
+     Заход без меток — страница входа этого визита */
+  const at = req && req.body.attribution;
+  if (!at || Object.keys(at).sort().join() !== ATTR_KEYS) fail('UTM: в заявке не все поля источника ' + JSON.stringify(at));
+  else if (ATTR_PARAMS.some((k) => at[k] !== '') || at.landing_page !== SITE + '/ru' || at.referrer !== '' || !ISO_TIME.test(at.landed_at) || at.ym_client_id !== '') fail('UTM: заход без меток ' + JSON.stringify(at));
   if (!doc.querySelector('.success')) fail('NO SUCCESS STATE (503)');
   if (!doc.querySelector('.success [data-demo-note]')) fail('BOOKING 503: нет пометки о демо-режиме');
   click(win, doc.querySelector('.success [data-close-modal]'));
@@ -406,6 +416,118 @@ async function submitValid(doc, form) {
   /* Старые заявки, оставшиеся от прошлой версии, удаляются при загрузке */
   const w = await boot(SITE + '/ru', { before: (window) => window.localStorage.setItem('umid.requests', '[{"name":"x","phone":"1"}]') });
   if (w.localStorage.getItem('umid.requests') !== null) fail('BOOKING: старые заявки не удалены из localStorage');
+  w.close();
+}
+
+/* ============================================================
+   8б. Источник заявки: UTM-метки, клики рекламы, ClientID Метрики
+       (ТЗ маркетологов, src/lib/attribution.js)
+   ============================================================ */
+{
+  const AD = '/ru?utm_source=test&utm_medium=cpc&utm_campaign=test&gclid=TEST123';
+  const DAY = 24 * 60 * 60 * 1000;
+  const readAttr = (w) => { try { return JSON.parse(w.localStorage.getItem('umid.attribution') || 'null'); } catch { return 'нет доступа'; } };
+  const preset = (rec) => (window) => window.localStorage.setItem('umid.attribution', JSON.stringify(rec));
+  /* Заявка со встроенной формы «Контакты»: тела запросов и задержка отправки */
+  async function bookFrom(w, { path = '/ru/contacts', waitMs = 150, twice = false } = {}) {
+    const bodies = [];
+    let t0 = 0;
+    w.fetch = async (url, init) => {
+      bodies.push(JSON.parse(init.body));
+      bodies.delay = Date.now() - t0;
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    };
+    const doc = await go(w, path);
+    const form = doc.querySelector('.bookcard form[data-booking-form]');
+    if (!form) { fail('UTM: нет встроенной формы на ' + path); return []; }
+    form.elements.name.value = 'Тест';
+    form.elements.phone.value = '+998 90 123 45 67';
+    form.elements.comment.value = 'ТЕСТ';
+    form.elements.consent.checked = true;
+    t0 = Date.now();
+    form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    if (twice) form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    await wait(waitMs);
+    return bodies;
+  }
+
+  /* Проверка из ТЗ: вход по рекламной ссылке → другая страница → заявка «ТЕСТ» */
+  let w = await boot(SITE + AD, { referrer: 'https://www.google.com/' });
+  let rec = readAttr(w);
+  if (!rec || rec.utm_source !== 'test' || rec.utm_medium !== 'cpc' || rec.utm_campaign !== 'test' || rec.gclid !== 'TEST123' || rec.utm_term !== '' || rec.yclid !== ''
+    || rec.landing_page !== SITE + AD || rec.referrer !== 'https://www.google.com/' || !(Date.now() - rec.ts < 60000)) fail('UTM: метки не сохранены при входе ' + JSON.stringify(rec));
+  w.ym = (id, method, cb) => { if (id === 115249679 && method === 'getClientID') cb('1766473500123456789'); };
+  let bodies = await bookFrom(w, { twice: true });
+  let at = bodies[0] && bodies[0].attribution;
+  if (!at || at.utm_source !== 'test' || at.utm_medium !== 'cpc' || at.utm_campaign !== 'test' || at.gclid !== 'TEST123' || at.utm_content !== '' || at.yclid !== ''
+    || at.landing_page !== SITE + AD || at.referrer !== 'https://www.google.com/' || at.landed_at !== new Date(rec.ts).toISOString()
+    || at.ym_client_id !== '1766473500123456789' || bodies[0].comment !== 'ТЕСТ') fail('UTM: сценарий из ТЗ ' + JSON.stringify(bodies));
+  if (bodies.length !== 1) fail(`UTM: повторное нажатие отправило заявку ${bodies.length} раз(а)`);
+  /* dataLayer как был: событие заявки — те же три поля, меток там нет */
+  const ev = (w.dataLayer || []).filter((e) => e && /^booking_/.test(e.event)).at(-1);
+  if (!ev || Object.keys(ev).sort().join() !== 'booking_form,booking_service,event') fail('UTM: изменилось событие заявки ' + JSON.stringify(ev));
+  if ((w.dataLayer || []).some((e) => e && ['attribution', 'utm_source', 'gclid', 'ym_client_id', 'landing_page'].some((k) => k in e))) fail('UTM: метки попали в dataLayer');
+  w.close();
+
+  /* Новый заход с метками перезаписывает старые целиком */
+  const old = { v: 1, ts: Date.now() - 5 * DAY, landing_page: SITE + '/ru?utm_source=old', referrer: '', landed_at: new Date(Date.now() - 5 * DAY).toISOString(),
+    utm_source: 'old', utm_medium: 'banner', utm_campaign: 'autumn', utm_content: '', utm_term: '', gclid: '', gbraid: '', wbraid: '', yclid: '' };
+  w = await boot(SITE + '/uz/prices?utm_source=yandex&yclid=777', { before: preset(old) });
+  rec = readAttr(w);
+  if (!rec || rec.utm_source !== 'yandex' || rec.yclid !== '777' || rec.utm_medium !== '' || rec.utm_campaign !== '' || rec.landing_page !== SITE + '/uz/prices?utm_source=yandex&yclid=777') fail('UTM: новый заход с метками не перезаписал старые ' + JSON.stringify(rec));
+  w.close();
+
+  /* Заход без меток не трогает сохранённые: в заявку уходят они и их страница входа */
+  w = await boot(SITE + '/en', { before: preset(old) });
+  if (!readAttr(w) || readAttr(w).utm_source !== 'old') fail('UTM: заход без меток стёр сохранённые метки');
+  bodies = await bookFrom(w, { path: '/en/contacts' });
+  at = bodies[0] && bodies[0].attribution;
+  if (!at || at.utm_source !== 'old' || at.utm_medium !== 'banner' || at.utm_campaign !== 'autumn' || at.landing_page !== SITE + '/ru?utm_source=old' || at.landed_at !== old.landed_at) fail('UTM: в заявке нет сохранённых меток ' + JSON.stringify(at));
+  w.close();
+
+  /* Через 30 дней метки удаляются; в заявку идёт вход этого визита */
+  w = await boot(SITE + '/ru/doctors', { before: preset({ ...old, ts: Date.now() - 31 * DAY }) });
+  if (w.localStorage.getItem('umid.attribution') !== null) fail('UTM: метки старше 30 дней не удалены');
+  bodies = await bookFrom(w);
+  at = bodies[0] && bodies[0].attribution;
+  if (!at || ATTR_PARAMS.some((k) => at[k] !== '') || at.landing_page !== SITE + '/ru/doctors') fail('UTM: просроченные метки ушли в заявку ' + JSON.stringify(at));
+  w.close();
+
+  /* Предпросмотр из админки — не визит пациента */
+  w = await boot(SITE + '/ru?preview=1&utm_source=admin');
+  if (w.localStorage.getItem('umid.attribution') !== null || w.sessionStorage.getItem('umid.visit') !== null) fail('UTM: предпросмотр из админки записал источник');
+  w.close();
+
+  /* Переход с этого же сайта — не referrer; значения чистятся и обрезаются */
+  w = await boot(SITE + '/ru?utm_source=%20vk%20&utm_campaign=' + 'a'.repeat(300) + '%0Aend', { referrer: SITE + '/ru/prices' });
+  rec = readAttr(w);
+  if (!rec || rec.utm_source !== 'vk' || rec.utm_campaign !== 'a'.repeat(200) || rec.referrer !== '') fail('UTM: значения не очищены ' + JSON.stringify(rec && { s: rec.utm_source, c: rec.utm_campaign.length, r: rec.referrer }));
+  w.close();
+
+  /* Метрика заблокирована (колбэк не придёт) — ClientID из cookie _ym_uid, отправка не держится */
+  w = await boot(SITE + '/ru');
+  w.document.cookie = '_ym_uid=1766473500987654321; path=/';
+  w.ym = () => {};
+  bodies = await bookFrom(w, { waitMs: 800 });
+  at = bodies[0] && bodies[0].attribution;
+  if (!at || at.ym_client_id !== '1766473500987654321') fail('UTM: ClientID из cookie _ym_uid ' + JSON.stringify(at));
+  if (!(bodies.delay < 700)) fail(`UTM: ожидание Метрики задержало заявку на ${bodies.delay} мс`);
+  w.close();
+
+  /* Метрика с ошибкой, cookie нет — ClientID пустой, заявка уходит */
+  w = await boot(SITE + '/ru');
+  w.ym = () => { throw new Error('ym'); };
+  bodies = await bookFrom(w);
+  if (bodies.length !== 1 || bodies[0]?.attribution?.ym_client_id !== '') fail('UTM: ошибка Метрики помешала заявке ' + JSON.stringify(bodies));
+  w.close();
+
+  /* Хранилище браузера запрещено — сайт работает, метки живут до конца визита */
+  w = await boot(SITE + AD, { before: (window) => {
+    for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { configurable: true, get() { throw new window.DOMException('blocked', 'SecurityError'); } });
+  } });
+  bodies = await bookFrom(w);
+  at = bodies[0] && bodies[0].attribution;
+  if (!at || at.utm_source !== 'test' || at.gclid !== 'TEST123' || at.landing_page !== SITE + AD) fail('UTM: без хранилища метки потерялись ' + JSON.stringify(at));
   w.close();
 }
 
@@ -640,6 +762,20 @@ async function call(opts) {
   let tgOk = true;
   const amo = [];
   let amoMode = 'ok';
+  /* Поля сделок подменного amoCRM: 57 штук, две страницы по 50 */
+  const AMO_FIELDS = [
+    ...Array.from({ length: 48 }, (_, i) => ({ id: 9000 + i, name: `Поле ${i}`, type: 'text', code: null })),
+    { id: 101, name: 'utm_source', type: 'tracking_data', code: 'UTM_SOURCE' },
+    { id: 102, name: 'utm_medium', type: 'tracking_data', code: 'UTM_MEDIUM' },
+    { id: 103, name: 'utm_campaign', type: 'tracking_data', code: 'UTM_CAMPAIGN' },
+    { id: 104, name: 'utm_content', type: 'tracking_data', code: 'UTM_CONTENT' },
+    { id: 105, name: 'utm_term', type: 'tracking_data', code: 'UTM_TERM' },
+    { id: 106, name: 'gclid', type: 'tracking_data', code: 'GCLID' },
+    { id: 107, name: 'yclid', type: 'tracking_data', code: 'YCLID' },
+    { id: 108, name: '_ym_uid', type: 'tracking_data', code: '_YM_UID' },
+    { id: 200, name: 'Страница входа', type: 'url', code: null }
+  ];
+  let amoFields = AMO_FIELDS;
   globalThis.fetch = async (url, init) => {
     /* Подменный amoCRM: сделка 777, контакт 888 */
     if (String(url).startsWith('https://umid-test.amocrm.ru/')) {
@@ -648,8 +784,19 @@ async function call(opts) {
       amo.push({ path: u.pathname, method: init.method, auth: init.headers.Authorization, body });
       const reply = (status, j) => ({ ok: status >= 200 && status < 300, status, json: async () => j });
       if (amoMode === 'fail') return reply(500, { title: 'Internal Server Error', status: 500 });
+      if (u.pathname === '/api/v4/leads/custom_fields') {
+        if (amoFields === 'fail') return reply(500, { title: 'Internal Server Error', status: 500 });
+        const page = Number(u.searchParams.get('page') || 1);
+        const items = amoFields.slice((page - 1) * 50, page * 50);
+        return reply(200, { _embedded: { custom_fields: items }, _links: items.length === 50 ? { next: { href: 'next' } } : {} });
+      }
       if (u.pathname === '/api/v4/leads/complex') {
-        if (amoMode === 'meta400' && body[0]._embedded.metadata) return reply(400, { title: 'Bad Request', 'validation-errors': [{ request_id: '0', errors: [{ code: 'NotSupportedChoice', path: '_embedded.metadata.form_id' }] }] });
+        const bad = (path) => reply(400, { title: 'Bad Request', 'validation-errors': [{ request_id: '0', errors: [{ code: 'NotSupportedChoice', path }] }] });
+        const cf = body[0].custom_fields_values;
+        if (amoMode === 'meta400' && body[0]._embedded.metadata) return bad('_embedded.metadata.form_id');
+        /* Не принято одно поле меток (utm_medium, второе в списке) или поля целиком */
+        if (amoMode === 'cf400-one' && cf && cf.some((f) => f.field_id === 102)) return bad('custom_fields_values.1.values.0.value');
+        if (amoMode === 'cf400-all' && cf) return bad('custom_fields_values');
         return reply(200, [{ id: 777, contact_id: 888, company_id: null, request_id: ['0'], merged: false }]);
       }
       if (u.pathname === '/api/v4/leads/777/notes') return amoMode === 'note-fail' ? reply(500, {}) : reply(200, { _embedded: { notes: [{ id: 1 }] } });
@@ -676,6 +823,7 @@ async function call(opts) {
     const msg = tg[0];
     if (!msg || msg.url !== 'https://api.telegram.org/bottest-token/sendMessage' || msg.body.chat_id !== '-100123') fail('API: неверный запрос в Telegram');
     if (msg && (/<script>|<b>Пациент/.test(msg.body.text) || !/Терапия/.test(msg.body.text) || !/&lt;script&gt;/.test(msg.body.text))) fail('API: текст сообщения не экранирован или без услуги: ' + (msg && msg.body.text));
+    if (msg && !/\nИсточник: не определён$/.test(msg.body.text)) fail('API: в Telegram нет строки «Источник» для заявки без меток: ' + msg.body.text);
     if (r.headers['cache-control'] !== 'no-store') fail('API: нет Cache-Control: no-store');
 
     /* Тело уже разобрано (так делает Vercel) */
@@ -697,8 +845,12 @@ async function call(opts) {
     if (r.status !== 400) fail(`API битый JSON: ожидался 400, получили ${r.status}`);
     r = await call({ body: valid, headers: { 'content-type': 'text/plain' } });
     if (r.status !== 415) fail(`API text/plain: ожидался 415, получили ${r.status}`);
-    r = await call({ body: { ...valid, comment: 'x'.repeat(9000) } });
+    r = await call({ body: { ...valid, comment: 'x'.repeat(17000) } });
     if (r.status !== 413) fail(`API большое тело: ожидался 413, получили ${r.status}`);
+    /* Самая длинная заявка, какую соберёт сайт (метки и адреса по пределам, комментарий на кириллице), принимается */
+    r = await call({ body: { ...valid, comment: 'ж'.repeat(1000), attribution: { ...Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'yclid'].map((k) => [k, 'ж'.repeat(200)])),
+      landing_page: 'https://umid-medical-centre.uz/ru?q=' + '%D0%B6'.repeat(80), referrer: 'https://www.google.com/search?q=' + 'x'.repeat(460), landed_at: '2026-12-23T07:05:00.000Z', ym_client_id: '1'.repeat(32) } } });
+    if (r.status !== 200) fail(`API заявка с длинными метками: ожидался 200, получили ${r.status}`);
     r = await call({ body: valid, headers: { origin: 'https://evil.example' } });
     if (r.status !== 403) fail(`API чужой Origin: ожидался 403, получили ${r.status}`);
     r = await call({ body: valid, headers: { origin: 'https://umid-medical-centre.uz' } });
@@ -728,6 +880,9 @@ async function call(opts) {
       || lead._embedded.metadata.category !== 'forms' || lead._embedded.metadata.form_page !== 'https://umid-medical-centre.uz/ru/services/therapy' || 'pipeline_id' in lead)) fail('amoCRM: поля сделки ' + JSON.stringify(lead));
     const nt = amo.find((a) => a.path === '/api/v4/leads/777/notes');
     if (!nt || nt.body[0].note_type !== 'common' || !/Комментарий: Болит зуб & <script>/.test(nt.body[0].params.text) || !/Телефон: \+998 90 123 45 67/.test(nt.body[0].params.text)) fail('amoCRM: примечание ' + JSON.stringify(nt && nt.body));
+    /* Заявка без меток (старая версия страницы в кэше): полей меток нет, список полей не запрашивается */
+    if (lead && 'custom_fields_values' in lead) fail('amoCRM: поля меток без меток ' + JSON.stringify(lead.custom_fields_values));
+    if (amo.some((a) => a.path === '/api/v4/leads/custom_fields')) fail('amoCRM: список полей запрошен для заявки без меток');
 
     /* Воронка и этап из переменных */
     process.env.AMOCRM_PIPELINE_ID = '3383152';
@@ -766,6 +921,101 @@ async function call(opts) {
     r = await call({ body: valid });
     const tries = amo.filter((a) => a.path === '/api/v4/leads/complex');
     if (r.status !== 200 || tries.length !== 2 || tries[1].body[0]._embedded.metadata) fail('amoCRM: повтор без метаданных ' + JSON.stringify(tries.map((t) => Object.keys(t.body[0]._embedded))));
+
+    /* ---- Источник заявки: метки в поля сделки, строка в Telegram, подробности в примечании ---- */
+    const LANDING = 'https://umid-medical-centre.uz/ru?utm_source=test&utm_medium=cpc&utm_campaign=test&gclid=TEST123';
+    const attribution = { utm_source: 'test', utm_medium: 'cpc', utm_campaign: 'test', utm_content: '', utm_term: '', gclid: 'TEST123', gbraid: '', wbraid: '', yclid: '',
+      landing_page: LANDING, referrer: 'https://www.google.com/', landed_at: '2026-12-23T07:05:00.000Z', ym_client_id: '1766473500123456789' };
+    const ad = { ...valid, comment: 'ТЕСТ', attribution };
+    const lastLead = () => amo.filter((a) => a.path === '/api/v4/leads/complex').map((a) => a.body[0]);
+    const want = JSON.stringify([
+      { field_id: 101, values: [{ value: 'test' }] }, { field_id: 102, values: [{ value: 'cpc' }] }, { field_id: 103, values: [{ value: 'test' }] },
+      { field_id: 106, values: [{ value: 'TEST123' }] }, { field_id: 108, values: [{ value: '1766473500123456789' }] }, { field_id: 200, values: [{ value: LANDING }] }
+    ]);
+    amoMode = 'ok';
+    resetAmoFieldsCache();
+    amo.length = 0;
+    tgBefore = tg.length;
+    r = await call({ body: ad });
+    let leads = lastLead();
+    const pages = amo.filter((a) => a.path === '/api/v4/leads/custom_fields');
+    if (r.status !== 200 || pages.length !== 2 || pages.some((p) => p.method !== 'GET')) fail(`amoCRM: список полей сделок (2 страницы): ${r.status} ${pages.length}`);
+    if (leads.length !== 1 || JSON.stringify(leads[0].custom_fields_values) !== want) fail('amoCRM: метки в полях сделки ' + JSON.stringify(leads.map((l) => l.custom_fields_values)));
+    const tgText = tg[tgBefore] && tg[tgBefore].body.text;
+    if (!tgText || !tgText.endsWith('\nИсточник: test / cpc / test') || (tgText.match(/Источник/g) || []).length !== 1) fail('Telegram: строка «Источник» ' + tgText);
+    const note = (amo.find((a) => a.path === '/api/v4/leads/777/notes') || { body: [{ params: {} }] }).body[0].params.text || '';
+    for (const line of ['Источник: test / cpc / test', 'utm_source: test', 'gclid: TEST123', `Страница входа: ${LANDING}`, 'Переход с: https://www.google.com/', 'Вход на сайт: 23.12.2026, 12:05 (Ташкент)', 'ClientID Метрики: 1766473500123456789']) {
+      if (!note.split('\n').includes(line)) fail(`amoCRM: в примечании нет строки «${line}»: ${note}`);
+    }
+    if (/utm_content|gbraid|yclid/.test(note)) fail('amoCRM: пустые метки в примечании ' + note);
+
+    /* Поля закэшированы: второй заявке список не нужен */
+    amo.length = 0;
+    r = await call({ body: ad });
+    if (amo.some((a) => a.path === '/api/v4/leads/custom_fields') || JSON.stringify(lastLead()[0]?.custom_fields_values) !== want) fail('amoCRM: поля сделок не закэшированы');
+
+    /* amoCRM не принял одно поле — повтор без него, остальные метки и метаданные на месте */
+    amoMode = 'cf400-one';
+    amo.length = 0;
+    r = await call({ body: ad });
+    leads = lastLead();
+    if (r.status !== 200 || leads.length !== 2 || (leads[1].custom_fields_values || []).some((f) => f.field_id === 102) || (leads[1].custom_fields_values || []).length !== 5 || !leads[1]._embedded.metadata) fail('amoCRM: повтор без одного поля ' + JSON.stringify(leads.map((l) => [l.custom_fields_values, !!l._embedded.metadata])));
+
+    /* Не принял поля целиком — повтор без полей меток, метаданные на месте */
+    amoMode = 'cf400-all';
+    amo.length = 0;
+    r = await call({ body: ad });
+    leads = lastLead();
+    if (r.status !== 200 || leads.length !== 2 || 'custom_fields_values' in leads[1] || !leads[1]._embedded.metadata) fail('amoCRM: повтор без полей меток ' + JSON.stringify(leads.map((l) => [l.custom_fields_values, !!l._embedded.metadata])));
+
+    /* Не принял метаданные — повтор без них, метки остаются */
+    amoMode = 'meta400';
+    amo.length = 0;
+    r = await call({ body: ad });
+    leads = lastLead();
+    if (r.status !== 200 || leads.length !== 2 || leads[1]._embedded.metadata || JSON.stringify(leads[1].custom_fields_values) !== want) fail('amoCRM: повтор без метаданных потерял метки ' + JSON.stringify(leads.map((l) => [l.custom_fields_values, !!l._embedded.metadata])));
+
+    /* Список полей недоступен — метки по кодам системных полей, без «Страницы входа» */
+    amoMode = 'ok';
+    amoFields = 'fail';
+    resetAmoFieldsCache();
+    amo.length = 0;
+    r = await call({ body: ad });
+    leads = lastLead();
+    if (r.status !== 200 || leads.length !== 1 || JSON.stringify(leads[0].custom_fields_values) !== JSON.stringify([
+      { field_code: 'UTM_SOURCE', values: [{ value: 'test' }] }, { field_code: 'UTM_MEDIUM', values: [{ value: 'cpc' }] }, { field_code: 'UTM_CAMPAIGN', values: [{ value: 'test' }] },
+      { field_code: 'GCLID', values: [{ value: 'TEST123' }] }, { field_code: '_YM_UID', values: [{ value: '1766473500123456789' }] }
+    ])) fail('amoCRM: метки по кодам полей ' + JSON.stringify(leads.map((l) => l.custom_fields_values)));
+
+    /* В аккаунте нет полей меток и «Страницы входа» — сделка без полей, всё в примечании */
+    amoFields = AMO_FIELDS.slice(0, 48);
+    resetAmoFieldsCache();
+    amo.length = 0;
+    r = await call({ body: ad });
+    leads = lastLead();
+    if (r.status !== 200 || leads.length !== 1 || 'custom_fields_values' in leads[0]) fail('amoCRM: поля меток, которых нет в аккаунте ' + JSON.stringify(leads.map((l) => l.custom_fields_values)));
+    amoFields = AMO_FIELDS;
+    resetAmoFieldsCache();
+
+    /* Строка источника и очистка присланных значений */
+    const sources = [
+      [{}, 'не определён'],
+      [{ landing_page: 'https://umid-medical-centre.uz/ru' }, 'прямой заход'],
+      [{ landing_page: 'https://umid-medical-centre.uz/ru', referrer: 'https://www.google.com/' }, 'переход с google.com'],
+      [{ gclid: 'x' }, 'Google Ads (без UTM-меток)'],
+      [{ wbraid: 'x' }, 'Google Ads (без UTM-меток)'],
+      [{ yclid: '1' }, 'Яндекс Директ (без UTM-меток)'],
+      [{ utm_source: 'ya', utm_campaign: 'brand' }, 'ya / — / brand'],
+      [{ utm_medium: 'cpc', gclid: 'x' }, '— / cpc']
+    ];
+    for (const [a, w] of sources) if (sourceLine(cleanAttribution(a)) !== w) fail(`источник ${JSON.stringify(a)}: ожидалось «${w}», получили «${sourceLine(cleanAttribution(a))}»`);
+    const dirty = cleanAttribution({ utm_source: 5, utm_medium: ['x'], utm_campaign: 'x'.repeat(500), utm_term: ' a\n\tb ', landing_page: 'javascript:alert(1)', referrer: 'ftp://x.example', landed_at: '2026-13-45T99:99:99Z', ym_client_id: '12ab', evil: 'x' });
+    if (Object.keys(dirty).sort().join() !== ATTR_KEYS || dirty.utm_source || dirty.utm_medium || dirty.utm_campaign.length !== 200 || dirty.utm_term !== 'a b' || dirty.landing_page || dirty.referrer || dirty.landed_at || dirty.ym_client_id) fail('очистка меток ' + JSON.stringify(dirty));
+    if (Object.values(cleanAttribution(null)).some(Boolean) || Object.keys(cleanAttribution('x')).sort().join() !== ATTR_KEYS) fail('очистка меток: не объект');
+    tgBefore = tg.length;
+    setTg(true);
+    r = await call({ body: { ...valid, attribution: { utm_source: '<b>x</b>&', utm_medium: 'cpc' } } });
+    if (!tg[tgBefore] || !tg[tgBefore].body.text.endsWith('\nИсточник: &lt;b&gt;x&lt;/b&gt;&amp; / cpc')) fail('Telegram: источник не экранирован ' + (tg[tgBefore] && tg[tgBefore].body.text));
 
     /* Примечание не добавилось — сделка всё равно засчитана */
     setTg(false);
