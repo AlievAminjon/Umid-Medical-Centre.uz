@@ -1,0 +1,9 @@
+/* Стили сайта: сборка склеивает их в один файл assets/css/main.<хеш>.css.
+   Порядок важен: мобильная адаптация перекрывает общие правила, поэтому она последняя. */
+@import "./00-fonts.css";
+@import "./01-tokens.css";
+@import "./02-motion.css";
+@import "./03-shell.css";
+@import "./04-sections.css";
+@import "./05-forms.css";
+@import "./06-mobile.css";

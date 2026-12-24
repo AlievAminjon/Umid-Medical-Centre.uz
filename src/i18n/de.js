@@ -11,12 +11,12 @@ export default {
     addressFull2: 'Bahauddin-Naqshband-Straße 266, Stadt Buchara',
     branchMain: 'Hauptstandort', branch2: 'Standort Buchara', branchesCities: 'Standorte in Kogon und Buchara',
     hours: '24/7 — rund um die Uhr, ohne Ruhetag', hoursShort: '24/7',
-    book: 'Termin', bookLong: 'Termin vereinbaren', bookConsult: 'Beratungstermin vereinbaren',
-    call: 'Anrufen', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Schreiben Sie uns',
+    book: 'Termin', bookLong: 'Termin vereinbaren',
+    call: 'Anrufen', telegram: 'Telegram', whatsapp: 'WhatsApp',
     play: 'Video abspielen', pause: 'Pause',
-    more: 'Mehr erfahren', all: 'Alle ansehen', back: 'Zurück', menu: 'Menü', close: 'Schließen',
-    language: 'Sprache', chooseLanguage: 'Sprache wählen', phone: 'Telefon', address: 'Adresse', schedule: 'Öffnungszeiten',
-    soon: 'In Vorbereitung', open24: 'Jetzt geöffnet', askPrice: 'Preis erfragen', toTop: 'Nach oben'
+    more: 'Mehr erfahren', all: 'Alle ansehen', menu: 'Menü', close: 'Schließen',
+    language: 'Sprache', chooseLanguage: 'Sprache wählen',
+    soon: 'In Vorbereitung', open24: 'Jetzt geöffnet', askPrice: 'Preis erfragen', toTop: 'Nach oben', skip: 'Zum Inhalt springen'
   },
 
   nav: {
@@ -40,8 +40,7 @@ export default {
       floatA: { b: 'Rund um die Uhr', s: '24 Stunden an 7 Tagen die Woche geöffnet' },
       floatB: { b: 'Ein klarer Plan', s: 'Kosten werden vor der Behandlung abgestimmt' },
       floatC: { b: 'Sterilität', s: 'Kontrolle in jeder Phase des Termins' },
-      videoLabel: 'Video über die Klinik',
-      scroll: 'Nach unten scrollen'
+      videoLabel: 'Video über die Klinik'
     },
     services: {
       eyebrow: 'Fachbereiche',
@@ -302,7 +301,6 @@ export default {
     all: 'Alle Kategorien',
     empty: 'Zu dieser Suche wurde nichts gefunden. Versuchen Sie ein anderes Wort oder schreiben Sie uns — wir helfen weiter.',
     note: 'Die endgültigen Behandlungskosten werden nach Untersuchung, Diagnostik und Erstellung eines individuellen Behandlungsplans festgelegt.',
-    pending: 'Preisliste in Vorbereitung',
     pendingText: 'Die aktuellen Preise werden derzeit von der Klinik bestätigt und erscheinen anschließend hier. Bis dahin können Sie jede Position an der Rezeption erfragen — wir antworten per Messenger oder Telefon.',
     ask: 'Preis erfragen',
     categories: {
@@ -321,7 +319,6 @@ export default {
     title: 'Ärzte',
     lead: 'In der Zahnmedizin wählt man oft nicht nur eine Klinik, sondern eine bestimmte Ärztin oder einen bestimmten Arzt. Hier stellen sich unsere Fachkräfte vor: Berufserfahrung, Ausbildung und Sprachen.',
     placeholderName: 'Fachkraft der Klinik',
-    placeholderTitle: 'Profil in Vorbereitung',
     placeholderLead: 'Name, Fachrichtung, Berufserfahrung, Ausbildung und Schwerpunkte erscheinen, sobald sie von der Klinik bestätigt und einheitlich fotografiert wurden.',
     specialtyLabel: 'Fachbereich',
     card: { experience: 'Berufserfahrung', education: 'Ausbildung', langs: 'Sprachen', focus: 'Schwerpunkte', book: 'Termin bei diesem Arzt' },
@@ -365,7 +362,6 @@ export default {
       { t: 'Das Team', d: 'Ärzte und Rezeption' }
     ],
     techTitle: 'Technik und Ausstattung',
-    techLead: 'Die Geräteliste wird von der Klinik bestätigt. Wir nennen nur, was tatsächlich im Behandlungsraum vorhanden ist.',
     techNote: 'Dieser Bereich ist für echte Angaben vorbereitet: Geräte, Hersteller und Einsatzzweck erscheinen nach der Bestätigung.'
   },
 
@@ -436,7 +432,7 @@ export default {
   contacts: {
     title: 'Kontakt',
     lead: 'Die Klinik ist rund um die Uhr geöffnet. Rufen Sie an, schreiben Sie uns oder hinterlassen Sie eine Anfrage — die Rezeption findet eine passende Uhrzeit.',
-    labels: { address: 'Adresse', phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', landmarks: 'Anfahrt', form: 'Terminformular', socials: 'Soziale Netzwerke' },
+    labels: { phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', socials: 'Soziale Netzwerke' },
     landmarksTitle: 'Orientierungspunkte und Parken',
     landmarksText: 'Eine ausführliche Beschreibung von Eingang, Parkmöglichkeiten und der nächsten Haltestelle ergänzt die Klinik. Wenn Sie den Eingang nicht finden, rufen Sie an — die Rezeption lotst Sie hin.',
     mapNote: 'Der genaue Kartenpunkt des Hauptstandorts erscheint, sobald die Klinik ihre Koordinaten bestätigt hat. Bis dahin können Sie seine Adresse im Kartendienst Ihrer Wahl öffnen.',
@@ -480,8 +476,7 @@ export default {
     contactsTitle: 'Kontakt',
     docsTitle: 'Dokumente',
     rights: 'Alle Rechte vorbehalten.',
-    disclaimer: 'Die Informationen auf dieser Website dienen der Orientierung und stellen weder ein öffentliches Angebot noch eine medizinische Empfehlung dar. Notwendigkeit und Umfang der Behandlung bestimmt der Arzt nach einer Untersuchung vor Ort. Es bestehen Gegenanzeigen; eine fachärztliche Beratung ist erforderlich.',
-    langTitle: 'Sprache der Website'
+    disclaimer: 'Die Informationen auf dieser Website dienen der Orientierung und stellen weder ein öffentliches Angebot noch eine medizinische Empfehlung dar. Notwendigkeit und Umfang der Behandlung bestimmt der Arzt nach einer Untersuchung vor Ort. Es bestehen Gegenanzeigen; eine fachärztliche Beratung ist erforderlich.'
   },
 
   notFound: {

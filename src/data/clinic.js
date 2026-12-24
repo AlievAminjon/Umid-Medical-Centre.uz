@@ -17,8 +17,6 @@ export const CLINIC = {
   phoneHref: '',
   telegram: '',
   whatsapp: '',
-  /* Соцсети целиком — в SOCIALS; instagram оставлен здесь для совместимости */
-  instagram: null,
   /* Строка для поиска клиники на картах (кнопки «Открыть в Google/Яндекс Картах») */
   mapSearch: '',
   /* Точная точка на карте [широта, долгота] — задаётся в админке */
@@ -83,6 +81,9 @@ export const DOCTORS = [];
 
 /* ---------------- Как проходит приём ---------------- */
 export const PROCESS = ['booking', 'consult', 'diagnostics', 'plan', 'cost', 'treatment', 'aftercare'];
+
+/* Сколько частых вопросов показывает главная (все — на странице «Пациентам») */
+export const HOME_FAQ = 5;
 
 /* Отзывы — только реальные, со ссылкой на источник. Новые — сверху. */
 export const REVIEWS = [];
@@ -155,7 +156,6 @@ export function applyContent(c = {}) {
   CLINIC.phoneHref = phoneToHref(CLINIC.phone);
   CLINIC.telegram = str(contacts.telegram);
   CLINIC.whatsapp = str(contacts.whatsapp);
-  CLINIC.instagram = str(socials.instagram) || null;
   CLINIC.mapSearch = str(contacts.mapQuery) || CLINIC.name;
   CLINIC.coords = validCoords(contacts.coords);
 

@@ -10,7 +10,7 @@ import { secHead } from '../components/ui.js';
 /** Переиспользуется на главной, в «О клинике» и «Пациентам». */
 export function processSteps() {
   return `<div class="plan">
-    <div class="steps" style="--cols:${PROCESS.length}" data-stagger="110">
+    <div class="steps" data-stagger="110">
       <div class="steps__rail" data-rail aria-hidden="true"></div>
       ${PROCESS.map((id, i) => `<div class="step" data-reveal="up">
         <div class="step__num">${String(i + 1).padStart(2, '0')}</div>
@@ -25,7 +25,7 @@ export function processSection() {
     <div class="container container--wide">
       ${secHead({
         eyebrow: t('home.process.eyebrow'),
-        titleLines: [esc(t('home.process.title'))],
+        title: t('home.process.title'),
         lead: t('home.process.lead')
       })}
       ${processSteps()}

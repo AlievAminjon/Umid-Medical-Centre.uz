@@ -150,13 +150,14 @@ let cookie = '';
 /* ============================================================
    4. Состояние из GitHub
    ============================================================ */
-let state;
+let state, heroPhoto;
 {
   const r = await call({ op: 'state', cookie });
   state = r.json;
   ok(r.status === 200 && state.content && state.contentSha && state.head === gh.head(), 'state: ' + r.status);
   ok(state.content.contacts.phone === '+998 95 604 70 10', 'state: данные сайта не прочитаны');
-  ok(state.files['src/assets/videos/video-1.mp4'] && state.files['src/assets/photos/hero.png'], 'state: нет файлов медиа');
+  heroPhoto = Object.keys(state.files).find((p) => p.startsWith('src/assets/photos/hero.'));
+  ok(state.files['src/assets/videos/video-1.mp4'] && heroPhoto, 'state: нет файлов медиа');
   ok(!state.files['src/app.js'] && !state.files['package.json'], 'state: в список попали файлы кода');
   ok(state.chunkBytes === CHUNK_BYTES, 'state: размер куска');
 }
@@ -164,7 +165,7 @@ let state;
 /* ============================================================
    5. Загрузка файлов
    ============================================================ */
-const PNG = readFileSync(join(root, 'src/assets/logo-mark.png'));
+const PNG = readFileSync(join(root, 'src/assets/img/logo-mark.png'));
 let photoSha, videoChunks = [];
 {
   let r = await call({ op: 'upload', method: 'POST', cookie, params: { kind: 'image', index: '0' }, raw: PNG });
@@ -206,7 +207,7 @@ const codeBefore = gh.files()['src/app.js'];
         { path: 'src/assets/photos/facade.webp', chunks: [photoSha] },
         { path: 'src/assets/photos/doctors/xayrulloyev-islom.webp', chunks: [photoSha] },
         { path: 'src/assets/videos/video-2.mp4', chunks: videoChunks },
-        { path: 'src/assets/photos/hero.png', delete: true },
+        { path: heroPhoto, delete: true },
         { path: 'src/assets/docs/license.pdf', delete: true }        /* такого нет — просто пропускается */
       ]
     }
@@ -215,10 +216,10 @@ const codeBefore = gh.files()['src/app.js'];
   const files = gh.files();
   const saved = JSON.parse(files['content/site.json'].toString('utf8'));
   ok(saved.contacts.phone === '+998 90 111 22 33' && saved.socials.instagram === 'https://www.instagram.com/umid.medical/', 'публикация: данные не сохранились/не нормализованы');
-  ok(saved.doctors.length === 5 && saved.doctors[4].visible === true && saved.updatedAt, 'публикация: врач или updatedAt');
+  ok(saved.doctors.length === content.doctors.length && saved.doctors.at(-1).slug === 'xayrulloyev-islom' && saved.doctors.at(-1).visible === true && saved.updatedAt, 'публикация: врач или updatedAt');
   ok(files['src/assets/photos/facade.webp'] && files['src/assets/photos/facade.webp'].equals(PNG), 'публикация: фото не попало в коммит');
   ok(files['src/assets/videos/video-2.mp4'] && files['src/assets/videos/video-2.mp4'].equals(VIDEO), 'публикация: видео из кусков собрано неверно');
-  ok(!files['src/assets/photos/hero.png'], 'публикация: удаление файла не сработало');
+  ok(!files[heroPhoto], 'публикация: удаление файла не сработало');
   ok(files['src/app.js'].equals(codeBefore), 'публикация: код сайта изменился');
   ok(/^Админка: контакты/.test(gh.commit(gh.head()).message), 'сообщение коммита: ' + gh.commit(gh.head()).message);
   state = (await call({ op: 'state', cookie })).json;

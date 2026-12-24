@@ -6,11 +6,11 @@
 import { icon } from '../lib/icons.js';
 import { esc, t } from '../lib/core.js';
 import { CLINIC } from '../data/clinic.js';
-import { maskLines } from '../components/ui.js';
+import { maskLine } from '../components/ui.js';
 import { bookingFields } from '../components/booking.js';
 
 function channel(ic, title, sub, url, target) {
-  return `<a class="bookpanel__ch" href="${url}" ${target ? 'target="_blank" rel="noopener"' : ''} data-reveal="left">
+  return `<a class="bookpanel__ch" href="${url}"${target ? ' target="_blank" rel="noopener"' : ''} data-reveal="left">
     <span class="icon-tile icon-tile--glass">${icon(ic)}</span>
     <span><b>${esc(title)}</b><span>${esc(sub)}</span></span>
     ${icon('arrowUpRight')}
@@ -34,7 +34,7 @@ export function bookingSection() {
 
           <div>
             <div class="eyebrow">${esc(t('home.booking.eyebrow'))}</div>
-            <h2>${maskLines([esc(t('home.booking.title'))])}</h2>
+            <h2>${maskLine(esc(t('home.booking.title')))}</h2>
             <p class="lead mt-3">${esc(t('home.booking.lead'))}</p>
 
             <div class="bookpanel__channels" data-stagger="80">

@@ -7,13 +7,14 @@ import { icon, iconFilled } from '../lib/icons.js';
 import { esc, t, tl, assetUrl } from '../lib/core.js';
 import { CLINIC } from '../data/clinic.js';
 import { VIDEOS } from '../lib/assets.js';
+import { prefersReducedMotion } from '../lib/motion.js';
 import { btn, bookBtn, frame, liveChip, maskLine } from '../components/ui.js';
 
 const MAX_THUMBS = 3;
 
 /** Плавающая карточка поверх видео. Данные — из словаря, а не из вёрстки. */
-function heroFloat(key, ic, mod, depth) {
-  return `<div class="hero__float hero__float--${mod} parallax" style="--depth:${depth}">
+function heroFloat(key, ic, mod) {
+  return `<div class="hero__float hero__float--${mod} parallax">
     <div class="hero__float-in">
       <span class="icon-tile icon-tile--sm">${icon(ic)}</span>
       <span>
@@ -29,6 +30,8 @@ function heroFloat(key, ic, mod, depth) {
 /** Ролики, доступные сборке. Пусто → первый экран покажет фотографию. */
 const clips = () => (Array.isArray(VIDEOS) ? VIDEOS : []);
 
+const posterAttr = (clip) => (clip && clip.poster ? `poster="${esc(assetUrl(clip.poster))}"` : '');
+
 /* Разметка роликов приходит без src: сначала виден только постер,
    а сами файлы подключает initHeroVideo — когда первый экран в кадре
    и страница уже загрузилась. */
@@ -36,7 +39,7 @@ const clips = () => (Array.isArray(VIDEOS) ? VIDEOS : []);
 /** Один слот проигрывателя. Их два — чтобы смена шла перекрытием, без вспышки. */
 function videoSlot(clip, i) {
   return `<video class="vplayer__video${i === 0 ? ' is-active' : ''}" data-vslot="${i}"
-    ${clip && clip.poster ? `poster="${clip.poster}"` : ''}
+    ${posterAttr(clip)}
     muted loop playsinline preload="none"
     tabindex="-1" aria-hidden="true"></video>`;
 }
@@ -46,7 +49,7 @@ function videoThumb(clip, i, label) {
   return `<button class="vthumb" type="button" data-vthumb="${i}" aria-label="${esc(label)}">
     <span class="vthumb__media">
       <video muted loop playsinline preload="none" data-clip="${i + 1}"
-        ${clip.poster ? `poster="${clip.poster}"` : ''} tabindex="-1" aria-hidden="true"></video>
+        ${posterAttr(clip)} tabindex="-1" aria-hidden="true"></video>
       <span class="vthumb__veil"></span>
     </span>
     <span class="vthumb__play">${iconFilled('playSolid')}</span>
@@ -57,11 +60,11 @@ function videoThumb(clip, i, label) {
 function videoMain() {
   const list = clips();
   if (!list.length) {
-    return `<div class="hero__player hero__player--photo parallax parallax--tilt" style="--depth:.45">
+    return `<div class="hero__player hero__player--photo parallax parallax--tilt">
       ${frame('hero', { fill: true, tint: true, eager: true, tag: 'UMID', title: t('about.gallery.0.t'), hint: t('about.galleryLead') })}
     </div>`;
   }
-  return `<div class="hero__player parallax parallax--tilt" style="--depth:.45">
+  return `<div class="hero__player parallax parallax--tilt">
     <div class="vplayer" data-vplayer data-state="paused">
       <div class="vplayer__frame">
         ${videoSlot(list[0], 0)}
@@ -102,7 +105,7 @@ function statNum(s) {
 export function heroSection() {
   const stats = tl('home.hero.stats');
   return `<section class="hero" data-parallax-scene>
-    <div class="hero__ambient parallax" style="--depth:.14" aria-hidden="true">
+    <div class="hero__ambient parallax" aria-hidden="true">
       <span class="hero__glow hero__glow--a"></span>
       <span class="hero__glow hero__glow--b"></span>
     </div>
@@ -138,7 +141,7 @@ export function heroSection() {
 
         <div class="hero__stage" data-reveal="fade" data-reveal-delay="3">
           <div class="hero__media">
-            <div class="hero__rings parallax" style="--depth:.3" aria-hidden="true">
+            <div class="hero__rings parallax" aria-hidden="true">
               <span class="hero__ring hero__ring--1"></span>
               <span class="hero__ring hero__ring--2"></span>
               <span class="hero__spark hero__spark--1"></span>
@@ -147,9 +150,9 @@ export function heroSection() {
             </div>
             ${videoMain()}
             <div class="hero__floats">
-              ${heroFloat('floatA', 'clock', 'a', .95)}
-              ${heroFloat('floatB', 'shield', 'b', -.8)}
-              ${heroFloat('floatC', 'microscope', 'c', 1.05)}
+              ${heroFloat('floatA', 'clock', 'a')}
+              ${heroFloat('floatB', 'shield', 'b')}
+              ${heroFloat('floatC', 'microscope', 'c')}
             </div>
           </div>
           ${videoThumbs()}
@@ -169,9 +172,6 @@ export function heroSection() {
    ============================================================ */
 
 let videoCleanup = null;
-
-const reducedMotion = () =>
-  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Пользователь просит экономить трафик (Save-Data) или сеть совсем медленная. */
 const saveData = () => {
@@ -220,7 +220,7 @@ export function initHeroVideo(root = document) {
   /* Save-Data и prefers-reduced-motion: сами ничего не качаем и не играем —
      остаётся постер. Кнопка Play и миниатюры по-прежнему работают. */
   const dataSaver = saveData();
-  let wantPlay = !reducedMotion() && !dataSaver;
+  let wantPlay = !prefersReducedMotion() && !dataSaver;
   let primed = false;          /* ролики уже подключены к <video> */
   let inView = !('IntersectionObserver' in window);
   let disposed = false;
@@ -253,7 +253,7 @@ export function initHeroVideo(root = document) {
     busy = true;
 
     attach(next, clip, { preload: 'auto' });
-    if (clip.poster) next.setAttribute('poster', clip.poster); else next.removeAttribute('poster');
+    if (clip.poster) next.setAttribute('poster', assetUrl(clip.poster)); else next.removeAttribute('poster');
     next.currentTime = 0;
     next.load();
 
@@ -286,7 +286,7 @@ export function initHeroVideo(root = document) {
       later(() => {
         const hadFile = v.hasAttribute('src');
         v.dataset.clip = String(order[i + 1]);
-        if (clip.poster) v.setAttribute('poster', clip.poster); else v.removeAttribute('poster');
+        if (clip.poster) v.setAttribute('poster', assetUrl(clip.poster)); else v.removeAttribute('poster');
         if (thumbNeedsFile(clip, hadFile)) { attach(v, clip, { small: true }); v.load(); }
         else if (hadFile) { v.removeAttribute('src'); v.load(); }
         btnEl.classList.remove('is-swapping');
@@ -348,7 +348,7 @@ export function initHeroVideo(root = document) {
 
   /* Наведение оживляет миниатюру — но только там, где есть настоящий курсор */
   const hoverable = typeof window.matchMedia === 'function'
-    && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion();
+    && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion();
   const hoverIn = (e) => {
     const v = e.currentTarget.querySelector('video');
     if (!v) return;

@@ -8,7 +8,6 @@ export default function contactsPage() {
   return pageHero({
     title: t('contacts.title'),
     lead: t('contacts.lead'),
-    crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.contacts') }],
     meta: `${liveChip(t('common.open24'))}${chip('phone', CLINIC.phone)}${chip('pin', t('common.branchesCities'))}`
   }) + `
   <section class="section">
@@ -23,7 +22,7 @@ export default function contactsPage() {
           ${mapBlock()}
 
           <div class="card mt-4" data-reveal="up">
-            <h3>${esc(t('contacts.formTitle'))}</h3>
+            <h2 class="h3">${esc(t('contacts.formTitle'))}</h2>
             <p class="muted mt-2 small">${esc(t('contacts.formLead'))}</p>
             <div class="mt-3 row">
               ${bookBtn({ label: t('contacts.formTitle') })}

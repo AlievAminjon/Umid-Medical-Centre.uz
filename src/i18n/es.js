@@ -11,12 +11,12 @@ export default {
     addressFull2: 'Calle Bahauddin Naqshband 266, ciudad de Bujará',
     branchMain: 'Sede principal', branch2: 'Sede de Bujará', branchesCities: 'Sedes en Kogon y Bujará',
     hours: '24/7 — las 24 horas, todos los días', hoursShort: '24/7',
-    book: 'Reservar', bookLong: 'Pedir cita', bookConsult: 'Pedir una consulta',
-    call: 'Llamar', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Escríbenos',
+    book: 'Reservar', bookLong: 'Pedir cita',
+    call: 'Llamar', telegram: 'Telegram', whatsapp: 'WhatsApp',
     play: 'Reproducir vídeo', pause: 'Pausa',
-    more: 'Saber más', all: 'Ver todo', back: 'Atrás', menu: 'Menú', close: 'Cerrar',
-    language: 'Idioma', chooseLanguage: 'Elige tu idioma', phone: 'Teléfono', address: 'Dirección', schedule: 'Horario',
-    soon: 'En preparación', open24: 'Abierto ahora', askPrice: 'Consultar el precio', toTop: 'Volver arriba'
+    more: 'Saber más', all: 'Ver todo', menu: 'Menú', close: 'Cerrar',
+    language: 'Idioma', chooseLanguage: 'Elige tu idioma',
+    soon: 'En preparación', open24: 'Abierto ahora', askPrice: 'Consultar el precio', toTop: 'Volver arriba', skip: 'Ir al contenido'
   },
 
   nav: {
@@ -40,8 +40,7 @@ export default {
       floatA: { b: 'Las 24 horas', s: 'Abierto 24 horas, 7 días a la semana' },
       floatB: { b: 'Un plan claro', s: 'El coste se acuerda antes del tratamiento' },
       floatC: { b: 'Esterilidad', s: 'Control en cada etapa de la visita' },
-      videoLabel: 'Vídeo de la clínica',
-      scroll: 'Desplázate'
+      videoLabel: 'Vídeo de la clínica'
     },
     services: {
       eyebrow: 'Especialidades',
@@ -302,7 +301,6 @@ export default {
     all: 'Todas las categorías',
     empty: 'No hemos encontrado nada con esa búsqueda. Prueba otra palabra o escríbenos y te ayudamos.',
     note: 'El coste final del tratamiento se determina tras la exploración, el diagnóstico y la elaboración de un plan de tratamiento individual.',
-    pending: 'Lista de precios en preparación',
     pendingText: 'La clínica está confirmando los precios actuales y aparecerán aquí. Mientras tanto, puedes consultar cualquier tratamiento en recepción: respondemos por mensajería o teléfono.',
     ask: 'Consultar precio',
     categories: {
@@ -321,7 +319,6 @@ export default {
     title: 'Doctores',
     lead: 'En odontología muchas veces se elige tanto al profesional como a la clínica. Aquí están nuestros especialistas: su experiencia, formación e idiomas.',
     placeholderName: 'Especialista de la clínica',
-    placeholderTitle: 'Ficha en preparación',
     placeholderLead: 'Nombre, especialidad, experiencia, formación y áreas de trabajo aparecerán cuando la clínica los confirme y se realice la sesión de fotos con un estilo común.',
     specialtyLabel: 'Especialidad',
     card: { experience: 'Experiencia', education: 'Formación', langs: 'Idiomas', focus: 'Áreas de trabajo', book: 'Pedir cita con el doctor' },
@@ -365,7 +362,6 @@ export default {
       { t: 'Equipo', d: 'Doctores y recepción' }
     ],
     techTitle: 'Tecnología y equipamiento',
-    techLead: 'La lista de equipamiento la confirmará la clínica. Solo indicamos lo que realmente está en el gabinete.',
     techNote: 'Esta sección está preparada para datos reales: equipos, fabricantes y su uso aparecerán tras la confirmación.'
   },
 
@@ -436,7 +432,7 @@ export default {
   contacts: {
     title: 'Contacto',
     lead: 'La clínica abre las 24 horas. Llámanos, escríbenos o deja una solicitud: recepción te ayudará a encontrar una hora cómoda.',
-    labels: { address: 'Dirección', phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', landmarks: 'Cómo llegar', form: 'Formulario de cita', socials: 'Redes sociales' },
+    labels: { phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', socials: 'Redes sociales' },
     landmarksTitle: 'Referencias y aparcamiento',
     landmarksText: 'La clínica añadirá una descripción detallada de la entrada, el aparcamiento y la parada más cercana. Si no encuentras la entrada, llámanos y te guiamos.',
     mapNote: 'El punto exacto de la sede principal aparecerá en el mapa cuando la clínica confirme sus coordenadas. Mientras tanto puedes abrir su dirección en tu servicio de mapas preferido.',
@@ -480,8 +476,7 @@ export default {
     contactsTitle: 'Contacto',
     docsTitle: 'Documentos',
     rights: 'Todos los derechos reservados.',
-    disclaimer: 'La información de este sitio es orientativa y no constituye una oferta pública ni una recomendación médica. La necesidad y el alcance del tratamiento los determina el doctor tras una exploración presencial. Existen contraindicaciones; es necesaria la consulta con un especialista.',
-    langTitle: 'Idioma del sitio'
+    disclaimer: 'La información de este sitio es orientativa y no constituye una oferta pública ni una recomendación médica. La necesidad y el alcance del tratamiento los determina el doctor tras una exploración presencial. Existen contraindicaciones; es necesaria la consulta con un especialista.'
   },
 
   notFound: {

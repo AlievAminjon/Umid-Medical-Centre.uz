@@ -5,7 +5,7 @@
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t, tl, href } from '../lib/core.js';
-import { btn, frame, note, maskLines } from '../components/ui.js';
+import { btn, frame, note, maskLine } from '../components/ui.js';
 
 export function technologySection() {
   const items = tl('home.tech.items');
@@ -17,7 +17,7 @@ export function technologySection() {
 
         <div class="tech__visual" data-reveal="clip">
           ${frame('equipment', { ratio: '4/4.6', tint: true, tag: 'equipment', title: t('about.techTitle'), hint: t('about.galleryLead') })}
-          <div class="tech__badge parallax" style="--depth:.8">
+          <div class="tech__badge parallax">
             <span class="icon-tile icon-tile--glass icon-tile--sm">${icon('scan')}</span>
             <span>
               <b>${esc(t('home.tech.badge.b'))}</b>
@@ -28,7 +28,7 @@ export function technologySection() {
 
         <div>
           <div class="eyebrow" data-reveal="fade">${esc(t('home.tech.eyebrow'))}</div>
-          <h2 data-reveal="fade">${maskLines([esc(t('home.tech.title'))])}</h2>
+          <h2 data-reveal="fade">${maskLine(esc(t('home.tech.title')))}</h2>
           <p class="lead mt-3" data-reveal="up" data-reveal-delay="3">${esc(t('home.tech.lead'))}</p>
 
           <div class="tech__list" data-stagger="90">

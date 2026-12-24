@@ -24,10 +24,9 @@ export function whySection() {
     <div class="container container--wide">
       ${secHead({
         eyebrow: t('home.why.eyebrow'),
-        titleLines: [esc(t('home.why.title'))],
+        title: t('home.why.title'),
         lead: t('home.why.lead'),
-        center: true,
-        cls: 'mx-auto'
+        center: true
       })}
 
       <div class="why">
@@ -35,7 +34,7 @@ export function whySection() {
           ${left.map((v, i) => whyItem(v, i)).join('')}
         </div>
         ${orbit('tooth')}
-        <div class="why__col why__col--r" data-stagger="110" data-stagger-from="140">
+        <div class="why__col" data-stagger="110" data-stagger-from="140">
           ${right.map((v, i) => whyItem(v, i + 3)).join('')}
         </div>
       </div>

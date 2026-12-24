@@ -11,12 +11,12 @@ export default {
     addressFull2: '266 rue Bahauddin Naqshband, ville de Boukhara',
     branchMain: 'Cabinet principal', branch2: 'Cabinet de Boukhara', branchesCities: 'Cabinets à Kogon et à Boukhara',
     hours: '24h/24 et 7j/7, sans jour de fermeture', hoursShort: '24/7',
-    book: 'Rendez-vous', bookLong: 'Prendre rendez-vous', bookConsult: 'Prendre une consultation',
-    call: 'Appeler', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Nous écrire',
+    book: 'Rendez-vous', bookLong: 'Prendre rendez-vous',
+    call: 'Appeler', telegram: 'Telegram', whatsapp: 'WhatsApp',
     play: 'Lire la vidéo', pause: 'Pause',
-    more: 'En savoir plus', all: 'Tout voir', back: 'Retour', menu: 'Menu', close: 'Fermer',
-    language: 'Langue', chooseLanguage: 'Choisissez votre langue', phone: 'Téléphone', address: 'Adresse', schedule: 'Horaires',
-    soon: 'En préparation', open24: 'Ouvert maintenant', askPrice: 'Demander le tarif', toTop: 'Haut de page'
+    more: 'En savoir plus', all: 'Tout voir', menu: 'Menu', close: 'Fermer',
+    language: 'Langue', chooseLanguage: 'Choisissez votre langue',
+    soon: 'En préparation', open24: 'Ouvert maintenant', askPrice: 'Demander le tarif', toTop: 'Haut de page', skip: 'Aller au contenu'
   },
 
   nav: {
@@ -40,8 +40,7 @@ export default {
       floatA: { b: '24 heures sur 24', s: 'Ouvert 24h/24, 7 jours sur 7' },
       floatB: { b: 'Un plan clair', s: 'Le coût est convenu avant les soins' },
       floatC: { b: 'Stérilité', s: 'Un contrôle à chaque étape de la visite' },
-      videoLabel: 'Vidéo de la clinique',
-      scroll: 'Faites défiler'
+      videoLabel: 'Vidéo de la clinique'
     },
     services: {
       eyebrow: 'Nos domaines',
@@ -302,7 +301,6 @@ export default {
     all: 'Toutes les catégories',
     empty: 'Aucun résultat pour cette recherche. Essayez un autre mot ou écrivez-nous, nous vous renseignerons.',
     note: 'Le coût final du traitement est déterminé après l’examen, le diagnostic et l’élaboration d’un plan de traitement individuel.',
-    pending: 'Liste des tarifs en préparation',
     pendingText: 'Les tarifs en vigueur sont en cours de validation par la clinique et apparaîtront ici. En attendant, le secrétariat vous renseigne sur n’importe quel acte, par messagerie ou par téléphone.',
     ask: 'Demander le tarif',
     categories: {
@@ -321,7 +319,6 @@ export default {
     title: 'Praticiens',
     lead: 'En dentisterie, on choisit souvent autant un praticien qu’une clinique. Découvrez nos spécialistes : expérience, formation et langues parlées.',
     placeholderName: 'Spécialiste de la clinique',
-    placeholderTitle: 'Fiche en préparation',
     placeholderLead: 'Nom, spécialité, expérience, formation et domaines d’intervention seront publiés après validation par la clinique et une séance photo dans un style commun.',
     specialtyLabel: 'Domaine',
     card: { experience: 'Expérience', education: 'Formation', langs: 'Langues', focus: 'Domaines d’intervention', book: 'Prendre rendez-vous' },
@@ -365,7 +362,6 @@ export default {
       { t: 'L’équipe', d: 'Praticiens et secrétariat' }
     ],
     techTitle: 'Technologies et équipement',
-    techLead: 'La liste de l’équipement sera confirmée par la clinique. Nous n’indiquons que ce qui est réellement présent au cabinet.',
     techNote: 'Cette rubrique est préparée pour des données réelles : équipements, fabricants et usages apparaîtront après validation.'
   },
 
@@ -436,7 +432,7 @@ export default {
   contacts: {
     title: 'Contact',
     lead: 'La clinique est ouverte 24h/24. Appelez, écrivez-nous ou laissez une demande : le secrétariat vous aidera à trouver un créneau.',
-    labels: { address: 'Adresse', phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', landmarks: 'Comment venir', form: 'Formulaire de rendez-vous', socials: 'Réseaux sociaux' },
+    labels: { phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', socials: 'Réseaux sociaux' },
     landmarksTitle: 'Repères et stationnement',
     landmarksText: 'Une description détaillée de l’entrée, du stationnement et de l’arrêt le plus proche sera ajoutée par la clinique. Si vous ne trouvez pas l’entrée, appelez-nous : le secrétariat vous guidera.',
     mapNote: 'Le point exact du cabinet principal apparaîtra sur la carte dès que la clinique aura confirmé ses coordonnées. En attendant, vous pouvez ouvrir son adresse dans le service de cartographie de votre choix.',
@@ -480,8 +476,7 @@ export default {
     contactsTitle: 'Contact',
     docsTitle: 'Documents',
     rights: 'Tous droits réservés.',
-    disclaimer: 'Les informations de ce site sont fournies à titre indicatif et ne constituent ni une offre publique ni un avis médical. La nécessité et l’étendue des soins sont déterminées par le praticien après un examen en présentiel. Il existe des contre-indications ; une consultation spécialisée est nécessaire.',
-    langTitle: 'Langue du site'
+    disclaimer: 'Les informations de ce site sont fournies à titre indicatif et ne constituent ni une offre publique ni un avis médical. La nécessité et l’étendue des soins sont déterminées par le praticien après un examen en présentiel. Il existe des contre-indications ; une consultation spécialisée est nécessaire.'
   },
 
   notFound: {

@@ -1,12 +1,20 @@
 /* ============================================================
    Сборка сайта: src/ + content/site.json → dist/
    ------------------------------------------------------------
-     dist/index.html          сайт: стили, скрипты и логотипы внутри
-     dist/assets/photos/      фото (WebP 1600 и 800 px, хеш в имени)
-     dist/assets/videos/      ролики первого экрана (хеш в имени)
-     dist/assets/docs/        документы для пациентов (хеш в имени)
+     dist/<язык>/<страница>/index.html   готовый HTML каждой страницы
+     dist/404.html            страница «не найдено»
+     dist/assets/css, js      стили и скрипт: сжатые, хеш в имени
+     dist/assets/img, fonts   логотипы и шрифты
+     dist/assets/photos/      фото (WebP 1600 и 800 px)
+     dist/assets/videos/      ролики первого экрана и их постеры
+     dist/assets/docs/        документы для пациентов
      dist/robots.txt, dist/sitemap.xml, dist/version.json
      dist/admin/              админка (/admin)
+
+   Страницы рисует тот же код, что и в браузере (src/pages, src/sections,
+   src/components), — поэтому готовый HTML совпадает с тем, что видит
+   посетитель, а новая страница, врач или услуга сами получают файл,
+   canonical и место в sitemap.xml.
 
    На Vercel сборка запускается сама при каждом изменении в main —
    в том числе после публикации из админки. Локально: npm run build.
@@ -14,19 +22,21 @@
    сайт не соберётся, и на Vercel останется предыдущая версия.
    ============================================================ */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync, statSync, unlinkSync, rmSync } from 'node:fs';
-import { join, dirname, sep, resolve, relative } from 'node:path';
+import { join, dirname, basename, extname, sep, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
-/* Маршруты и адреса берём из тех же модулей, что и сайт: sitemap.xml
-   совпадает с canonical/hreflang по построению. */
-import { LANGS as LANG_LIST, DEFAULT_LANG, SITE_URL, SERVICES, DOCTORS } from './src/data/clinic.js';
-import { PAGES, routePath } from './src/lib/core.js';
-import { validateContent, normalizePhone } from './src/data/validate.js';
+import * as esbuild from 'esbuild';
+import { LANGS as LANG_LIST, DEFAULT_LANG, SITE_URL, SERVICES, DOCTORS, applyContent } from './src/data/clinic.js';
+import { PAGES, routePath, setPathMode, state, i18n, esc, langMeta, assetUrl } from './src/lib/core.js';
+import { seoFor, headTags } from './src/lib/seo.js';
+import { SHELL, renderView } from './src/pages/index.js';
+import { DICT } from './src/i18n/index.js';
+import { DICT_FILES, LOGO, PHOTO_FILES, DOC_FILES, VIDEOS } from './src/lib/assets.js';
+import { validateContent } from './src/data/validate.js';
 import {
   PHOTO_SLOTS, DOCUMENT_LIST, MEDIA_DIRS, SERVICE_SLUGS, PRICE_CATEGORIES, REVIEW_SOURCE_IDS, DOCTOR_LANG_CODES
 } from './src/data/schema.js';
-import ru from './src/i18n/ru.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -54,88 +64,7 @@ if (!checked.ok) {
   process.exit(1);
 }
 const CONTENT = checked.value;
-
-/** JSON для вставки внутрь <script>: «</script>» в тексте отзыва не должен закрыть тег */
-const inlineJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-
-/* ---- Порядок модулей (зависимости идут первыми) ---- */
-const STYLES = [
-  'src/styles/01-tokens.css',
-  'src/styles/02-motion.css',
-  'src/styles/03-shell.css',
-  'src/styles/04-sections.css',
-  'src/styles/05-forms.css',
-  'src/styles/06-mobile.css'
-];
-
-const LOCALES = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
-
-const MODULES = [
-  'src/lib/assets.js',
-  'src/data/schema.js',
-  'src/data/clinic.js',
-  ...LOCALES.map((l) => `src/i18n/${l}.js`),
-  'src/i18n/index.js',
-  'src/lib/icons.js',
-  'src/lib/core.js',
-  'src/lib/content.js',
-  'src/lib/preview.js',
-  'src/lib/attribution.js',
-  'src/lib/motion.js',
-  'src/components/ui.js',
-  'src/components/layout.js',
-  'src/components/booking.js',
-  /* Секции — независимые блоки, из которых собираются страницы */
-  'src/sections/hero.js',
-  'src/sections/about-band.js',
-  'src/sections/services-grid.js',
-  'src/sections/technology.js',
-  'src/sections/why.js',
-  'src/sections/process.js',
-  'src/sections/prices-teaser.js',
-  'src/sections/doctors-stage.js',
-  'src/sections/reviews-strip.js',
-  'src/sections/booking-panel.js',
-  'src/sections/contacts-panel.js',
-  /* Страницы */
-  'src/pages/home.js',
-  'src/pages/about.js',
-  'src/pages/services.js',
-  'src/pages/prices.js',
-  'src/pages/doctors.js',
-  'src/pages/reviews.js',
-  'src/pages/patients.js',
-  'src/pages/contacts.js',
-  'src/pages/legal.js',
-  'src/app.js'
-];
-
-/* ---- Превращаем ES-модуль в кусок общего скоупа ---- */
-function strip(src, file) {
-  let s = src;
-  /* import X from '…/site.json' with { type: 'json' } → const X = {…проверенные данные…} */
-  s = s.replace(/^import\s+([A-Za-z_$][\w$]*)\s+from\s+['"]([^'"]+\.json)['"]\s+with\s*\{\s*type:\s*['"]json['"]\s*\};?[ \t]*$/gm, (_, name, rel) => {
-    const path = posix(relative(root, resolve(root, dirname(file), rel)));
-    const data = path === CONTENT_FILE ? CONTENT : JSON.parse(read(path));
-    return `const ${name} = ${inlineJson(data)};`;
-  });
-  s = s.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '');
-  s = s.replace(/^import\s+['"][^'"]+['"];?[ \t]*$/gm, '');
-  s = s.replace(/^export\s*\{[^}]*\}\s*;?[ \t]*$/gm, '');
-
-  const loc = file.match(/src\/i18n\/(\w{2})\.js$/);
-  if (loc) s = s.replace(/export\s+default\s*\{/, `const ${loc[1]} = {`);
-
-  s = s.replace(/^export\s+default\s+(function|class)\s+/gm, '$1 ');
-  s = s.replace(/^export\s+default\s+([A-Za-z_$][\w$]*)\s*;?[ \t]*$/gm, '');
-  s = s.replace(/^export\s+(const|let|var|function|class|async)\s+/gm, '$1 ');
-  return `\n/* ==== ${file} ==== */\n${s.trim()}\n`;
-}
-
-/* ---- Логотипы в base64: нужны на первом экране сразу ---- */
-const dataUri = (p) => `data:image/png;base64,${readFileSync(join(root, p)).toString('base64')}`;
-const LOGO_MARK = dataUri('src/assets/logo-mark.png');
-const LOGO_FULL = dataUri('src/assets/logo-full.png');
+applyContent(CONTENT);
 
 /* sharp — только для сборки. Если его нет, картинки лягут как есть. */
 let sharp = null;
@@ -185,8 +114,6 @@ function syncDir(rel, files, isOurs) {
 /* ============================================================
    2. Фотографии: src/assets/photos/<слот>.* и …/photos/doctors/<slug>.*
    → assets/photos/<имя>.<хеш>.webp (1600 px) и …-800.webp (800 px).
-   Раньше фото встраивались в HTML; с админкой их стало много, и
-   отдельные файлы с ленивой загрузкой и srcset сильно легче.
    ============================================================ */
 const PHOTO_OUT = 'assets/photos';
 const PHOTO_RE = /\.(webp|jpe?g|png|avif)$/i;
@@ -305,11 +232,9 @@ function collectDocs() {
 
 /* ============================================================
    4. Видео клиники: src/assets/videos/*.mp4 → assets/videos/ рядом с HTML.
-   Ролики намеренно НЕ кодируются в base64 — иначе один HTML-файл
-   вырос бы на десятки мегабайт и перестал открываться. В бандл
-   попадает только манифест: путь assets/videos/<файл> и постер.
-   На сайте путь превращается в /assets/videos/… (от корня), а при
-   открытии файла с диска остаётся относительным — см. assetUrl().
+   Страницы и скрипт получают манифест: путь assets/videos/<файл> и
+   постер. На сайте путь превращается в /assets/videos/… (от корня), а
+   при открытии файла с диска остаётся относительным — см. assetUrl().
 
    video-1.mobile.mp4 рядом с video-1.mp4 — облегчённая версия того же
    ролика для телефонов и миниатюр. Отдельным роликом она не считается.
@@ -327,8 +252,7 @@ const VIDEO_MIME = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/w
 const POSTER_MAX_WIDTH = 900;
 const VIDEO_WARN_SIZE = 8 * 1024 * 1024;
 
-/** Кадр-постер рядом с роликом: video-1.mp4 → video-1.jpg. Встраивается в HTML
- *  (нужен сразу) и кладётся файлом — его показывает админка. */
+/** Кадр-постер рядом с роликом: video-1.jpg → assets/videos/video-1.<хеш>.poster.webp */
 async function posterFor(dir, files, key) {
   const file = files.find((f) => POSTER_EXT.test(f) && f.replace(POSTER_EXT, '') === key);
   if (!file) return null;
@@ -337,10 +261,8 @@ async function posterFor(dir, files, key) {
   const out = sharp
     ? await sharp(raw).rotate().resize({ width: POSTER_MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer()
     : raw;
-  const type = sharp ? 'image/webp' : (MIME[ext] || 'image/jpeg');
   const name = `${key}.${hash8(raw)}.poster${sharp ? '.webp' : ext}`;
   return {
-    uri: `data:${type};base64,${out.toString('base64')}`,
     file: { name, buffer: out, size: out.length },
     source: `${VIDEO_DIR}/${file}`,
     sha: gitBlobSha(raw)
@@ -383,7 +305,7 @@ async function collectVideos() {
       copies: [[file, out], ...(mobileFile ? [[mobileFile, mobileOut]] : [])],
       src: `${VIDEO_OUT}/${out}`,
       type: VIDEO_MIME[ext] || 'video/mp4',
-      poster: poster ? poster.uri : null,
+      poster: poster ? `${VIDEO_OUT}/${poster.file.name}` : null,
       mobile: mobileOut ? `${VIDEO_OUT}/${mobileOut}` : null
     });
     report.push(`  video ${key}: ${kb(size)}${heavy(size)}`);
@@ -397,19 +319,155 @@ async function collectVideos() {
 }
 
 /* ============================================================
-   5. robots.txt и sitemap.xml: все страницы × 6 языков, у каждого
+   5. Стили, скрипты, логотипы, шрифты → assets/{css,js,img,fonts}
+   В имени файла — хеш содержимого: браузер хранит файл год, а после
+   изменения сайта у него новое имя, и посетитель сразу видит новое.
+   ============================================================ */
+const emitted = { css: [], js: [], img: [], fonts: [] };
+
+/** Ставит файл в очередь на запись, возвращает путь: assets/js/main.3f9a1c2e.js */
+function emit(dir, file, content) {
+  const buffer = Buffer.from(content);
+  const ext = extname(file);
+  const name = `${basename(file, ext)}.${hash8(buffer)}${ext}`;
+  if (!emitted[dir].some((f) => f.name === name)) emitted[dir].push({ name, buffer, size: buffer.length });
+  return `assets/${dir}/${name}`;
+}
+const emitFile = (dir, file) => emit(dir, file, readFileSync(join(root, file)));
+
+/** Сборка для браузеров не старше этих: более новый синтаксис esbuild перепишет */
+const BROWSERS = ['chrome87', 'edge88', 'firefox78', 'safari14.1'];
+const MINIFY = { minify: true, charset: 'utf8', legalComments: 'none' };
+
+/** Картинки и шрифты из стилей: url(…) → файл с хешем рядом, в assets/ */
+const cssFiles = {
+  name: 'css-files',
+  setup: (b) => b.onResolve({ filter: /\.(png|woff2)$/ }, ({ path, resolveDir }) => {
+    const file = resolve(resolveDir, path);
+    const dir = extname(file) === '.png' ? 'img' : 'fonts';
+    return { path: `../${dir}/${basename(emit(dir, file, readFileSync(file)))}`, external: true };
+  })
+};
+
+/** В браузер вместо пустых манифестов и всех словарей идут:
+ *  пути к готовым файлам, проверенные данные и общий объект для словарей. */
+const siteData = {
+  name: 'site-data',
+  setup(b) {
+    const js = (values) => Object.entries(values).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};`).join('\n');
+    b.onLoad({ filter: /src\/lib\/assets\.js$/ }, () => ({ contents: js({ DICT_FILES, LOGO, PHOTO_FILES, DOC_FILES, VIDEOS }) }));
+    b.onLoad({ filter: /src\/i18n\/index\.js$/ }, () => ({ contents: 'export const DICT = window.UMID_DICT || (window.UMID_DICT = {});' }));
+    b.onLoad({ filter: /content\/site\.json$/ }, () => ({ contents: JSON.stringify(CONTENT), loader: 'json' }));
+  }
+};
+
+async function bundle(entry, options) {
+  const { outputFiles } = await esbuild.build({ ...MINIFY, entryPoints: [join(root, entry)], bundle: true, write: false, ...options });
+  return outputFiles[0].text;
+}
+
+/** Собирает файлы и возвращает пути, которые нужны каждой странице */
+async function buildAssets({ photos, docs, videos }) {
+  LOGO.mark = emitFile('img', 'src/assets/img/logo-mark.png');
+  LOGO.full = emitFile('img', 'src/assets/img/logo-full.png');
+  Object.assign(PHOTO_FILES, photos.manifest);
+  Object.assign(DOC_FILES, docs.manifest);
+  VIDEOS.push(...videos.list.map(({ key, src, mobile, type, poster }) => ({ key, src, mobile, type, poster })));
+
+  for (const { code } of LANG_LIST) {
+    const { code: js } = await esbuild.transform(`(window.UMID_DICT = window.UMID_DICT || {}).${code} = ${JSON.stringify(DICT[code])};`, { ...MINIFY, target: BROWSERS });
+    DICT_FILES[code] = emit('js', `${code}.js`, js);
+  }
+  return {
+    css: emit('css', 'main.css', await bundle('src/styles/main.css', { plugins: [cssFiles] })),
+    noscriptCss: emit('css', 'noscript.css', await bundle('src/styles/noscript.css', {})),
+    js: emit('js', 'main.js', await bundle('src/app.js', { format: 'iife', target: BROWSERS, plugins: [siteData] }))
+  };
+}
+
+/* ============================================================
+   6. Страницы: шаблон src/index.template.html + код из src/pages.
+   Весь текст, ссылки, заголовки, canonical и разметка Schema.org
+   оказываются в HTML сразу — их видно без JavaScript.
+   ============================================================ */
+const TEMPLATE = read('src/index.template.html').replace(/<!--[\s\S]*?-->\n?/g, '');
+
+/**
+ * Готовый HTML страницы. path — адрес, на котором её откроют: по нему скрипт
+ * узнаёт, что рисовать страницу заново не нужно (adoptPage в src/app.js).
+ */
+function renderPage(lang, route, files, path = '') {
+  state.lang = lang;
+  state.route = route;
+  const parts = {
+    lang: langMeta(lang).htmlLang,
+    title: esc(seoFor(route).title),
+    head: headTags(route).join('\n'),
+    icon: assetUrl(LOGO.mark),
+    css: assetUrl(files.css),
+    noscriptCss: assetUrl(files.noscriptCss),
+    dict: assetUrl(DICT_FILES[lang]),
+    js: assetUrl(files.js),
+    path,
+    year: new Date().getFullYear(),
+    view: renderView(route)
+  };
+  return TEMPLATE
+    .replace(/\{\{(\.?[\w-]+)\}\}/g, (_, key) => (key.startsWith('.') ? SHELL[key](route) : parts[key]))
+    /* Отступы шаблонов в готовом HTML не нужны: между тегами остаётся перенос строки */
+    .replace(/>\s*\n\s*</g, '>\n<');
+}
+
+/** Все страницы сайта — список для HTML-файлов и sitemap.xml */
+const siteRoutes = () => [
+  ...PAGES.map((page) => ({ page, slug: null })),
+  ...SERVICES.map((s) => ({ page: 'services', slug: s.slug })),
+  ...DOCTORS.map((d) => ({ page: 'doctors', slug: d.slug }))
+];
+
+function buildPages(files) {
+  /* Пропущенный перевод оставил бы на странице пустое место */
+  const missing = new Set();
+  i18n.onMissing = (key, lang) => missing.add(`${lang}: ${key}`);
+  let count = 0, bytes = 0;
+  const save = (file, html) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), html, 'utf8');
+    count++; bytes += Buffer.byteLength(html);
+  };
+
+  setPathMode(true);
+  for (const { code } of LANG_LIST) {
+    rmSync(join(root, 'dist', code), { recursive: true, force: true });
+    for (const route of siteRoutes()) {
+      const path = routePath(code, route.page, route.slug);
+      save(`dist${path}/index.html`, renderPage(code, route, files, path));
+    }
+  }
+  save('dist/404.html', renderPage(DEFAULT_LANG, { page: '404', slug: null }, files));
+  /* С адреса «/» сервер сразу отправляет на /ru или другой язык (redirects в vercel.json) */
+  save('dist/index.html', renderPage(DEFAULT_LANG, { page: 'home', slug: null }, files));
+
+  /* Копия для открытия с диска: ссылки через # и пути к файлам относительно HTML */
+  if (OUT_ROOTS.includes('.')) {
+    setPathMode(false);
+    writeFileSync(join(root, 'index.html'), renderPage(DEFAULT_LANG, { page: 'home', slug: null }, files), 'utf8');
+    setPathMode(true);
+  }
+  if (missing.size) {
+    console.error('✖ Нет переводов, сборка остановлена:');
+    missing.forEach((m) => console.error('  - ' + m));
+    process.exit(1);
+  }
+  return `  страницы: ${count} (${siteRoutes().length} × ${LANG_LIST.length} языков, 404 и корень), в среднем ${kb(bytes / count)}`;
+}
+
+/* ============================================================
+   7. robots.txt и sitemap.xml: все страницы × 6 языков, у каждого
    адреса — альтернативы hreflang (как в <head> на сайте).
    Адреса строит routePath() из src/lib/core.js — тот же, что
    для canonical, поэтому расхождений быть не может.
    ============================================================ */
-function siteRoutes() {
-  return [
-    ...PAGES.map((page) => ({ page, slug: null })),
-    ...SERVICES.map((s) => ({ page: 'services', slug: s.slug })),
-    ...DOCTORS.map((d) => ({ page: 'doctors', slug: d.slug }))
-  ];
-}
-
 const xmlEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 
 function buildSitemap() {
@@ -456,7 +514,7 @@ function currentCommit() {
 }
 
 /* ============================================================
-   6. Админка: src/admin → dist/admin, плюс общий код проверки данных
+   8. Админка: src/admin → dist/admin, плюс общий код проверки данных
    и подписи на русском из словаря (названия услуг, позиций прайса…)
    ============================================================ */
 const ADMIN_SRC = 'src/admin';
@@ -481,6 +539,7 @@ function buildAdmin(published, commit) {
   copyFileSync(join(root, 'src/data/schema.js'), join(out, 'js/shared/schema.js'));
   copyFileSync(join(root, 'src/data/validate.js'), join(out, 'js/shared/validate.js'));
 
+  const { ru } = DICT;
   let dn = null;
   try { dn = new Intl.DisplayNames(['ru'], { type: 'language' }); } catch { /* без ICU */ }
   const labels = {
@@ -508,53 +567,15 @@ function buildAdmin(published, commit) {
 /* ============================================================
    Сборка
    ============================================================ */
+mkdirSync(join(root, 'dist'), { recursive: true });
 const photos = await collectPhotos();
 const docs = collectDocs();
 const videos = await collectVideos();
-const videoEntries = videos.list
-  .map((v) => `{key:${JSON.stringify(v.key)},src:${JSON.stringify(v.src)},mobile:${JSON.stringify(v.mobile)},type:${JSON.stringify(v.type)},poster:${JSON.stringify(v.poster)}}`)
-  .join(',');
-const photoEntries = Object.entries(photos.manifest).map(([k, v]) => `${JSON.stringify(k)}:${inlineJson(v)}`).join(',');
-const docEntries = Object.entries(docs.manifest).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',');
-const css = STYLES.map((f) => `/* ${f} */\n${read(f)}`).join('\n');
-/* Модули склеиваются в одну функцию: одинаковое имя верхнего уровня в двух
-   модулях либо ломает весь бандл (const, let), либо молча подменяет чужую
-   функцию (function). Ловим это при сборке. */
-{
-  const owners = new Map();
-  for (const f of MODULES) {
-    for (const m of read(f).matchAll(/^(?:export\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
-      const prev = owners.get(m[1]);
-      if (prev && prev !== f) throw new Error(`Имя «${m[1]}» объявлено и в ${prev}, и в ${f}: в общем бандле они столкнутся — переименуйте одно из них`);
-      owners.set(m[1], f);
-    }
-  }
-}
-let js = MODULES.map((f) => strip(read(f), f)).join('\n');
-/* Важно: подстановки только через функцию-замену — иначе `$$` в коде
-   будет съеден правилами замены строк JavaScript. */
-js = js.replace("'__LOGO_MARK__'", () => JSON.stringify(LOGO_MARK))
-       .replace("'__LOGO_FULL__'", () => JSON.stringify(LOGO_FULL))
-       .replace('/* __PHOTO_FILES__ */', () => photoEntries)
-       .replace('/* __DOC_FILES__ */', () => docEntries)
-       .replace('/* __VIDEO_FILES__ */', () => videoEntries);
-
-const bundle = `/* UMID Medical Centre — production bundle */\n(function(){\n'use strict';\n${js}\n})();`;
-
-const phone = normalizePhone(CONTENT.contacts.phone);
-const phoneHref = 'tel:' + (phone.startsWith('+') ? '+' : '') + phone.replace(/\D/g, '');
-const htmlEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let html = read('src/index.template.html')
-  .replace('/*__STYLES__*/', () => css)
-  .replace('/*__APP__*/', () => bundle)
-  .replaceAll('__FAVICON__', () => LOGO_MARK)
-  .replaceAll('__PHONE_HREF__', () => htmlEsc(phoneHref))
-  .replaceAll('__PHONE__', () => htmlEsc(phone));
-
-mkdirSync(join(root, 'dist'), { recursive: true });
-for (const outRoot of OUT_ROOTS) writeFileSync(join(root, outRoot, 'index.html'), html, 'utf8');
-const videoLog = copyVideos(videos.list, OUT_ROOTS.map((r) => join(r, 'index.html')));
+const files = await buildAssets({ photos, docs, videos });
+const assetLog = Object.entries(emitted).flatMap(([dir, list]) => syncDir(`assets/${dir}`, list, () => true));
+const videoLog = copyVideos(videos.list, OUT_ROOTS);
 const posterLog = syncDir(VIDEO_OUT, videos.posters, (n) => /\.poster\.(webp|png|jpe?g|avif)$/i.test(n));
+const pageLog = buildPages(files);
 
 /* robots.txt, sitemap.xml и version.json нужны только на хостинге — кладём в dist/ */
 const sitemap = buildSitemap();
@@ -564,25 +585,25 @@ const commit = currentCommit();
 writeFileSync(join(root, 'dist/version.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }) + '\n');
 const adminLog = buildAdmin({ ...photos.published, ...docs.published, ...videos.published }, commit);
 
-console.log('Собрано:', kb(Buffer.byteLength(html)));
-console.log('  css:', kb(Buffer.byteLength(css)), '| js:', kb(Buffer.byteLength(bundle)), '| logos:', kb(LOGO_MARK.length + LOGO_FULL.length));
+const sizeOf = (path) => kb(emitted[path.split('/')[1]].find((f) => path.endsWith(f.name)).size);
+console.log(`Собрано: ${posix(join(root, 'dist'))}`);
+console.log(pageLog);
+console.log(`  css: ${sizeOf(files.css)} | js: ${sizeOf(files.js)} + словарь языка ${sizeOf(DICT_FILES[DEFAULT_LANG])}`);
 console.log(`  данные: ${CONTENT.doctors.length} врачей, ${CONTENT.reviews.length} отзывов, ${Object.keys(CONTENT.prices).length} цен`);
-[...photos.report, ...photos.log, ...docs.report, ...docs.log, ...videos.report, ...videoLog, ...posterLog, ...adminLog].forEach((l) => console.log(l));
-console.log(`  sitemap.xml: ${sitemap.count} адресов (${siteRoutes().length} страниц × ${LANG_LIST.length} языков)`);
+[...assetLog, ...photos.report, ...photos.log, ...docs.report, ...docs.log, ...videos.report, ...videoLog, ...posterLog, ...adminLog].forEach((l) => console.log(l));
+console.log(`  sitemap.xml: ${sitemap.count} адресов`);
 console.log(`  version.json: ${commit ? commit.slice(0, 7) : 'коммит неизвестен'}`);
-console.log('Обновлены файлы:');
-[...OUT_ROOTS.map((r) => join(r, 'index.html')), 'dist/robots.txt', 'dist/sitemap.xml', 'dist/version.json'].forEach((out) => console.log('  ' + posix(join(root, out))));
+if (OUT_ROOTS.includes('.')) console.log(`  для открытия с диска: ${posix(join(root, 'index.html'))}`);
 
 /* ---------------- Копирование роликов ---------------- */
 
 /** Копируем ролики рядом с каждой копией сайта — иначе они не проиграются.
  *  Ролики, которых больше нет в src/assets/videos, удаляются из копий. */
-function copyVideos(list, outputs) {
+function copyVideos(list, outRoots) {
   const done = [];
   const pairs = list.flatMap((v) => v.copies);
   const names = pairs.map(([, out]) => out);
-  const dirs = [...new Set(outputs.map((out) => join(dirname(resolve(root, out)), VIDEO_OUT)))];
-  for (const outDir of dirs) {
+  for (const outDir of outRoots.map((r) => join(root, r, VIDEO_OUT))) {
     if (!names.length && !existsSync(outDir)) continue;
     mkdirSync(outDir, { recursive: true });
     let copied = 0, removed = 0;

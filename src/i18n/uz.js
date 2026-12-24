@@ -11,12 +11,12 @@ export default {
     addressFull2: 'Bahouddin Naqshband ko‘chasi, 266, Buxoro shahri',
     branchMain: 'Asosiy filial', branch2: 'Buxorodagi filial', branchesCities: 'Kogon va Buxorodagi filiallar',
     hours: '24/7 — kecha-yu kunduz, dam olish kunlarisiz', hoursShort: '24/7',
-    book: 'Yozilish', bookLong: 'Qabulga yozilish', bookConsult: 'Konsultatsiyaga yozilish',
-    call: 'Qo‘ng‘iroq qilish', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Yozish',
+    book: 'Yozilish', bookLong: 'Qabulga yozilish',
+    call: 'Qo‘ng‘iroq qilish', telegram: 'Telegram', whatsapp: 'WhatsApp',
     play: 'Videoni ko‘rish', pause: 'Pauza',
-    more: 'Batafsil', all: 'Barchasini ko‘rish', back: 'Orqaga', menu: 'Menyu', close: 'Yopish',
-    language: 'Til', chooseLanguage: 'Tilni tanlang', phone: 'Telefon', address: 'Manzil', schedule: 'Ish vaqti',
-    soon: 'Tayyorlanmoqda', open24: 'Hozir ochiq', askPrice: 'Narxni so‘rash', toTop: 'Yuqoriga'
+    more: 'Batafsil', all: 'Barchasini ko‘rish', menu: 'Menyu', close: 'Yopish',
+    language: 'Til', chooseLanguage: 'Tilni tanlang',
+    soon: 'Tayyorlanmoqda', open24: 'Hozir ochiq', askPrice: 'Narxni so‘rash', toTop: 'Yuqoriga', skip: 'Asosiy matnga o‘tish'
   },
 
   nav: {
@@ -40,8 +40,7 @@ export default {
       floatA: { b: 'Kecha-yu kunduz', s: 'Haftaning 7 kuni, 24 soat qabul' },
       floatB: { b: 'Tushunarli reja', s: 'Narxni davolashdan oldin kelishamiz' },
       floatC: { b: 'Sterillik', s: 'Qabulning har bosqichida nazorat' },
-      videoLabel: 'Klinika haqida video',
-      scroll: 'Pastga suring'
+      videoLabel: 'Klinika haqida video'
     },
     services: {
       eyebrow: 'Yo‘nalishlar',
@@ -302,7 +301,6 @@ export default {
     all: 'Barcha toifalar',
     empty: 'Bu so‘rov bo‘yicha hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring yoki bizga yozing — aytib beramiz.',
     note: 'Davolashning yakuniy narxi ko‘rik, tashxis va yakka tartibdagi davolash rejasi tuzilgandan so‘ng belgilanadi.',
-    pending: 'Narxlar tayyorlanmoqda',
     pendingText: 'Amaldagi narxlar hozir klinika tomonidan kelishilmoqda va shu yerda paydo bo‘ladi. Hozircha har qanday xizmat narxini administratordan aniqlashtirish mumkin — messenjerda yoki telefon orqali javob beramiz.',
     ask: 'Narxni so‘rash',
     categories: {
@@ -321,7 +319,6 @@ export default {
     title: 'Shifokorlar',
     lead: 'Stomatologiyada ko‘pincha nafaqat klinika, balki aniq shifokor ham tanlanadi. Bu yerda — klinika mutaxassislari: ish staji, ma’lumoti va qabul tillari.',
     placeholderName: 'Klinika mutaxassisi',
-    placeholderTitle: 'Kartochka tayyorlanmoqda',
     placeholderLead: 'F.I.Sh., mutaxassisligi, ish staji, ma’lumoti va yo‘nalishlari klinika bilan kelishilgach hamda yagona uslubda suratga olingach paydo bo‘ladi.',
     specialtyLabel: 'Yo‘nalish',
     card: { experience: 'Ish staji', education: 'Ma’lumoti', langs: 'Qabul tillari', focus: 'Ish yo‘nalishlari', book: 'Shifokorga yozilish' },
@@ -365,7 +362,6 @@ export default {
       { t: 'Jamoa', d: 'Shifokorlar va administratorlar' }
     ],
     techTitle: 'Texnologiyalar va jihozlar',
-    techLead: 'Uskunalar ro‘yxati klinika tomonidan aniqlashtiriladi. Biz faqat kabinetda haqiqatan mavjud bo‘lgan narsani ko‘rsatamiz.',
     techNote: 'Bo‘lim haqiqiy ma’lumotlar uchun tayyorlangan: uskunalar ro‘yxati, ishlab chiqaruvchilar va vazifasi tasdiqlangandan so‘ng paydo bo‘ladi.'
   },
 
@@ -436,7 +432,7 @@ export default {
   contacts: {
     title: 'Aloqa',
     lead: 'Klinika kecha-yu kunduz ishlaydi. Qo‘ng‘iroq qiling, messenjerga yozing yoki ariza qoldiring — administrator qulay vaqtni tanlashga yordam beradi.',
-    labels: { address: 'Manzil', phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', landmarks: 'Qanday yetib borish mumkin', form: 'Yozilish shakli', socials: 'Ijtimoiy tarmoqlar' },
+    labels: { phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', socials: 'Ijtimoiy tarmoqlar' },
     landmarksTitle: 'Mo‘ljallar va to‘xtash joyi',
     landmarksText: 'Kirish, to‘xtash joyi va eng yaqin bekat haqidagi batafsil ma’lumot klinika tomonidan qo‘shiladi. Kirishni topa olmasangiz — qo‘ng‘iroq qiling, administrator yo‘lni aytadi.',
     mapNote: 'Asosiy filialning xaritadagi aniq nuqtasi klinika koordinatalarni tasdiqlagandan so‘ng paydo bo‘ladi. Hozircha uning manzilini qulay xarita xizmatida ochish mumkin.',
@@ -480,8 +476,7 @@ export default {
     contactsTitle: 'Aloqa',
     docsTitle: 'Hujjatlar',
     rights: 'Barcha huquqlar himoyalangan.',
-    disclaimer: 'Saytdagi ma’lumot ma’lumotnoma xarakteriga ega bo‘lib, ommaviy oferta yoki tibbiy tavsiya hisoblanmaydi. Davolash zarurati va hajmini shifokor yuzma-yuz ko‘rikdan so‘ng belgilaydi. Qarshi ko‘rsatmalar mavjud, mutaxassis konsultatsiyasi zarur.',
-    langTitle: 'Sayt tili'
+    disclaimer: 'Saytdagi ma’lumot ma’lumotnoma xarakteriga ega bo‘lib, ommaviy oferta yoki tibbiy tavsiya hisoblanmaydi. Davolash zarurati va hajmini shifokor yuzma-yuz ko‘rikdan so‘ng belgilaydi. Qarshi ko‘rsatmalar mavjud, mutaxassis konsultatsiyasi zarur.'
   },
 
   notFound: {

@@ -11,12 +11,12 @@ export default {
     addressFull2: '266 Bahauddin Naqshband Street, Bukhara',
     branchMain: 'Main branch', branch2: 'Bukhara branch', branchesCities: 'Branches in Kogon and Bukhara',
     hours: '24/7 — around the clock, every day', hoursShort: '24/7',
-    book: 'Book', bookLong: 'Book an appointment', bookConsult: 'Book a consultation',
-    call: 'Call', telegram: 'Telegram', whatsapp: 'WhatsApp', write: 'Message us',
+    book: 'Book', bookLong: 'Book an appointment',
+    call: 'Call', telegram: 'Telegram', whatsapp: 'WhatsApp',
     play: 'Play video', pause: 'Pause',
-    more: 'Learn more', all: 'View all', back: 'Back', menu: 'Menu', close: 'Close',
-    language: 'Language', chooseLanguage: 'Choose your language', phone: 'Phone', address: 'Address', schedule: 'Opening hours',
-    soon: 'In preparation', open24: 'Open now', askPrice: 'Ask about the price', toTop: 'Back to top'
+    more: 'Learn more', all: 'View all', menu: 'Menu', close: 'Close',
+    language: 'Language', chooseLanguage: 'Choose your language',
+    soon: 'In preparation', open24: 'Open now', askPrice: 'Ask about the price', toTop: 'Back to top', skip: 'Skip to content'
   },
 
   nav: {
@@ -40,8 +40,7 @@ export default {
       floatA: { b: 'Around the clock', s: 'Open 24 hours, 7 days a week' },
       floatB: { b: 'A clear plan', s: 'Costs agreed before treatment' },
       floatC: { b: 'Sterility', s: 'Controlled at every stage of the visit' },
-      videoLabel: 'Clinic video',
-      scroll: 'Scroll down'
+      videoLabel: 'Clinic video'
     },
     services: {
       eyebrow: 'Our fields',
@@ -302,7 +301,6 @@ export default {
     all: 'All categories',
     empty: 'Nothing found for this search. Try another word, or message us and we will help.',
     note: 'The final cost of treatment is determined after an examination, diagnostics and an individual treatment plan.',
-    pending: 'Price list in preparation',
     pendingText: 'Current prices are being confirmed by the clinic and will appear here. In the meantime, you can ask our receptionist about any item — we reply by messenger or phone.',
     ask: 'Ask the price',
     categories: {
@@ -321,7 +319,6 @@ export default {
     title: 'Doctors',
     lead: 'In dentistry, people often choose a specific dentist as much as a clinic. Meet our specialists: their experience, education and languages.',
     placeholderName: 'Clinic specialist',
-    placeholderTitle: 'Profile in preparation',
     placeholderLead: 'Name, specialisation, experience, education and areas of work will appear once confirmed by the clinic and photographed in a consistent style.',
     specialtyLabel: 'Field',
     card: { experience: 'Experience', education: 'Education', langs: 'Languages', focus: 'Areas of work', book: 'Book with this doctor' },
@@ -365,7 +362,6 @@ export default {
       { t: 'The team', d: 'Dentists and receptionists' }
     ],
     techTitle: 'Technology and equipment',
-    techLead: 'The equipment list will be confirmed by the clinic. We only list what is genuinely available in the treatment room.',
     techNote: 'This section is prepared for real data: equipment, manufacturers and their purpose will appear once confirmed.'
   },
 
@@ -436,7 +432,7 @@ export default {
   contacts: {
     title: 'Contacts',
     lead: 'The clinic is open around the clock. Call us, send a message or leave a request — our receptionist will help you find a convenient time.',
-    labels: { address: 'Address', phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', landmarks: 'Getting here', form: 'Booking form', socials: 'Social media' },
+    labels: { phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', socials: 'Social media' },
     landmarksTitle: 'Landmarks and parking',
     landmarksText: 'A detailed description of the entrance, parking and the nearest stop will be added by the clinic. If you cannot find the entrance, call us and our receptionist will guide you.',
     mapNote: 'An exact map pin for the main branch will appear once the clinic confirms its coordinates. For now you can open its address in your preferred maps service.',
@@ -480,8 +476,7 @@ export default {
     contactsTitle: 'Contacts',
     docsTitle: 'Documents',
     rights: 'All rights reserved.',
-    disclaimer: 'Information on this site is for reference only and is neither a public offer nor medical advice. The need for and scope of treatment are determined by a dentist after an in-person examination. Contraindications exist; a specialist consultation is required.',
-    langTitle: 'Site language'
+    disclaimer: 'Information on this site is for reference only and is neither a public offer nor medical advice. The need for and scope of treatment are determined by a dentist after an in-person examination. Contraindications exist; a specialist consultation is required.'
   },
 
   notFound: {

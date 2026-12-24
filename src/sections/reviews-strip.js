@@ -4,18 +4,10 @@
    на источник. Пока отзывов нет — честное пустое состояние.
    ============================================================ */
 import { icon } from '../lib/icons.js';
-import { esc, t, href, langMeta, state } from '../lib/core.js';
+import { esc, t, href } from '../lib/core.js';
 import { REVIEWS, REVIEW_SOURCES } from '../data/clinic.js';
+import { longDate } from '../lib/content.js';
 import { btn, secHead, stars, avatar, badge } from '../components/ui.js';
-
-/** «12 октября 2026 г.» на языке страницы */
-function reviewDate(iso) {
-  if (!iso) return '';
-  try {
-    return new Intl.DateTimeFormat(langMeta(state.lang).htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(iso + 'T00:00:00Z'));
-  } catch { return iso; }
-}
 
 /** Средняя оценка с одним знаком после запятой: 4,8 */
 export function averageRating() {
@@ -25,13 +17,13 @@ export function averageRating() {
 
 function reviewCard(r) {
   const source = r.source && r.source !== 'other' ? t('reviews.sources.' + r.source) : '';
-  const meta = [source, reviewDate(r.date)].filter(Boolean).join(' · ');
+  const meta = [source, longDate(r.date)].filter(Boolean).join(' · ');
   return `<article class="review" data-reveal="rise">
     <span class="sr-only">${esc(String(r.rating))}/5</span>
     ${stars(r.rating)}
-    <p class="review__q" style="white-space:pre-line">${esc(r.text)}</p>
+    <p class="review__q">${esc(r.text)}</p>
     <div class="review__by">${avatar(r.author)}<div><b>${esc(r.author)}</b>${meta ? `<div class="small muted">${esc(meta)}</div>` : ''}</div>
-      ${r.url ? `<a class="icon-btn" style="margin-left:auto" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="${esc(t('reviews.source'))}">${icon('arrowUpRight')}</a>` : ''}
+      ${r.url ? `<a class="icon-btn" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="${esc(t('reviews.source'))}">${icon('arrowUpRight')}</a>` : ''}
     </div>
   </article>`;
 }
@@ -63,7 +55,7 @@ export function reviewsSection() {
     <div class="container container--wide">
       ${secHead({
         eyebrow: t('home.reviews.eyebrow'),
-        titleLines: [esc(t('home.reviews.title'))],
+        title: t('home.reviews.title'),
         lead: t('home.reviews.lead'),
         right: btn({ variant: 'ghost', label: t('nav.reviews'), iconAfter: 'arrowUpRight', href: href('reviews') })
       })}

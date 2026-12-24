@@ -13,17 +13,16 @@ function priceRow(catId, itemId) {
   const val = value != null
     ? `<span class="prow__val"><em>${esc(t('common.from'))}</em>${money(value)} ${esc(t('common.currency'))}</span>`
     : `<a class="prow__ask" href="${CLINIC.telegram}" target="_blank" rel="noopener">${icon('chat')}${esc(t('prices.ask'))}</a>`;
-  return `<div class="prow" data-price-row data-name="${esc(name.toLowerCase())}">
+  return `<li class="prow" data-price-row data-name="${esc(name.toLowerCase())}">
     <span class="prow__name">${esc(name)}</span>
     ${val}
-  </div>`;
+  </li>`;
 }
 
 export default function pricesPage() {
   return pageHero({
     title: t('prices.title'),
     lead: t('prices.lead'),
-    crumbItems: [{ label: t('nav.home'), href: href('home') }, { label: t('nav.prices') }],
     meta: `${chip('wallet', t('common.currency'))}${chip('clock', t('common.hours'))}`
   }) + `
   <section class="section">
@@ -37,8 +36,8 @@ export default function pricesPage() {
           <input type="search" id="price-search" placeholder="${esc(t('prices.search'))}" autocomplete="off">
         </label>
         <div class="pills" role="group">
-          <button class="pill" data-cat="all" aria-pressed="true">${esc(t('prices.all'))}</button>
-          ${PRICE_CATEGORIES.map((c) => `<button class="pill" data-cat="${c.id}" aria-pressed="false">${esc(t(`prices.categories.${c.id}.name`))}</button>`).join('')}
+          <button type="button" class="pill" data-cat="all" aria-pressed="true">${esc(t('prices.all'))}</button>
+          ${PRICE_CATEGORIES.map((c) => `<button type="button" class="pill" data-cat="${c.id}" aria-pressed="false">${esc(t(`prices.categories.${c.id}.name`))}</button>`).join('')}
         </div>
       </div>
 
@@ -47,19 +46,17 @@ export default function pricesPage() {
           <section class="pricecat" data-cat-block="${c.id}" data-reveal="up-sm">
             <div class="pricecat__head">
               <span class="icon-tile icon-tile--sm">${icon(c.icon)}</span>
-              <h3>${esc(t(`prices.categories.${c.id}.name`))}</h3>
+              <h2 class="pricecat__title">${esc(t(`prices.categories.${c.id}.name`))}</h2>
               ${pricesApproved() ? '' : badge(t('common.onRequest'), 'badge--soon')}
             </div>
-            ${c.items.map((i) => priceRow(c.id, i)).join('')}
+            <ul>${c.items.map((i) => priceRow(c.id, i)).join('')}</ul>
           </section>`).join('')}
       </div>
 
       <div class="empty mt-3" id="price-empty" hidden>
         <span class="icon-tile icon-tile--lg">${icon('search')}</span>
         <b>${esc(t('prices.empty'))}</b>
-        <div class="row mt-2" style="justify-content:center">
-          ${btn({ variant: 'tg', label: t('prices.ask'), icon: 'telegram', href: CLINIC.telegram, target: '_blank', size: 'sm' })}
-        </div>
+        ${btn({ variant: 'tg', label: t('prices.ask'), icon: 'telegram', href: CLINIC.telegram, target: '_blank', size: 'sm' })}
       </div>
 
       <div class="mt-5">${note(t('prices.note'))}</div>

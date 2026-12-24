@@ -27,8 +27,8 @@ export const bookingWaHref = () => (bookingWaText ? waLink(bookingWaText) : '');
 export function bookingModal() {
   return `<div class="modal" id="booking" data-open="false" role="dialog" aria-modal="true" aria-labelledby="booking-title">
     <div class="modal__scrim" data-close-modal></div>
-    <div class="modal__box" role="document">
-      <button class="modal__close" data-close-modal aria-label="${esc(t('common.close'))}">${icon('close')}</button>
+    <div class="modal__box">
+      <button type="button" class="modal__close" data-close-modal aria-label="${esc(t('common.close'))}">${icon('close')}</button>
       <div id="booking-content"></div>
     </div>
   </div>`;
@@ -37,13 +37,18 @@ export function bookingModal() {
 /**
  * Разметка формы. Пересобирается при открытии — так она всегда
  * на актуальном языке.
+ *
+ * Форму отправляет скрипт (handleSubmit в app.js), поэтому в готовом HTML
+ * кнопка выключена: её и дату «не раньше сегодня» включает enableForms().
+ * method="post" — чтобы данные пациента ни при каких условиях не попали
+ * в адрес страницы.
  * @param {string} preselect  slug предвыбранной услуги
  * @param {object} o          { id, p } — id формы и префикс id полей
  */
 export function bookingFields(preselect = '', o = {}) {
   const p = o.p || 'bf';
-  const today = new Date().toISOString().slice(0, 10);
-  return `<form novalidate id="${o.id || 'booking-form'}" data-booking-form>
+  /* Поле website — ловушка для ботов: человек его не видит и не заполняет */
+  return `<form novalidate method="post" action="${CLINIC.bookingEndpoint}" id="${o.id || 'booking-form'}" data-booking-form>
       <div class="form-grid">
         <div class="field">
           <label for="${p}-name">${esc(t('booking.fields.name'))} <span class="req">*</span></label>
@@ -59,12 +64,12 @@ export function bookingFields(preselect = '', o = {}) {
           <label for="${p}-service">${esc(t('booking.fields.service'))}</label>
           <select class="select" id="${p}-service" name="service">
             <option value="">${esc(t('booking.selectService'))}</option>
-            ${SERVICES.map((s) => `<option value="${s.slug}" ${s.slug === preselect ? 'selected' : ''}>${esc(t(`services.items.${s.slug}.name`))}</option>`).join('')}
+            ${SERVICES.map((s) => `<option value="${s.slug}"${s.slug === preselect ? ' selected' : ''}>${esc(t(`services.items.${s.slug}.name`))}</option>`).join('')}
           </select>
         </div>
         <div class="field">
           <label for="${p}-date">${esc(t('booking.fields.date'))}</label>
-          <input class="input" id="${p}-date" name="date" type="date" min="${today}">
+          <input class="input" id="${p}-date" name="date" type="date">
         </div>
         <div class="field">
           <label for="${p}-time">${esc(t('booking.fields.time'))}</label>
@@ -79,7 +84,6 @@ export function bookingFields(preselect = '', o = {}) {
         </div>
       </div>
 
-      <!-- Ловушка для ботов: человек это поле не видит и не заполняет -->
       <div class="hp" aria-hidden="true">
         <label for="${p}-website">Website</label>
         <input id="${p}-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -93,15 +97,23 @@ export function bookingFields(preselect = '', o = {}) {
         <span class="field__err">${icon('alert')}${esc(t('booking.errors.consent'))}</span>
       </div>
 
-      <div class="mt-3">${btn({ variant: 'primary', label: t('booking.submit'), icon: 'check', block: true, size: 'lg', type: 'submit' })}</div>
+      <div class="mt-3">${btn({ variant: 'primary', label: t('booking.submit'), icon: 'check', block: true, size: 'lg', type: 'submit', data: 'disabled' })}</div>
     </form>`;
+}
+
+/** Включает формы внутри root. Вызывается после каждой отрисовки формы. */
+export function enableForms(root = document) {
+  root.querySelectorAll('[data-booking-form]').forEach((form) => {
+    form.elements.date.min = new Date().toISOString().slice(0, 10);
+    form.querySelector('[type="submit"]').disabled = false;
+  });
 }
 
 /** Форма в модальном окне: заголовок + поля + альтернативные каналы. */
 export function bookingForm(preselect = '') {
   return `
     <div class="modal__head">
-      <h3 id="booking-title">${esc(t('booking.title'))}</h3>
+      <h2 class="h3" id="booking-title">${esc(t('booking.title'))}</h2>
       <p>${esc(t('booking.lead'))}</p>
     </div>
     ${bookingFields(preselect)}
@@ -198,14 +210,14 @@ export function successView(data, o = {}) {
       <div><span>${esc(t('booking.success.labels.service'))}</span><b>${esc(svc)}</b></div>
       <div><span>${esc(t('booking.success.labels.when'))}</span><b>${esc(when)}</b></div>
     </div>
-    <div style="width:100%">
-      <p class="small muted mb-2 tc"><b>${esc(t('booking.success.dupTitle'))}</b><br>${esc(t('booking.success.dupText'))}</p>
-      <div class="row" style="justify-content:center">
+    <div class="success__dup">
+      <p><b>${esc(t('booking.success.dupTitle'))}</b><br>${esc(t('booking.success.dupText'))}</p>
+      <div class="row row--center">
         ${btn({ variant: 'tg', label: 'Telegram', icon: 'telegram', href: CLINIC.telegram, target: '_blank', size: 'sm' })}
         ${btn({ variant: 'wa', label: 'WhatsApp', icon: 'whatsapp', href: waLink(''), target: '_blank', size: 'sm', data: 'data-wa-booking' })}
       </div>
     </div>
     ${closeBtn}
-    ${o.delivered ? '' : `<p class="small muted" style="font-size:.76rem" data-demo-note>${esc(t('booking.demoNote'))}</p>`}
+    ${o.delivered ? '' : `<p class="success__note" data-demo-note>${esc(t('booking.demoNote'))}</p>`}
   </div>`;
 }

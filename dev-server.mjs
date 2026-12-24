@@ -1,7 +1,9 @@
 /* ============================================================
    Локальный просмотр dist/ так, как его раздаёт Vercel:
-   правила rewrites, trailingSlash и headers берутся из vercel.json,
-   /api/<имя> выполняет api/<имя>.js. Без зависимостей.
+   redirects, rewrites, trailingSlash и headers берутся из vercel.json,
+   несуществующий адрес отвечает 404.html, /api/<имя> выполняет
+   api/<имя>.js. Без зависимостей. Правила адресов — respond(): по ним
+   же проверяет сайт qa.mjs.
 
      npm run dev                       → http://localhost:3000
      PORT=8080 npm run dev
@@ -13,7 +15,7 @@
    ============================================================ */
 import { createServer } from 'node:http';
 import { createReadStream, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, extname, normalize, sep } from 'node:path';
+import { join, extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { amocrmConfigured } from './server/amocrm.js';
 
@@ -25,23 +27,23 @@ const PORT = Number(process.env.PORT) || 3000;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
-  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm',
+  '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'
 };
 
-/** Шаблон пути Vercel (/:lang(ru|en)/:path*, /assets/(.*)) → RegExp. Хватает для правил этого проекта. */
+/** Шаблон пути Vercel (/:path*, /assets/(css|js)/(.*)) → RegExp, параметры — именованными группами.
+ *  Хватает для правил этого проекта. */
 function toRegExp(source) {
   let re = '';
   for (let i = 0; i < source.length;) {
     const rest = source.slice(i);
     const param = rest.match(/^\/:(\w+)(\([^)]*\))?([*+?])?/);
     if (param) {
-      const [all, , group, mod] = param;
+      const [all, name, group, mod] = param;
       const part = group ? group.slice(1, -1) : '[^/]+';
-      if (mod === '*') re += `(?:/${part}(?:/${part})*)?`;
-      else if (mod === '+') re += `/${part}(?:/${part})*`;
-      else if (mod === '?') re += `(?:/${part})?`;
-      else re += `/(?:${part})`;
+      const many = mod === '*' || mod === '+' ? `(?:/(?:${part}))*` : '';
+      const value = `/(?<${name}>(?:${part})${many})`;
+      re += mod === '*' || mod === '?' ? `(?:${value})?` : value;
       i += all.length;
     } else if (rest.startsWith('(')) {
       const close = rest.indexOf(')');
@@ -55,8 +57,27 @@ function toRegExp(source) {
   return new RegExp(`^${re}$`);
 }
 
-const rewrites = (config.rewrites || []).map((r) => ({ re: toRegExp(r.source), to: r.destination }));
-const headerRules = (config.headers || []).map((h) => ({ re: toRegExp(h.source), headers: h.headers }));
+const rules = (list) => (list || []).map((r) => ({ ...r, re: toRegExp(r.source) }));
+const redirects = rules(config.redirects);
+const rewrites = rules(config.rewrites);
+const headerRules = rules(config.headers);
+
+const cookieOf = (headers, name) => (String(headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '=')) || '').slice(name.length + 1);
+
+/** Подходит ли правило: возвращает значения для :параметров адреса назначения или null */
+function matchRule(rule, pathname, headers) {
+  const path = rule.re.exec(pathname);
+  if (!path) return null;
+  const params = { ...path.groups };
+  for (const cond of rule.has || []) {
+    const value = cond.type === 'cookie' ? cookieOf(headers, cond.key) : headers[cond.key.toLowerCase()];
+    const found = value && new RegExp(`^${cond.value}$`).exec(value);
+    if (!found) return null;
+    Object.assign(params, found.groups);
+  }
+  return params;
+}
+const fill = (to, params) => to.replace(/:(\w+)\*?/g, (_, name) => params[name] || '');
 
 /** Файл внутри dist/ (без выхода за его пределы) или null */
 function fileFor(pathname) {
@@ -67,13 +88,39 @@ function fileFor(pathname) {
   return null;
 }
 
+/**
+ * Ответ хостинга на запрос страницы или файла: { status, headers, file }.
+ * Порядок как у Vercel: слеш в конце → redirects → файл → rewrites → 404.html.
+ */
+export function respond(target, requestHeaders = {}) {
+  const { pathname, search } = new URL(target, 'http://localhost');
+  const redirect = (status, to) => ({ status, headers: { Location: to + search }, file: null });
+
+  if (config.trailingSlash === false && pathname.length > 1 && pathname.endsWith('/')) {
+    return redirect(308, pathname.replace(/\/+$/, ''));
+  }
+  for (const rule of redirects) {
+    const params = matchRule(rule, pathname, requestHeaders);
+    if (params) return redirect(rule.permanent ? 308 : 307, fill(rule.destination, params));
+  }
+  const headers = {};
+  headerRules.filter((r) => r.re.test(pathname)).forEach((r) => r.headers.forEach((h) => { headers[h.key] = h.value; }));
+
+  let file = fileFor(pathname);
+  for (const rule of file ? [] : rewrites) {
+    const params = matchRule(rule, pathname, requestHeaders);
+    if (params) { file = fileFor(fill(rule.destination, params)); break; }
+  }
+  return file ? { status: 200, headers, file } : { status: 404, headers, file: fileFor('/404.html') };
+}
+
 function sendFile(req, res, file) {
   const { size } = statSync(file);
   res.setHeader('Content-Type', TYPES[extname(file).toLowerCase()] || 'application/octet-stream');
   res.setHeader('Accept-Ranges', 'bytes');
   /* Range нужен браузеру, чтобы проигрывать и перематывать видео */
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-  if (m && (m[1] || m[2])) {
+  if (res.statusCode === 200 && m && (m[1] || m[2])) {
     let start = m[1] ? Number(m[1]) : size - Number(m[2]);
     let end = m[1] && m[2] ? Number(m[2]) : size - 1;
     start = Math.max(0, start); end = Math.min(end, size - 1);
@@ -98,28 +145,18 @@ async function runFunction(req, res, name) {
 
 const server = createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, 'http://localhost');
-    let pathname = url.pathname;
-    for (const rule of headerRules) if (rule.re.test(pathname)) rule.headers.forEach((h) => res.setHeader(h.key, h.value));
-
-    /* trailingSlash: false → /ru/ отвечает 308 на /ru, как на Vercel */
-    if (config.trailingSlash === false && pathname.length > 1 && pathname.endsWith('/')) {
-      res.statusCode = 308;
-      res.setHeader('Location', pathname.replace(/\/+$/, '') + url.search);
-      return res.end();
+    const { pathname } = new URL(req.url, 'http://localhost');
+    if (/^\/api\/[^/]+$/.test(pathname)) {
+      Object.entries(respond(req.url, req.headers).headers).forEach(([key, value]) => res.setHeader(key, value));
+      return await runFunction(req, res, pathname.slice(5));
     }
-    if (pathname.startsWith('/api/')) return await runFunction(req, res, pathname.slice(5));
-
-    /* Как на Vercel: сначала настоящие файлы, потом rewrites */
-    let file = fileFor(pathname);
-    if (!file) {
-      const rule = rewrites.find((r) => r.re.test(pathname));
-      if (rule) file = fileFor(rule.to);
-    }
-    if (!file || !['GET', 'HEAD'].includes(req.method)) {
-      res.statusCode = file ? 405 : 404;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      return res.end(file ? 'Method Not Allowed' : 'Not Found');
+    const { status, headers, file } = respond(req.url, req.headers);
+    Object.entries(headers).forEach(([key, value]) => res.setHeader(key, value));
+    res.statusCode = status;
+    if (!file) return res.end();
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      res.statusCode = 405;
+      return res.end('Method Not Allowed');
     }
     sendFile(req, res, file);
   } catch (err) {
@@ -128,7 +165,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) server.listen(PORT, () => {
   console.log(`dist/ с правилами vercel.json: http://localhost:${PORT}`);
   console.log(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
     ? 'Заявки с формы уходят в Telegram.'

@@ -10,13 +10,14 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "build": "node build.mjs",
-    "qa": "node qa.mjs",
+    "qa": "node tests/pages.test.mjs && node qa.mjs",
+    "qa:pages": "node tests/pages.test.mjs",
     "qa:admin": "node tests/admin.test.mjs",
-    "all": "node build.mjs && node qa.mjs && node tests/admin.test.mjs"
+    "all": "npm run build && npm run qa && npm run qa:admin"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^25.0.1",
-    "serve": "^14.2.6",
     "sharp": "^0.35.3"
   }
 }

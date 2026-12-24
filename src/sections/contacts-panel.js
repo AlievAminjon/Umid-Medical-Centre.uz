@@ -65,7 +65,7 @@ export function contactsSection() {
     <div class="container container--wide">
       ${secHead({
         eyebrow: t('home.contacts.eyebrow'),
-        titleLines: [esc(t('home.contacts.title'))],
+        title: t('home.contacts.title'),
         lead: t('home.contacts.lead'),
         right: bookBtn({ size: 'lg' })
       })}

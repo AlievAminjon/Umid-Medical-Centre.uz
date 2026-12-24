@@ -1,59 +1,57 @@
 /* ============================================================
    UMID Medical Centre — точка входа
    ============================================================ */
-import { $, $$, on, state, detectLang, isLang, parseRoute, usePaths, toHref, hrefLang, applySeo, safeSet, safeRemove } from './lib/core.js';
-import { runPageMotion, initScrollState, hideLoader, prefersReducedMotion } from './lib/motion.js';
-import { header, mobileMenu, footer, bottomBar, floaters } from './components/layout.js';
-import { bookingModal, bookingForm, validate, submitBooking, successView, bookingWaHref } from './components/booking.js';
+import { $, $$, on, state, detectLang, hasLang, loadLang, parseRoute, routePath, usePaths, toHref, rememberLang, syncLangCookie, safeRemove } from './lib/core.js';
+import { applySeo } from './lib/seo.js';
+import { runPageMotion, restartEntrance, initScrollState, hideLoader, prefersReducedMotion } from './lib/motion.js';
+import { bookingModal, bookingForm, enableForms, validate, submitBooking, successView, bookingWaHref } from './components/booking.js';
 import { bookingCardInner } from './sections/booking-panel.js';
 import { initHeroVideo } from './sections/hero.js';
 import { previewRequested, readPreviewSnapshot, applyPreview, previewBar } from './lib/preview.js';
 import { captureAttribution, bookingAttribution } from './lib/attribution.js';
+import { SHELL, renderView } from './pages/index.js';
 
-import homePage from './pages/home.js';
-import aboutPage from './pages/about.js';
-import { servicesPage, servicePage } from './pages/services.js';
-import pricesPage from './pages/prices.js';
-import { doctorsPage, doctorPage } from './pages/doctors.js';
-import reviewsPage from './pages/reviews.js';
-import patientsPage from './pages/patients.js';
-import contactsPage from './pages/contacts.js';
-import { legalPage, notFoundPage } from './pages/legal.js';
-
-/* ---------------- Рендер страницы ---------------- */
-function renderView(route) {
-  switch (route.page) {
-    case 'home': return homePage();
-    case 'about': return aboutPage();
-    case 'services': return route.slug ? servicePage(route.slug) : servicesPage();
-    case 'prices': return pricesPage();
-    case 'doctors': return route.slug ? doctorPage(route.slug) : doctorsPage();
-    case 'reviews': return reviewsPage();
-    case 'patients': return patientsPage();
-    case 'contacts': return contactsPage();
-    case 'privacy': return legalPage('privacy');
-    case 'terms': return legalPage('terms');
-    default: return notFoundPage();
-  }
-}
-
+/* ---------------- Первая страница визита ----------------
+   Приходит с сервера готовой (её собирает build.mjs). Перерисовывать её
+   незачем — только включаем формы, меню, анимации и видео.
+   Рисуем заново, если разметка не от этого адреса (404.html), если показываем
+   черновик из админки, если сайт открыт с диска или если со дня сборки
+   сменился год: от него зависят стаж врачей и подпись в подвале. */
 let painted = false;
 
-function paint(route, opts = {}) {
+function adoptPage() {
+  const { path, year } = $('#view').dataset;
+  if (state.preview || !usePaths() || path !== location.pathname || Number(year) !== new Date().getFullYear()) return false;
+  const { lang, page, slug } = parseRoute(path);
   painted = true;
-  state.route = route;
-  $('#header-slot').innerHTML = header(route);
-  $('#mmenu-slot').innerHTML = mobileMenu(route);
-  $('#view').innerHTML = renderView(route);
-  $('#footer-slot').innerHTML = footer();
-  $('#bottom-slot').innerHTML = bottomBar();
-  $('#float-slot').innerHTML = floaters();
-  applySeo(route);
+  state.lang = lang;
+  state.route = { page, slug };
+  restartEntrance();
+  enliven();
+  hideLoader();
+  trackPageView();
+  return true;
+}
+
+/** Включает всё, чему нужен скрипт, в уже готовой разметке */
+function enliven() {
+  enableForms();
   syncAccordions();
   runPageMotion();
   initHeroVideo();
   closeMenu();
-  if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* ---------------- Переход на другую страницу ---------------- */
+function paint(route) {
+  painted = true;
+  state.route = route;
+  Object.entries(SHELL).forEach(([selector, part]) => { $(selector).outerHTML = part(route); });
+  $('#view').innerHTML = renderView(route);
+  applySeo(route);
+  enliven();
+  hideLoader();
+  window.scrollTo({ top: 0, behavior: 'auto' });
   trackPageView();
 }
 
@@ -88,13 +86,20 @@ function trackPageView() {
  * Там, где браузер умеет View Transitions, — плавное перекрытие;
  * везде остальное отрисовка синхронная, поведение не меняется.
  */
-function render(route, opts = {}) {
+let latest = null;
+
+function render(route) {
+  latest = route;
   const vt = document.startViewTransition;
   if (typeof vt === 'function' && !prefersReducedMotion()) {
-    try { vt.call(document, () => paint(route, opts)); return; }
-    catch { /* если что-то пошло не так — рисуем обычным способом */ }
+    try {
+      /* Браузер рисует чуть позже. Если за это время открыли ещё одну страницу,
+         рисуем только её, а прерванная анимация — не ошибка */
+      vt.call(document, () => { if (route === latest) paint(route); }).ready.catch(() => {});
+      return;
+    } catch { /* если что-то пошло не так — рисуем обычным способом */ }
   }
-  paint(route, opts);
+  paint(route);
 }
 
 /* ---------------- Роутинг ----------------
@@ -125,21 +130,24 @@ function route() {
   const anchorOnly = !usePaths() && location.hash && !isRouteHash(location.hash);
   if (anchorOnly && painted) return;
   const parsed = parseRoute(anchorOnly ? '' : currentAddress());
-  /* Язык всегда присутствует в адресе — так ссылкой можно поделиться. */
-  if (!parsed.lang) {
-    const lang = detectLang();
-    state.lang = lang;
-    const target = `/${lang}${parsed.rest ? '/' + parsed.rest : ''}`;
-    if (usePaths()) history.replaceState(null, '', target + location.search);
-    else { location.replace(toHref(target)); return; }
-    route();
+  const { page, slug } = parsed;
+  const lang = parsed.lang || detectLang();
+  if (!hasLang(lang)) {
+    /* Словарь не загрузился: обновление страницы возьмёт готовую с сервера,
+       а первая страница визита остаётся такой, какой пришла */
+    loadLang(lang).then(route, () => { if (painted) location.reload(); else hideLoader(); });
     return;
   }
-  if (parsed.lang !== state.lang) {
-    state.lang = parsed.lang;
-    safeSet('umid.lang', parsed.lang);
+  /* Язык всегда присутствует в адресе — так ссылкой можно поделиться:
+     /services → /ru/services. Несуществующий адрес оставляем как есть. */
+  if (!parsed.lang && page !== '404') {
+    const url = toHref(routePath(lang, page, slug));
+    if (!usePaths()) { location.replace(url); return; }
+    history.replaceState(null, '', url + location.search);
   }
-  render({ page: parsed.page, slug: parsed.slug, rest: parsed.rest });
+  if (painted && lang !== state.lang) rememberLang(lang);
+  state.lang = lang;
+  render({ page, slug });
 }
 
 /** Переход на адрес из href(): путь в режиме History API, хеш — иначе. */
@@ -150,9 +158,12 @@ function navigate(url) {
   route();
 }
 
+/** Обычный клик — не «открыть в новой вкладке» и не отменённый другим обработчиком */
+const plainClick = (e) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
 /** Клики по внутренним ссылкам (/ru/...) обрабатываем без перезагрузки страницы. */
 function interceptLinks(e) {
-  if (!usePaths() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!usePaths() || !plainClick(e)) return;
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
   const url = a.getAttribute('href');
@@ -165,13 +176,11 @@ function interceptLinks(e) {
 function openMenu() {
   document.body.classList.add('menu-open', 'is-locked');
   const btn = $('[data-menu-toggle]'); if (btn) btn.setAttribute('aria-expanded', 'true');
-  const m = $('#mmenu'); if (m) m.setAttribute('aria-hidden', 'false');
 }
 function closeMenu() {
   document.body.classList.remove('menu-open');
   if (!isModalOpen()) document.body.classList.remove('is-locked');
   const btn = $('[data-menu-toggle]'); if (btn) btn.setAttribute('aria-expanded', 'false');
-  const m = $('#mmenu'); if (m) m.setAttribute('aria-hidden', 'true');
 }
 
 /* ---------------- Модальное окно записи ---------------- */
@@ -179,9 +188,11 @@ let lastFocused = null;
 const isModalOpen = () => $('#booking')?.dataset.open === 'true';
 
 function openBooking(service = '') {
+  if (!$('#booking')) document.body.insertAdjacentHTML('beforeend', bookingModal());
   const modal = $('#booking');
   lastFocused = document.activeElement;
   $('#booking-content').innerHTML = bookingForm(service);
+  enableForms(modal);
   modal.dataset.open = 'true';
   document.body.classList.add('is-locked');
   closeMenu();
@@ -312,10 +323,8 @@ function init() {
   if (!state.preview) {
     try { captureAttribution(); } catch { /* без меток сайт работает как обычно */ }
   }
+  syncLangCookie();
   upgradeLegacyHash();
-  const first = parseRoute(currentAddress());
-  state.lang = isLang(first.lang) ? first.lang : detectLang();
-  $('#modal-slot').innerHTML = bookingModal();
   /* Прежняя версия формы складывала заявки (имя и телефон) в localStorage.
      Больше этого не делаем — и убираем то, что могло остаться. */
   safeRemove('umid.requests');
@@ -323,8 +332,7 @@ function init() {
   /* hashchange нужен и в режиме путей: так ловим вставленную старую ссылку #/ru/... */
   window.addEventListener('hashchange', () => { if (usePaths() && !isRouteHash(location.hash)) return; route(); });
   window.addEventListener('popstate', () => { if (usePaths()) route(); });
-  route();
-  hideLoader();
+  if (!adoptPage()) route();
   initScrollState();
 
   /* --- Делегирование событий --- */
@@ -333,13 +341,13 @@ function init() {
   on('click', '[data-booking-reset]', (e, el) => {
     e.preventDefault();
     const card = el.closest('.bookcard');
-    if (card) { card.innerHTML = bookingCardInner(); runPageMotion(card); }
+    if (card) { card.innerHTML = bookingCardInner(); enableForms(card); }
   });
   /* WhatsApp на экране успеха: текст заявки подставляем только при клике,
      в адресе ссылки его нет (см. bookingWaHref в components/booking.js) */
   on('click', '[data-wa-booking]', (e) => {
     const url = bookingWaHref();
-    if (!url || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!url || !plainClick(e)) return;
     e.preventDefault();
     const w = window.open(url, '_blank');
     if (w) w.opener = null; else window.location.href = url;
@@ -355,14 +363,13 @@ function init() {
   });
   on('input', '#price-search', () => filterPrices());
 
-  /* Переключение языка */
+  /* Переключение языка: ссылка ведёт на ту же страницу, выбор запоминаем */
   on('click', '[data-lang]', (e, el) => {
+    if (!plainClick(e)) return;
     e.preventDefault();
-    const code = el.dataset.lang;
-    if (!isLang(code) || code === state.lang) { closeLangMenus(); return; }
-    safeSet('umid.lang', code);
     closeLangMenus();
-    navigate(hrefLang(code, state.route));
+    rememberLang(el.dataset.lang);
+    if (el.dataset.lang !== state.lang) navigate(el.getAttribute('href'));
   });
 
   /* Выпадающий список языков */

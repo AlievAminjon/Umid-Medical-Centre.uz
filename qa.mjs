@@ -1,162 +1,60 @@
 /* ============================================================
-   QA: прогоняем все маршруты на всех шести языках в jsdom,
-   проверяем роутинг (пути, старые хеш-ссылки, file://),
-   ленивую загрузку видео, форму записи и функцию api/booking.js
+   QA: как сайт работает в браузере (jsdom) и как api/booking.js
+   принимает заявки. Адреса и готовый HTML всех страниц проверяет
+   tests/pages.test.mjs, общие функции — в tests/site.mjs.
+   Запуск: npm run qa (после npm run build)
    ============================================================ */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { Readable } from 'node:stream';
-import { JSDOM, VirtualConsole } from 'jsdom';
 import bookingHandler, { cleanAttribution, sourceLine } from './api/booking.js';
 import { normalizePhone, amoBase, resetAmoFieldsCache } from './server/amocrm.js';
+import { DICT } from './src/i18n/index.js';
+import { state, i18n, setPathMode } from './src/lib/core.js';
+import { SERVICES } from './src/data/clinic.js';
+import { bookingModal, bookingForm, successView } from './src/components/booking.js';
+import { SITE, LANGS, fail, wait, boot, go, click, visibleText, jsonLd, checkPage, report } from './tests/site.mjs';
 
-const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8');
-const sitemap = readFileSync(new URL('./dist/sitemap.xml', import.meta.url), 'utf8');
-const robots = readFileSync(new URL('./dist/robots.txt', import.meta.url), 'utf8');
 const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
-/* Страниц в sitemap: 10 разделов + 8 услуг + видимые врачи — на каждом из 6 языков */
-const ROUTES_PER_LANG = 10 + 8 + content.doctors.filter((d) => d.visible !== false).length;
-const SITE = 'https://umid-medical-centre.uz';
-const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
-
-const errors = [];
-const fail = (msg) => errors.push(msg);
-const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
-
-/* ---------- Запуск сайта в jsdom ----------
-   jsdom не реализует matchMedia — подставляем минимальный полифил.
-   media: { '(prefers-reduced-motion: reduce)': true, ... } — какие запросы «срабатывают». */
-async function boot(url, { media = {}, saveData = false, before, referrer } = {}) {
-  const vc = new VirtualConsole();
-  /* jsdom не реализует scrollTo/play/load у видео — это ограничение среды, не сайта */
-  vc.on('jsdomError', (e) => { if (!/Not implemented/.test(e.message)) fail(`jsdomError at ${url}: ${e.message}`); });
-  vc.on('error', (...a) => fail(`console.error at ${url}: ${a.join(' ')}`));
-  vc.on('warn', (...a) => { if (/i18n/.test(a.join(' '))) fail('i18n: ' + a.join(' ')); });
-  const dom = new JSDOM(html, {
-    runScripts: 'dangerously', url, virtualConsole: vc, pretendToBeVisual: true,
-    ...(referrer ? { referrer } : {}),
-    beforeParse(window) {
-      window.matchMedia = (q) => ({ matches: !!media[q], media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-      if (saveData) Object.defineProperty(window.navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } });
-      if (before) before(window);
-    }
-  });
-  const { window } = dom;
-  await new Promise((r) => (window.document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
-  await wait();
-  return window;
-}
-
-/** Текст страницы без содержимого скриптов (во встроенном скрипте есть словари и комментарии) */
-function visibleText(doc) {
-  const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
-  let out = '';
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const tag = n.parentNode && n.parentNode.nodeName;
-    if (tag !== 'SCRIPT' && tag !== 'NOSCRIPT' && tag !== 'STYLE') out += n.nodeValue + ' ';
-  }
-  return out;
-}
-
-/* ---------- Проверки одной страницы ---------- */
-const stats = [];
-
-function checkPage(window, label, { expectCanonical, pathMode = true } = {}) {
-  const doc = window.document;
-  const view = doc.getElementById('view');
-  const len = view.textContent.trim().length;
-  if (len < 300) fail(`EMPTY VIEW at ${label} (${len} chars)`);
-  if (!doc.title || doc.title.length < 10) fail(`NO TITLE at ${label}`);
-  const desc = doc.querySelector('meta[name="description"]')?.content || '';
-  if (desc.length < 40) fail(`SHORT DESCRIPTION at ${label}`);
-  if (!doc.querySelector('script[data-jsonld]')) fail(`NO JSON-LD at ${label}`);
-
-  /* canonical / og:url / hreflang — настоящие пути без «#» и без слеша в конце */
-  const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
-  if (expectCanonical && canonical !== expectCanonical) fail(`CANONICAL at ${label}: ${canonical} ≠ ${expectCanonical}`);
-  const ogUrl = doc.querySelector('meta[property="og:url"]')?.getAttribute('content');
-  if (ogUrl !== canonical) fail(`OG:URL at ${label}: ${ogUrl} ≠ ${canonical}`);
-  const alts = [...doc.querySelectorAll('link[rel="alternate"]')];
-  if (alts.length !== 7) fail(`HREFLANG COUNT at ${label}: ${alts.length}`);
-  for (const u of [canonical, ...alts.map((a) => a.getAttribute('href'))]) {
-    if (!u.startsWith(SITE + '/') || u.includes('#') || u.endsWith('/')) fail(`BAD SEO URL at ${label}: ${u}`);
-  }
-  doc.querySelectorAll('script[data-jsonld]').forEach((s) => {
-    const data = JSON.parse(s.textContent);
-    if (data['@type'] === 'BreadcrumbList') {
-      data.itemListElement.forEach((it) => { if (it.item.includes('#') || it.item.endsWith('/')) fail(`BAD BREADCRUMB at ${label}: ${it.item}`); });
-    }
-  });
-
-  /* data-URI логотипа исключаем: base64 даёт ложные срабатывания */
-  const bodyHtml = doc.body.innerHTML
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
-    .replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, 'DATAURI');
-  if (/undefined|\[object Object\]|NaN|Lorem ipsum/.test(bodyHtml)) {
-    const m = bodyHtml.match(/.{60}(undefined|\[object Object\]|NaN|Lorem ipsum).{60}/);
-    fail(`BAD TOKEN at ${label}: ${m ? m[0].replace(/\s+/g, ' ') : ''}`);
-  }
-  /* Видимый текст (без скриптов): токены {phone}/{name} не должны просачиваться */
-  if (/\{(phone|name)\}/.test(visibleText(doc))) fail(`TOKEN {phone}/{name} в тексте at ${label}`);
-  doc.querySelectorAll('a[href]').forEach((a) => {
-    const h = a.getAttribute('href');
-    if (h === '#' || h === '' || h === 'undefined' || /\/undefined/.test(h)) fail(`BAD LINK at ${label}: ${h}`);
-    /* Внутренние ссылки: в режиме путей — /ru/..., в хеш-режиме — #/ru/... */
-    if (pathMode && h.startsWith('#/')) fail(`HASH LINK IN PATH MODE at ${label}: ${h}`);
-    if (!pathMode && /^\/(ru|uz|en|es|fr|de)\b/.test(h)) fail(`PATH LINK IN HASH MODE at ${label}: ${h}`);
-    if (/^\/(ru|uz|en|es|fr|de)\/.*\/$/.test(h)) fail(`TRAILING SLASH LINK at ${label}: ${h}`);
-  });
-  doc.querySelectorAll('img').forEach((img) => {
-    if (!img.getAttribute('src')) fail(`IMG WITHOUT SRC at ${label}`);
-    if (!img.hasAttribute('alt')) fail(`IMG WITHOUT ALT at ${label}`);
-  });
-  doc.querySelectorAll('button').forEach((b) => {
-    if (!b.textContent.trim() && !b.getAttribute('aria-label')) fail(`BUTTON WITHOUT LABEL at ${label}`);
-  });
-  stats.push({ label, chars: len, lang: doc.documentElement.lang, title: doc.title.slice(0, 46) });
-  return doc;
-}
-
-/** Переход внутри приложения: так же, как кнопки «назад/вперёд» браузера */
-async function go(window, path) {
-  window.history.pushState(null, '', path);
-  window.dispatchEvent(new window.PopStateEvent('popstate'));
-  await wait();
-  return window.document;
-}
-
-const click = (window, el) => el && el.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
 
 /* ============================================================
-   1. sitemap.xml и robots.txt
+   1. Словари: одинаковые ключи на всех языках. Окно записи и экран
+   успеха рисует только браузер — здесь проверяем, что и для них
+   есть все тексты (страницы проверяет сборка).
    ============================================================ */
-const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (locs.length !== ROUTES_PER_LANG * 6) fail(`SITEMAP: ожидалось ${ROUTES_PER_LANG * 6} адресов (${ROUTES_PER_LANG} страниц × 6 языков), найдено ${locs.length}`);
-if (!/Disallow: \/admin/.test(robots)) fail('ROBOTS: /admin не закрыт');
-if (new Set(locs).size !== locs.length) fail('SITEMAP: повторяющиеся адреса');
-if ((sitemap.match(/<xhtml:link /g) || []).length !== locs.length * 7) fail('SITEMAP: у каждого адреса должно быть 7 hreflang');
-for (const l of locs) if (!l.startsWith(SITE + '/') || l.endsWith('/') || l.includes('#')) fail(`SITEMAP: плохой адрес ${l}`);
-if (!/Sitemap: https:\/\/umid-medical-centre\.uz\/sitemap\.xml/.test(robots)) fail('ROBOTS: нет ссылки на sitemap');
-if (!/Disallow: \/api\//.test(robots)) fail('ROBOTS: /api/ не закрыт');
+{
+  /* Формы слова «год» у каждого языка свои */
+  const keysOf = (v, p = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => keysOf(x, `${p}.${k}`)) : [p.slice(1)]).filter((k) => !k.startsWith('doctors.years.'));
+  const base = keysOf(DICT.ru);
+  setPathMode(true);
+  for (const l of LANGS) {
+    const own = keysOf(DICT[l]);
+    const diff = [...base.filter((k) => !own.includes(k)), ...own.filter((k) => !base.includes(k))];
+    if (diff.length) fail(`I18N ${l}: ключи отличаются от русских: ${diff.slice(0, 5)}`);
+    state.lang = l;
+    i18n.onMissing = (key) => fail(`I18N ${l}: нет текста ${key}`);
+    bookingModal();
+    bookingForm();
+    for (const { slug } of SERVICES) for (const time of ['', 'morning', 'day', 'evening', 'night']) successView({ name: 'Тест', phone: '1', service: slug, date: '', time, comment: '' }, {});
+  }
+}
 
 /* ============================================================
-   2. Все страницы × все языки: путь → страница, canonical = адрес из sitemap
+   2. Первая страница визита и несуществующие адреса
    ============================================================ */
 const win = await boot(SITE + '/ru');
 if (win.location.pathname !== '/ru') fail(`BOOT /ru → ${win.location.pathname}`);
-for (const loc of locs) {
-  const path = loc.slice(SITE.length);
-  const doc = await go(win, path);
-  checkPage(win, path, { expectCanonical: loc });
-  const lang = path.split('/')[1];
-  if (doc.documentElement.lang !== lang) fail(`HTML LANG at ${path}: ${doc.documentElement.lang}`);
-}
+if (!win.document.querySelector('#view > *').fromServer) fail('ПЕРВАЯ СТРАНИЦА нарисована заново, а должна ожить готовая');
+if (win.document.querySelector('#home-booking-form [type="submit"]').disabled) fail('ФОРМА: кнопка готовой страницы не включилась');
+checkPage(win, '/ru', { expectCanonical: SITE + '/ru' });
 
-/* Несуществующие маршруты → страница 404 с noindex */
 for (const path of ['/ru/nonexistent', '/ru/services/unknown-service', '/ru/about/extra', '/en/doctors/doctor-1/x']) {
-  const doc = await go(win, path);
-  checkPage(win, path, { expectCanonical: SITE + path });
-  if (!/noindex/.test(doc.querySelector('meta[name="robots"]')?.content || '')) fail(`404 WITHOUT NOINDEX at ${path}`);
+  await go(win, path);
+  checkPage(win, path, { missing: true });
+  /* Хостинг отдаёт 404.html на русском — на другом языке скрипт рисует страницу заново */
+  const w = await boot(SITE + path);
+  checkPage(w, 'direct ' + path, { missing: true });
+  if (w.document.documentElement.lang !== path.split('/')[1] || w.location.pathname !== path) fail(`404 at ${path}: ${w.document.documentElement.lang} ${w.location.pathname}`);
+  w.close();
 }
 
 /* ============================================================
@@ -182,30 +80,43 @@ for (const path of ['/ru/nonexistent', '/ru/services/unknown-service', '/ru/abou
 }
 
 /* ============================================================
-   4. Прямые заходы по адресу (как после rewrites на Vercel)
+   4. Прямые заходы по адресу
    ============================================================ */
 {
   const w = await boot(SITE + '/de/services/therapy');
   checkPage(w, 'deep /de/services/therapy', { expectCanonical: SITE + '/de/services/therapy' });
-  if (w.document.documentElement.lang !== 'de') fail('DEEP LINK: язык не de');
+  if (w.document.documentElement.lang !== 'de' || !w.document.querySelector('#view > *').fromServer) fail('DEEP LINK: страница не та или нарисована заново');
   w.close();
 }
-{
-  /* Корень сайта → путь с языком (язык браузера jsdom — en) */
-  const w = await boot(SITE + '/');
-  if (!/^\/(ru|uz|en|es|fr|de)$/.test(w.location.pathname)) fail(`ROOT: ожидался /<язык>, получили ${w.location.pathname}`);
+/* Корень сайта и /index.html открывают язык браузера (в jsdom — английский) */
+for (const from of ['/', '/index.html']) {
+  const w = await boot(SITE + from);
+  if (w.location.pathname !== '/en') fail(`ROOT ${from}: ожидался /en, получили ${w.location.pathname}`);
   w.close();
 }
+/* Адрес без языка: сервер отвечает 404.html, скрипт открывает страницу на языке посетителя */
 {
-  const w = await boot(SITE + '/index.html');
-  if (!/^\/(ru|uz|en|es|fr|de)$/.test(w.location.pathname)) fail(`/index.html: ожидался /<язык>, получили ${w.location.pathname}`);
+  const w = await boot(SITE + '/services/therapy?utm_source=test');
+  if (w.location.pathname + w.location.search !== '/en/services/therapy?utm_source=test') fail(`АДРЕС БЕЗ ЯЗЫКА: ${w.location.href}`);
+  checkPage(w, '/services/therapy', { expectCanonical: SITE + '/en/services/therapy' });
+  w.close();
+}
+/* Со дня сборки сменился год — страница обновляется сама: от года зависят стаж врачей и подвал */
+{
+  const w = await boot(SITE + '/ru/about', { before: (window) => {
+    const Now = window.Date;
+    window.Date = class extends Now { getFullYear() { return super.getFullYear() + 1; } };
+  } });
+  if (w.document.querySelector('#view > *').fromServer) fail('НОВЫЙ ГОД: страница осталась прошлогодней');
+  if (!visibleText(w.document).includes(`© ${new Date().getFullYear() + 1}`)) fail('НОВЫЙ ГОД: в подвале прошлый год');
   w.close();
 }
 
 /* ============================================================
    5. Старые хеш-ссылки /#/ru/... → путь
    ============================================================ */
-for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/#/uz/services/therapy', '/uz/services/therapy'], ['/#/de/doctors/doctor-2/', '/de/doctors/doctor-2']]) {
+const { slug: someDoctor } = content.doctors.find((d) => d.visible !== false);
+for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/#/uz/services/therapy', '/uz/services/therapy'], [`/#/de/doctors/${someDoctor}/`, `/de/doctors/${someDoctor}`]]) {
   const w = await boot(SITE + from);
   if (w.location.pathname !== to || w.location.hash !== '') fail(`LEGACY ${from}: получили ${w.location.pathname}${w.location.hash}, ожидался ${to}`);
   checkPage(w, 'legacy ' + from, { expectCanonical: SITE + to });
@@ -214,7 +125,7 @@ for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/
 {
   /* Старую ссылку вставили в адресную строку на уже открытом сайте */
   win.location.hash = '#/es/contacts';
-  await wait(60);
+  await wait(200);
   if (win.location.pathname !== '/es/contacts' || win.location.hash) fail(`LEGACY HASHCHANGE: ${win.location.pathname}${win.location.hash}`);
 }
 
@@ -260,17 +171,18 @@ for (const [from, to] of [['/#/en/prices', '/en/prices'], ['/#/fr/', '/fr'], ['/
   if (v0) {
     if (v0.getAttribute('src')) fail('VIDEO: src подключён сразу при отрисовке, а должен — позже');
     if (v0.getAttribute('preload') !== 'none') fail('VIDEO: preload должен быть none до подключения');
-    if (!v0.getAttribute('poster')) fail('VIDEO: нет постера');
+    if (!/^\/assets\/videos\/video-1\.[0-9a-f]{8}\.poster\.webp$/.test(v0.getAttribute('poster') || '')) fail(`VIDEO: постер ${v0.getAttribute('poster')}`);
     await wait(300);
     const src = v0.getAttribute('src') || '';
     if (!/^\/assets\/videos\/video-1\.[0-9a-f]{8}\.mp4$/.test(src)) fail(`VIDEO: ожидался путь от корня /assets/videos/video-1.<хеш>.mp4, получили "${src}"`);
   } else fail('VIDEO: на главной нет проигрывателя');
 
-  /* Телефон → облегчённая версия */
+  /* Телефон → облегчённая версия, если она загружена */
   const wm = await boot(SITE + '/ru', { media: { '(max-width: 767px)': true } });
   await wait(300);
   const vm = wm.document.querySelector('[data-vslot="0"]')?.getAttribute('src') || '';
-  if (!/^\/assets\/videos\/video-1\.mobile\.[0-9a-f]{8}\.mp4$/.test(vm)) fail(`VIDEO MOBILE: получили "${vm}"`);
+  const light = existsSync(new URL('./src/assets/videos/video-1.mobile.mp4', import.meta.url)) ? 'video-1.mobile' : 'video-1';
+  if (!new RegExp(`^/assets/videos/${light}\\.[0-9a-f]{8}\\.mp4$`).test(vm)) fail(`VIDEO MOBILE: ожидался ${light}, получили "${vm}"`);
   wm.close();
 
   /* prefers-reduced-motion и Save-Data → только постер */
@@ -532,18 +444,14 @@ async function submitValid(doc, form) {
 }
 
 /* ============================================================
-   8а. Google Tag Manager: код в <head> и переходы по страницам
+   8а. Google Tag Manager: загрузка и переходы по страницам
    ============================================================ */
 {
-  /* Официальный загрузчик gtm.js выше <title>; без gtag('js') — иначе
-     событие gtm.js (триггер «Все страницы») сработает дважды */
-  const head = html.slice(0, html.indexOf('</head>'));
-  const at = head.indexOf("'GTM-KHMXBZ78');");
-  if (at < 0 || at > head.indexOf('<title>') || head.indexOf('<meta charset') > at) fail('GTM: код контейнера не в начале <head>');
-  if (!head.includes("'https://www.googletagmanager.com/gtm.js?id='+i+dl")) fail('GTM: нет загрузчика gtm.js');
-  if (/gtag\(\s*['"]js['"]/.test(html)) fail("GTM: вызов gtag('js') продублирует событие gtm.js");
-  const adminHtml = readFileSync(new URL('./dist/admin/index.html', import.meta.url), 'utf8');
-  if (/googletagmanager/.test(adminHtml)) fail('GTM: код попал в админку');
+  /* Сам код контейнера на каждой странице проверяет tests/pages.test.mjs.
+     Вызова gtag('js') быть не должно: событие gtm.js (триггер «Все страницы»)
+     сработало бы дважды */
+  if (/gtag\(\s*['"]js['"]/.test(readFileSync(new URL('./dist/ru/index.html', import.meta.url), 'utf8'))) fail("GTM: вызов gtag('js') продублирует событие gtm.js");
+  if (/googletagmanager/.test(readFileSync(new URL('./dist/admin/index.html', import.meta.url), 'utf8'))) fail('GTM: код попал в админку');
 
   const gtmScript = (w) => w.document.querySelector('script[src="https://www.googletagmanager.com/gtm.js?id=GTM-KHMXBZ78"]');
   const w = await boot(SITE + '/ru/services');
@@ -599,8 +507,9 @@ async function submitValid(doc, form) {
 
   /* Смена языка через переключатель */
   click(win, doc.querySelector('.lang__item[data-lang="de"]'));
-  await wait();
+  await wait(200);
   if (win.location.pathname !== '/de') fail('LANG SWITCH FAILED: ' + win.location.pathname);
+  if (!/umid_lang=de/.test(win.document.cookie)) fail('LANG SWITCH: язык не запомнен для сервера: ' + win.document.cookie);
   if (win.document.documentElement.lang !== 'de') fail('HTML LANG NOT UPDATED');
 
   /* Фильтр и поиск в прайсе */
@@ -675,7 +584,7 @@ win.close();
     if (!d.querySelector('.split img[src="https://example.org/doc.webp"]')) fail(`FILLED ${l}: нет фото врача`);
     if (!d.querySelector('.preview-bar')) fail(`FILLED ${l}: нет плашки предпросмотра`);
     if (d.querySelector('meta[name="robots"]').content !== 'noindex,nofollow') fail(`FILLED ${l}: предпросмотр не закрыт от индексации`);
-    const person = [...d.querySelectorAll('script[data-jsonld]')].map((s) => JSON.parse(s.textContent)).find((x) => x['@type'] === 'Person');
+    const person = jsonLd(d).find((x) => x['@type'] === 'Person');
     if (!person || person.name !== name) fail(`FILLED ${l}: нет разметки Person`);
     await go(w, `/${l}/doctors/skrytyy-vrach`);
     if (/Скрытый/.test(visibleText(w.document))) fail(`FILLED ${l}: страница скрытого врача должна быть 404`);
@@ -1045,14 +954,4 @@ async function call(opts) {
   }
 }
 
-/* ---- Отчёт ---- */
-console.log(`Проверено маршрутов: ${stats.length} (из sitemap.xml: ${locs.length})`);
-console.log('Средний объём текста на странице:', Math.round(stats.reduce((a, s) => a + s.chars, 0) / stats.length), 'символов');
-console.log('Минимальный:', Math.min(...stats.map((s) => s.chars)));
-if (errors.length) {
-  console.log(`\n❌ ОШИБОК: ${errors.length}`);
-  [...new Set(errors)].slice(0, 40).forEach((e) => console.log(' -', e));
-  process.exit(1);
-} else {
-  console.log('\n✅ Все проверки пройдены');
-}
+report('Сайт в браузере и заявки');

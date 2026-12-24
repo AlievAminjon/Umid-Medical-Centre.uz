@@ -9,14 +9,28 @@
     "api/admin.js": { "maxDuration": 60 },
     "api/booking.js": { "maxDuration": 30 }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "umid_lang", "value": "(?<lang>ru|uz|en|es|fr|de)" }],
+      "destination": "/:lang",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept-language", "value": "(?:[^,]*,)*?\\s*(?<lang>ru|uz|en|es|fr|de)(?:[-;,].*)?" }],
+      "destination": "/:lang",
+      "permanent": false
+    },
+    { "source": "/", "destination": "/ru", "permanent": false },
+    { "source": "/:path*/index.html", "destination": "/:path*", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/:lang(ru|uz|en|es|fr|de)", "destination": "/index.html" },
-    { "source": "/:lang(ru|uz|en|es|fr|de)/:path*", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/admin/index.html" }
   ],
   "headers": [
     {
-      "source": "/assets/(videos|photos|docs)/(.*)",
+      "source": "/assets/(css|js|img|fonts|photos|videos|docs)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
@@ -27,12 +41,6 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {

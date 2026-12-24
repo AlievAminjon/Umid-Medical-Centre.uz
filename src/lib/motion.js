@@ -5,6 +5,7 @@
    Всё уважает prefers-reduced-motion и работает без JS-ошибок,
    если браузер не поддерживает IntersectionObserver.
    ============================================================ */
+import { groupDigits } from './core.js';
 
 /** Системная настройка «уменьшить движение» — единственный источник правды. */
 export const prefersReducedMotion = () =>
@@ -16,6 +17,23 @@ const canHover = () =>
 /* ---------------- Reveal ---------------- */
 let revealObserver = null;
 let revealTimer = null;
+
+/**
+ * Первая страница приходит готовой, и пока грузится скрипт, её закрывает
+ * заставка. Возвращаем всё в начальное положение: блоки прячем без перехода
+ * (иначе вместо появления они бы гасли), а въезд шапки и содержимого
+ * запускаем заново — он прошёл под заставкой.
+ */
+export function restartEntrance() {
+  if (prefersReducedMotion()) return;
+  const html = document.documentElement;
+  html.classList.add('js-motion', 'motion-off');
+  html.getBoundingClientRect();
+  html.classList.remove('motion-off');
+  document.querySelectorAll('.header, #view').forEach((el) => {
+    if (el.getAnimations) el.getAnimations().forEach((a) => { a.cancel(); a.play(); });
+  });
+}
 
 /** Показать элемент немедленно (без наблюдателя). */
 function showNow(el) {
@@ -45,8 +63,8 @@ function applyStagger(root) {
   });
 }
 
-/** Совместимость со старой разметкой: data-reveal-delay="1..7" → каскад. */
-function applyLegacyDelays(root) {
+/** Своя задержка блока вне каскада: data-reveal-delay="3" — три шага по 75 мс. */
+function applyOwnDelays(root) {
   Array.from(root.querySelectorAll('[data-reveal-delay]')).forEach((el) => {
     if (el.style.getPropertyValue('--rd')) return;
     const n = Number(el.dataset.revealDelay) || 0;
@@ -64,7 +82,7 @@ export function initMotion(root = document) {
 
   document.documentElement.classList.add('js-motion');
   applyStagger(root);
-  applyLegacyDelays(root);
+  applyOwnDelays(root);
 
   if (!('IntersectionObserver' in window)) { items.forEach((n) => n.classList.add('in')); return; }
 
@@ -156,7 +174,7 @@ function revealedChain(el) {
 
 function runCount(el) {
   const out = el.querySelector('.count');
-  const { finalText, pre, post, target, fmt } = el._count || {};
+  const { finalText, pre, post, target } = el._count || {};
   if (!out || !finalText) return;
   const t0 = performance.now();
   const frame = (now) => {
@@ -164,7 +182,7 @@ function runCount(el) {
     /* Быстрый разбег и мягкое торможение у финиша */
     const e = p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
     if (p < 1) {
-      out.textContent = pre + fmt.format(Math.round(target * e)) + post;
+      out.textContent = pre + groupDigits(Math.round(target * e)) + post;
       requestAnimationFrame(frame);
     } else {
       out.textContent = finalText;
@@ -195,7 +213,7 @@ function startCountsIn(root) {
 export function initCounters(root = document) {
   const items = Array.from(root.querySelectorAll('[data-count]'));
   if (!items.length || prefersReducedMotion() || !('IntersectionObserver' in window)
-    || typeof requestAnimationFrame !== 'function' || typeof Intl === 'undefined') return;
+    || typeof requestAnimationFrame !== 'function') return;
   items.forEach((el) => {
     const out = el.querySelector('.count');
     const target = Number(el.dataset.count);
@@ -203,12 +221,10 @@ export function initCounters(root = document) {
     const finalText = out.textContent;
     const m = finalText.match(/^(\D*?)(\d[\d\s.,]*\d|\d)(\D*)$/);
     if (!m) return;
-    let fmt;
-    try { fmt = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 0 }); } catch { return; }
-    el._count = { finalText, pre: m[1], post: m[3], target, fmt, started: false };
+    el._count = { finalText, pre: m[1], post: m[3], target, started: false };
     const w = Math.max(out.getBoundingClientRect().width, parseFloat(getComputedStyle(el).minWidth) || 0);
     if (w) el.style.minWidth = `${Math.ceil(w)}px`;
-    out.textContent = m[1] + fmt.format(0) + m[3];
+    out.textContent = `${m[1]}0${m[3]}`;
     el.classList.add('is-counting');
     if (el.parentElement && el.parentElement.closest('[data-reveal]')) {
       /* Запустит раскрытие карточки (showNow); если она уже раскрыта — сразу */

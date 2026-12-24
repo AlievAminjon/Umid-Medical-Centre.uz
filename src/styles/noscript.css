@@ -1,0 +1,31 @@
+/* ============================================================
+   Сайт без JavaScript: подключается внутри <noscript>.
+   ------------------------------------------------------------
+   Всё содержимое уже есть в HTML. Здесь раскрываем то, что обычно
+   открывает скрипт, и убираем кнопки, которые без него не работают.
+   ============================================================ */
+.loader,.progress,.floaters,.burger,.vplayer__toggle,.vthumbs,.tabs,.price-tools,.bookcard,.acc__ico,[data-book]{display:none!important}
+
+/* Вкладки и ответы на вопросы — открыты все */
+[data-panel][hidden]{display:block!important}
+[data-panel]+[data-panel]{margin-top:clamp(56px,6vw,104px)}
+.acc__panel{max-height:none}
+.acc__btn{cursor:default}
+
+/* Список языков открывается наведением или клавишей Tab */
+.lang__menu{top:100%}
+.lang:hover .lang__menu,.lang:focus-within .lang__menu{opacity:1;visibility:visible;transform:none}
+.lang:hover .lang__item,.lang:focus-within .lang__item{opacity:1;transform:none}
+
+/* Телефон и планшет: вместо меню на весь экран — ссылки под шапкой */
+@media (max-width:1219px){
+  .mmenu{position:static;padding:0;opacity:1;visibility:visible;overflow:visible}
+  .mmenu::before,.mmenu__inner>:not(.mmenu__nav),.mmenu__num,.mmenu__link svg{display:none}
+  .mmenu__inner{padding:8px var(--gutter) 18px}
+  .mmenu__nav{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+  .mmenu__link{padding:11px 2px;font-size:1rem;opacity:1;transform:none}
+}
+@media (min-width:1220px){.mmenu{display:none}}
+
+.bookpanel__grid{grid-template-columns:1fr}
+.bottombar__grid{grid-template-columns:repeat(3,1fr)}
