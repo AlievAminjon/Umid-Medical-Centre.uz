@@ -1,6 +1,6 @@
 /* ============================================================
    Сборка с данными, которых клиника ещё не внесла: отзывы, площадка
-   с отзывами, цены, документ, соцсеть, точка на карте.
+   с отзывами, цены, документ, фото команды, соцсеть, точка на карте.
    ------------------------------------------------------------
    Временная копия проекта собирается с пробными данными и проходит те же
    проверки, что и сам сайт (pages.test.mjs): всё, что внесут в админке,
@@ -9,10 +9,11 @@
    Запуск: npm run qa:filled (npm run build не нужен — копию тест собирает сам)
    ============================================================ */
 import { execFile } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const copy = mkdtempSync(join(tmpdir(), 'umid-filled-'));
@@ -44,6 +45,12 @@ try {
   mkdirSync(join(copy, 'src/assets/docs'), { recursive: true });
   writeFileSync(join(copy, 'src/assets/docs/license.pdf'), '%PDF-1.4\n%%EOF\n');
 
+  /* Фото команды загружено, а у врача своего снимка нет */
+  const photos = join(copy, 'src/assets/photos');
+  await sharp({ create: { width: 1600, height: 900, channels: 3, background: '#2f5fa8' } }).webp().toFile(join(photos, 'team.webp'));
+  const doctor = data.doctors.find((d) => d.visible !== false).slug;
+  for (const f of readdirSync(join(photos, 'doctors'))) if (f.startsWith(doctor + '.')) rmSync(join(photos, 'doctors', f));
+
   const build = await run('build.mjs');
   if (!build.ok) throw new Error('копия не собралась:\n' + build.out);
 
@@ -58,7 +65,9 @@ try {
       [`/${l}/reviews`, '.review', 2, 'отзывы'],
       [`/${l}/patients`, '.docitem[href^="/assets/docs/license."]', 1, 'лицензия'],
       [`/${l}/contacts`, '.map__actions a[href*="39.72341%2C64.55212"]', 1, 'точка на карте Google'],
-      [`/${l}/prices`, '.prow__val', 1, 'цена в прайсе']
+      [`/${l}/prices`, '.prow__val', 1, 'цена в прайсе'],
+      [`/${l}/about`, 'img[src^="/assets/photos/team."]', 1, 'фото команды в галерее'],
+      [`/${l}/doctors/${doctor}`, '.split .ph__mark', 1, 'логотип у врача без своего фото']
     ]) {
       const found = openRaw(path).window.document.querySelectorAll(sel).length;
       if (found !== count) fail(`${path}: ${what} — ${found}, ожидалось ${count}`);

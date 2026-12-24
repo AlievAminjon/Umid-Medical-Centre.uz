@@ -44,6 +44,7 @@ export function doctorPage(slug) {
   const spec = facts.role;
   const ph = isPlaceholder(d);
   const bio = pickText(d.bio);
+  /* Своего фото нет — логотип: на общем снимке команды не видно, кто из них этот врач */
   const file = doctorPhoto(d);
   const others = DOCTORS.filter((x) => x.slug !== slug).slice(0, 3);
   const row = (label, value) => value
@@ -67,10 +68,10 @@ export function doctorPage(slug) {
     <div class="container container--wide">
       <div class="split split--wide">
         <div data-reveal="clip">${file
-          ? frame('team', { file, pos: d.photoPos, ratio: '4/4.6', shape: 'soft', title: name, sizes: '(max-width: 899px) 100vw, 45vw' })
+          ? frame(null, { file, pos: d.photoPos, ratio: '4/4.6', shape: 'soft', title: name, sizes: '(max-width: 899px) 100vw, 45vw' })
           : ph
-            ? frame('team', { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })
-            : frame('team', { ratio: '4/4.6', shape: 'soft', quiet: true, title: name })}</div>
+            ? frame(null, { ratio: '4/4.6', shape: 'soft', tag: 'doctor', title: t('doctors.photoNote'), hint: t('doctors.placeholderLead') })
+            : frame(null, { ratio: '4/4.6', shape: 'soft', quiet: true, title: name })}</div>
         <div>
           <div class="eyebrow" data-reveal="fade">${esc(t('doctors.specialtyLabel'))}</div>
           <h2 data-reveal="fade">${maskLine(esc(t('doctors.profileTitle')))}</h2>
