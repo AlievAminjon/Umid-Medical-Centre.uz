@@ -1,7 +1,7 @@
 export default {
   common: {
     brandSub: 'Medical Centre',
-    from: 'à partir de', currency: 'UZS', onRequest: 'Sur demande',
+    from: 'à partir de', currency: 'UZS',
     street: '21A avenue de Boukhara', city: 'Kogon', region: 'Région de Boukhara',
     addressShort: '21A av. de Boukhara, Kogon',
     addressFull: '21A avenue de Boukhara, ville de Kogon, région de Boukhara',
@@ -16,7 +16,7 @@ export default {
     play: 'Lire la vidéo', pause: 'Pause',
     more: 'En savoir plus', all: 'Tout voir', menu: 'Menu', close: 'Fermer',
     language: 'Langue', chooseLanguage: 'Choisissez votre langue',
-    soon: 'En préparation', open24: 'Ouvert maintenant', askPrice: 'Demander le tarif', toTop: 'Haut de page', skip: 'Aller au contenu'
+    open24: 'Ouvert maintenant', askPrice: 'Demander le tarif', toTop: 'Haut de page', skip: 'Aller au contenu'
   },
 
   nav: {
@@ -68,7 +68,7 @@ export default {
     prices: {
       eyebrow: 'Tarifs',
       title: 'Des tarifs clairs avant le début des soins',
-      lead: 'Nous publions des tarifs indicatifs pour les principaux soins et confirmons le montant final après l’examen et le diagnostic.',
+      lead: 'Le secrétariat vous renseigne sur le tarif de chaque soin, et le montant final est confirmé après l’examen et le diagnostic.',
       cta: 'Ouvrir la liste complète'
     },
     doctors: {
@@ -92,7 +92,6 @@ export default {
       eyebrow: 'Technologies',
       title: 'Des technologies dignes de confiance',
       lead: 'Un diagnostic et des soins modernes dans un cadre calme, sans précipitation ni actes superflus.',
-      badge: { b: 'Équipement à confirmer', s: 'Nous ne publions que ce qui est réellement au cabinet' },
       items: [
         { t: 'Le diagnostic avant les soins', d: 'Un examen et, si nécessaire, une radiographie. Le praticien explique pourquoi.' },
         { t: 'Un plan que l’on voit', d: 'Le praticien montre la situation clinique et passe en revue les options avec vous.' },
@@ -296,12 +295,11 @@ export default {
 
   prices: {
     title: 'Tarifs',
-    lead: 'Tarifs indicatifs en soums pour les principaux soins. Le montant exact est confirmé après l’examen et le diagnostic, avant le début des soins.',
+    lead: 'Le secrétariat vous renseigne sur le tarif de chaque soin, par messagerie ou par téléphone. Le montant exact est confirmé après l’examen et le diagnostic, avant le début des soins.',
     search: 'Rechercher un soin…',
     all: 'Toutes les catégories',
     empty: 'Aucun résultat pour cette recherche. Essayez un autre mot ou écrivez-nous, nous vous renseignerons.',
     note: 'Le coût final du traitement est déterminé après l’examen, le diagnostic et l’élaboration d’un plan de traitement individuel.',
-    pendingText: 'Les tarifs en vigueur sont en cours de validation par la clinique et apparaîtront ici. En attendant, le secrétariat vous renseigne sur n’importe quel acte, par messagerie ou par téléphone.',
     ask: 'Demander le tarif',
     categories: {
       consult: { name: 'Consultation et diagnostic', items: { examination: 'Consultation et examen dentaire', xrayTarget: 'Radiographie rétro-alvéolaire', xrayPano: 'Radiographie panoramique', plan: 'Élaboration du plan de traitement' } },
@@ -352,7 +350,6 @@ export default {
       { t: 'Ouvert 24/7', d: 'La clinique fonctionne jour et nuit, tous les jours.' }
     ],
     galleryTitle: 'La clinique de l’intérieur',
-    galleryLead: 'Les photographies réelles seront ajoutées après une séance professionnelle. Voici les emplacements qui leur sont réservés.',
     gallery: [
       { t: 'Façade et entrée', d: 'Comment nous trouver depuis la rue' },
       { t: 'Accueil', d: 'Réception et enregistrement' },
@@ -361,8 +358,7 @@ export default {
       { t: 'Salle de stérilisation', d: 'Traitement des instruments' },
       { t: 'L’équipe', d: 'Praticiens et secrétariat' }
     ],
-    techTitle: 'Technologies et équipement',
-    techNote: 'Cette rubrique est préparée pour des données réelles : équipements, fabricants et usages apparaîtront après validation.'
+    techTitle: 'Technologies et équipement'
   },
 
   patients: {
@@ -393,16 +389,16 @@ export default {
       { q: 'Êtes-vous ouverts la nuit ?', a: 'Oui, la clinique fonctionne 24h/24, tous les jours. Mieux vaut appeler avant de venir afin que le secrétariat prépare votre passage.' }
     ],
     paymentTitle: 'Règlement',
-    paymentLead: 'Les modes de règlement sont confirmés par le secrétariat ; la liste à jour apparaîtra ici.',
+    paymentLead: 'Le secrétariat vous indique les modes de règlement disponibles, par messagerie ou par téléphone.',
     payment: [
       { t: 'Règlement après validation du devis', d: 'Vous connaissez le montant avant le début des soins.' },
       { t: 'Règlement échelonné', d: 'Pour les traitements longs, le règlement peut être réparti par étapes : renseignez-vous auprès du secrétariat.' },
       { t: 'Justificatifs de paiement', d: 'Les documents justificatifs sont remis sur demande.' }
     ],
     docsTitle: 'Documents',
-    docsLead: 'Informations patient et documents juridiques de la clinique. Les fichiers sont publiés au fur et à mesure.',
+    docsLead: 'Informations patient et documents juridiques de la clinique.',
     documents: {
-      license: { t: 'Licence d’activité médicale', d: 'Une copie sera publiée par la clinique' },
+      license: { t: 'Licence d’activité médicale', d: 'Copie du document' },
       rules: { t: 'Règles des prestations payantes', d: 'Prise de rendez-vous, règlement et annulation' },
       privacy: { t: 'Politique de confidentialité', d: 'Comment nous traitons les données personnelles' },
       consent: { t: 'Consentement au traitement des données', d: 'Formulaire signé au cabinet' },
@@ -414,15 +410,11 @@ export default {
 
   reviews: {
     title: 'Avis',
-    lead: 'Les avis montrent comment une clinique communique, explique ses tarifs et traite ses patients. Nous ne publions que de vrais avis issus de plateformes externes.',
-    emptyTitle: 'De vrais avis de patients apparaîtront ici',
-    emptyText: 'Nous ne publions pas d’avis inventés. Dès que la clinique aura activé ses profils sur les cartes et les réseaux sociaux, les avis apparaîtront ici avec le lien vers la source.',
+    lead: 'Les avis montrent comment une clinique communique, explique ses tarifs et traite ses patients.',
     ratingLabel: 'Note moyenne',
-    countLabel: 'avis',
+    count: { one: 'avis', many: 'avis', other: 'avis' },
     source: 'Source',
-    pending: 'En attente de publication',
     sourcesTitle: 'Plateformes d’avis',
-    sourcesLead: 'Les liens vers les profils de la clinique apparaîtront une fois ceux-ci activés.',
     sources: { google: 'Google Maps', yandex: 'Yandex Maps', twogis: '2GIS', instagram: 'Instagram' },
     leaveTitle: 'Vous êtes venu chez nous ?',
     leaveLead: 'Racontez votre expérience : cela aide d’autres patients à décider et nous aide à progresser.',
@@ -433,9 +425,8 @@ export default {
     title: 'Contact',
     lead: 'La clinique est ouverte 24h/24. Appelez, écrivez-nous ou laissez une demande : le secrétariat vous aidera à trouver un créneau.',
     labels: { phone: 'Téléphone', hours: 'Horaires', messengers: 'Messageries', socials: 'Réseaux sociaux' },
-    landmarksTitle: 'Repères et stationnement',
-    landmarksText: 'Une description détaillée de l’entrée, du stationnement et de l’arrêt le plus proche sera ajoutée par la clinique. Si vous ne trouvez pas l’entrée, appelez-nous : le secrétariat vous guidera.',
-    mapNote: 'Le point exact du cabinet principal apparaîtra sur la carte dès que la clinique aura confirmé ses coordonnées. En attendant, vous pouvez ouvrir son adresse dans le service de cartographie de votre choix.',
+    routeTitle: 'Comment venir',
+    routeText: 'Si vous ne trouvez pas l’entrée, appelez-nous : le secrétariat vous guidera.',
     openGoogle: 'Ouvrir dans Google Maps',
     openYandex: 'Ouvrir dans Yandex Maps',
     formTitle: 'Laisser une demande',
@@ -492,9 +483,9 @@ export default {
       home: { title: 'UMID Medical Centre — cabinet dentaire à Kogon et Boukhara, 24/7', description: 'Dentisterie familiale moderne à Kogon (région de Boukhara). Soins dentaires, implants, prothèses, orthodontie et dentisterie pédiatrique. Ouvert 24h/24 : {phone}.' },
       about: { title: 'La clinique — UMID Medical Centre, Kogon', description: 'Le déroulement des rendez-vous chez UMID Medical Centre : diagnostic, plan de traitement, tarifs transparents et ouverture 24h/24 à Kogon, région de Boukhara.' },
       services: { title: 'Soins dentaires à Kogon — UMID Medical Centre', description: 'Soins conservateurs, implants, prothèses, orthodontie, dentisterie pédiatrique, hygiène, chirurgie et blanchiment chez UMID Medical Centre à Kogon.' },
-      prices: { title: 'Tarifs dentaires à Kogon et Boukhara — UMID Medical Centre', description: 'Tarifs indicatifs en soums pour les principaux soins dentaires. Le montant final est fixé après l’examen et le diagnostic.' },
+      prices: { title: 'Tarifs dentaires à Kogon et Boukhara — UMID Medical Centre', description: 'Soins et tarifs du cabinet dentaire UMID Medical Centre à Kogon et Boukhara. Le secrétariat vous renseigne ; le montant exact est confirmé après l’examen.' },
       doctors: { title: 'Nos praticiens — UMID Medical Centre, Kogon', description: 'Les spécialistes du cabinet dentaire UMID Medical Centre : domaines d’intervention, formation et langues parlées.' },
-      reviews: { title: 'Avis des patients — UMID Medical Centre', description: 'Avis authentiques sur le cabinet dentaire UMID Medical Centre à Kogon et liens vers les plateformes externes.' },
+      reviews: { title: 'Avis des patients — UMID Medical Centre', description: 'Avis sur le cabinet dentaire UMID Medical Centre à Kogon. Vous êtes venu chez nous ? Racontez votre expérience : cela aide d’autres patients à décider.' },
       patients: { title: 'Patients : rendez-vous, questions et documents — UMID Medical Centre', description: 'Préparer sa visite, réponses aux questions fréquentes, modes de règlement et documents de la clinique UMID Medical Centre à Kogon.' },
       contacts: { title: 'Contact et adresses — UMID Medical Centre, Kogon et Boukhara', description: 'Deux cabinets : 21A avenue de Boukhara, ville de Kogon, et 266 rue Bahauddin Naqshband, ville de Boukhara. Téléphone {phone}, Telegram et WhatsApp. Ouvert 24h/24.' },
       privacy: { title: 'Politique de confidentialité — UMID Medical Centre', description: 'Comment UMID Medical Centre traite et protège les données personnelles des patients qui envoient une demande sur le site.' },
@@ -503,7 +494,6 @@ export default {
   },
 
   legal: {
-    updated: 'Ce document a été préparé pour le site de la clinique et sera approuvé dans sa version définitive avant la mise en ligne.',
     privacy: {
       title: 'Politique de confidentialité',
       lead: 'Ce document explique quelles données nous recevons via le site, à quoi elles servent et comment elles sont protégées.',

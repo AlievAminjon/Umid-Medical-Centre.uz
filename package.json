@@ -10,8 +10,9 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "build": "node build.mjs",
-    "qa": "node tests/pages.test.mjs && node qa.mjs",
+    "qa": "node tests/pages.test.mjs && node tests/filled.test.mjs && node qa.mjs",
     "qa:pages": "node tests/pages.test.mjs",
+    "qa:filled": "node tests/filled.test.mjs",
     "qa:admin": "node tests/admin.test.mjs",
     "all": "npm run build && npm run qa && npm run qa:admin"
   },

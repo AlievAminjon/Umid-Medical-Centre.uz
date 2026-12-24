@@ -1,5 +1,6 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, tl, href, assetUrl } from '../lib/core.js';
+import { DOC_FILES } from '../lib/assets.js';
 import { DOCUMENTS } from '../data/clinic.js';
 import { secHead, tabs, tabPanel, accordion, pageHero, ctaBand, note, badge } from '../components/ui.js';
 import { processSteps } from '../sections/process.js';
@@ -43,18 +44,19 @@ function panelPayment() {
     <div class="mt-5">${note(t('prices.note'))}</div>`;
 }
 
+/** Документы — только те, что можно открыть: страница сайта или загруженный файл */
 function panelDocs() {
   return `${secHead({ title: t('patients.docsTitle'), lead: t('patients.docsLead') })}
     <div class="doclist" data-stagger="70">
-      ${DOCUMENTS.map((d) => {
+      ${DOCUMENTS.filter((d) => d.route || DOC_FILES[d.id]).map((d) => {
         const title = t(`patients.documents.${d.id}.t`);
         const sub = t(`patients.documents.${d.id}.d`);
         const inner = `<span class="icon-tile icon-tile--sm">${icon('doc')}</span>
           <span><b>${esc(title)}</b><small>${esc(sub)}</small></span>
-          ${d.route || d.file ? badge(t('patients.open')) : badge(t('common.soon'), 'badge--soon')}`;
-        if (d.route) return `<a class="docitem" href="${href(d.route)}" data-reveal="up-sm">${inner}</a>`;
-        if (d.file) return `<a class="docitem" href="${esc(assetUrl(d.file))}" target="_blank" rel="noopener" data-reveal="up-sm">${inner}</a>`;
-        return `<div class="docitem" data-reveal="up-sm">${inner}</div>`;
+          ${badge(t('patients.open'))}`;
+        return d.route
+          ? `<a class="docitem" href="${href(d.route)}" data-reveal="up-sm">${inner}</a>`
+          : `<a class="docitem" href="${esc(assetUrl(DOC_FILES[d.id]))}" target="_blank" rel="noopener" data-reveal="up-sm">${inner}</a>`;
       }).join('')}
     </div>`;
 }

@@ -1,11 +1,10 @@
 /* ============================================================
    TECHNOLOGY — тёмная секция «Технологии, которым доверяют»
-   Конкретные модели оборудования не указываем: клиника ещё
-   не подтвердила перечень. В вёрстке для него готово место.
+   Здесь описано, как проходит приём. Конкретные модели
+   оборудования не указываем: клиника не дала их перечень.
    ============================================================ */
-import { icon } from '../lib/icons.js';
 import { esc, t, tl, href } from '../lib/core.js';
-import { btn, frame, note, maskLine } from '../components/ui.js';
+import { btn, frame, maskLine } from '../components/ui.js';
 
 export function technologySection() {
   const items = tl('home.tech.items');
@@ -16,14 +15,7 @@ export function technologySection() {
       <div class="tech">
 
         <div class="tech__visual" data-reveal="clip">
-          ${frame('equipment', { ratio: '4/4.6', tint: true, tag: 'equipment', title: t('about.techTitle'), hint: t('about.galleryLead') })}
-          <div class="tech__badge parallax">
-            <span class="icon-tile icon-tile--glass icon-tile--sm">${icon('scan')}</span>
-            <span>
-              <b>${esc(t('home.tech.badge.b'))}</b>
-              <span>${esc(t('home.tech.badge.s'))}</span>
-            </span>
-          </div>
+          ${frame('equipment', { ratio: '4/4.6', tint: true, tag: 'equipment', title: t('about.techTitle') })}
         </div>
 
         <div>
@@ -38,8 +30,6 @@ export function technologySection() {
               <span>${esc(it.d)}</span>
             </div>`).join('')}
           </div>
-
-          <div class="mt-4">${note(t('about.techNote'))}</div>
 
           <div class="row mt-4" data-reveal="up">
             ${btn({ variant: 'onink', label: t('nav.about'), iconAfter: 'arrowUpRight', href: href('about') })}

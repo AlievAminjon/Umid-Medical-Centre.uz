@@ -2,11 +2,9 @@ import { icon } from '../lib/icons.js';
 import { esc, t, href, money } from '../lib/core.js';
 import { PRICES, CLINIC } from '../data/clinic.js';
 import { PRICE_CATEGORIES } from '../data/schema.js';
-import { btn, pageHero, ctaBand, note, chip, badge } from '../components/ui.js';
+import { btn, pageHero, ctaBand, note, chip } from '../components/ui.js';
 
-const pricesApproved = () => Object.keys(PRICES).length > 0;
-
-/** Строка прайса. Пока цена не утверждена — вместо суммы живой контакт. */
+/** Строка прайса. Цены нет — вместо суммы ссылка «Спросить цену». */
 function priceRow(catId, itemId) {
   const name = t(`prices.categories.${catId}.items.${itemId}`);
   const value = PRICES[itemId];
@@ -23,12 +21,10 @@ export default function pricesPage() {
   return pageHero({
     title: t('prices.title'),
     lead: t('prices.lead'),
-    meta: `${chip('wallet', t('common.currency'))}${chip('clock', t('common.hours'))}`
+    meta: `${Object.keys(PRICES).length ? chip('wallet', t('common.currency')) : ''}${chip('clock', t('common.hours'))}`
   }) + `
   <section class="section">
     <div class="container container--wide">
-      ${pricesApproved() ? '' : `<div class="mb-4">${note(t('prices.pendingText'), 'info')}</div>`}
-
       <div class="price-tools" data-reveal="up">
         <label class="search">
           <span class="sr-only">${esc(t('prices.search'))}</span>
@@ -47,7 +43,6 @@ export default function pricesPage() {
             <div class="pricecat__head">
               <span class="icon-tile icon-tile--sm">${icon(c.icon)}</span>
               <h2 class="pricecat__title">${esc(t(`prices.categories.${c.id}.name`))}</h2>
-              ${pricesApproved() ? '' : badge(t('common.onRequest'), 'badge--soon')}
             </div>
             <ul>${c.items.map((i) => priceRow(c.id, i)).join('')}</ul>
           </section>`).join('')}

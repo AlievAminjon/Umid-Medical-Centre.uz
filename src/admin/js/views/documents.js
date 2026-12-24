@@ -41,7 +41,7 @@ export default {
           h('b', {}, d.title),
           h('span', { class: 'muted small' }, d.desc),
           h('div', { class: 'row' },
-            path ? h('span', { class: 'badge badge--ok' }, `${path.split('.').pop().toUpperCase()} · ${formatBytes(entry.size)}`) : h('span', { class: 'badge badge--warn' }, 'Не загружен — на сайте «Готовится»'),
+            path ? h('span', { class: 'badge badge--ok' }, `${path.split('.').pop().toUpperCase()} · ${formatBytes(entry.size)}`) : h('span', { class: 'badge badge--warn' }, 'Не загружен — на сайте не показан'),
             path ? uploadBadge(path) : null),
           path ? uploadError(path) : null),
         h('div', { class: 'item__actions' },

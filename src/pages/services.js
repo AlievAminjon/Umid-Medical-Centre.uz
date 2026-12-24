@@ -65,7 +65,7 @@ export function servicePage(slug) {
           </ul>
         </div>
         <div data-reveal="clip">
-          ${frame(servicePhoto(slug) || 'cabinet', { ratio: '4/4.4', tag: 'service', title: name, hint: t('about.galleryLead') })}
+          ${frame(servicePhoto(slug) || 'cabinet', { ratio: '4/4.4', tag: 'service', title: name })}
         </div>
       </div>
     </div>

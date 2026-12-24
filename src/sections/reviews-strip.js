@@ -1,13 +1,14 @@
 /* ============================================================
    REVIEWS — только реальные отзывы с внешних площадок.
    Их добавляют в админке (/admin → «Отзывы») вместе со ссылкой
-   на источник. Пока отзывов нет — честное пустое состояние.
+   на источник. Нет ни отзывов, ни ссылок на площадки — раздела
+   на сайте нет, он появится вместе с данными.
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t, href } from '../lib/core.js';
 import { REVIEWS, REVIEW_SOURCES } from '../data/clinic.js';
 import { longDate } from '../lib/content.js';
-import { btn, secHead, stars, avatar, badge } from '../components/ui.js';
+import { btn, secHead, stars, avatar } from '../components/ui.js';
 
 /** Средняя оценка с одним знаком после запятой: 4,8 */
 export function averageRating() {
@@ -29,28 +30,24 @@ function reviewCard(r) {
 }
 
 /** Отзывы карточками; limit — сколько показать (на главной — последние 3) */
-export function reviewsEmpty(limit = 0) {
-  if (REVIEWS.length) {
-    const list = limit ? REVIEWS.slice(0, limit) : REVIEWS;
-    return `<div class="reviews" data-stagger="80">${list.map(reviewCard).join('')}</div>`;
-  }
-  return `<div class="empty" data-reveal="scale">
-    <span class="icon-tile icon-tile--lg">${icon('quote')}</span>
-    <b>${esc(t('reviews.emptyTitle'))}</b>
-    <p>${esc(t('reviews.emptyText'))}</p>
-  </div>`;
+export function reviewCards(limit) {
+  if (!REVIEWS.length) return '';
+  return `<div class="reviews" data-stagger="80">${REVIEWS.slice(0, limit).map(reviewCard).join('')}</div>`;
 }
 
+/** Кнопки площадок, у которых в админке указана ссылка */
 export function reviewSources() {
+  const list = REVIEW_SOURCES.filter((s) => s.url);
+  if (!list.length) return '';
   return `<div class="sources" data-reveal="up">
-    ${REVIEW_SOURCES.map((s) => s.url
-      ? `<a class="source" href="${esc(s.url)}" target="_blank" rel="noopener">${icon('star')}${esc(t('reviews.sources.' + s.id))}</a>`
-      : `<span class="source" data-disabled="true">${icon('star')}${esc(t('reviews.sources.' + s.id))} ${badge(t('common.soon'), 'badge--soon')}</span>`
-    ).join('')}
+    ${list.map((s) => `<a class="source" href="${esc(s.url)}" target="_blank" rel="noopener">${icon('star')}${esc(t('reviews.sources.' + s.id))}</a>`).join('')}
   </div>`;
 }
 
 export function reviewsSection() {
+  const cards = reviewCards(3);
+  const sources = reviewSources();
+  if (!cards && !sources) return '';
   return `<section class="section section--paper">
     <div class="container container--wide">
       ${secHead({
@@ -59,8 +56,8 @@ export function reviewsSection() {
         lead: t('home.reviews.lead'),
         right: btn({ variant: 'ghost', label: t('nav.reviews'), iconAfter: 'arrowUpRight', href: href('reviews') })
       })}
-      ${reviewsEmpty(3)}
-      <div class="mt-4">${reviewSources()}</div>
+      ${cards}
+      ${cards && sources ? `<div class="mt-4">${sources}</div>` : sources}
     </div>
   </section>`;
 }

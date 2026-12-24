@@ -9,7 +9,6 @@
    ============================================================ */
 import CONTENT from '../../content/site.json' with { type: 'json' };
 import { SERVICE_SLUGS, PHOTO_SLOTS, DOCUMENT_LIST, REVIEW_SOURCE_IDS, SOCIAL_IDS, SLUG_RE } from './schema.js';
-import { DOC_FILES } from '../lib/assets.js';
 
 export const CLINIC = {
   name: 'UMID Medical Centre',
@@ -92,8 +91,8 @@ export const REVIEW_SOURCES = REVIEW_SOURCE_IDS.map((id) => ({ id, url: null }))
 /* Соцсети клиники: [{ id: 'instagram', url }] — только заполненные */
 export const SOCIALS = [];
 
-/* Документы: route — страница сайта, file — загруженный файл (assets/docs/…) */
-export const DOCUMENTS = DOCUMENT_LIST.map((d) => ({ ...d, file: null }));
+/* Документы: route — страница сайта, у остальных — загруженный файл (DOC_FILES в lib/assets.js) */
+export const DOCUMENTS = DOCUMENT_LIST;
 
 /* Места под фотографии: пропорции рамки и фокусная точка («50% 30%»).
    Сами файлы — src/assets/photos/<ключ>.* (их загружает админка). */
@@ -189,8 +188,6 @@ export function applyContent(c = {}) {
   REVIEW_SOURCES.forEach((s) => { s.url = str(sources[s.id]) || null; });
 
   refill(SOCIALS, SOCIAL_IDS.filter((id) => str(socials[id])).map((id) => ({ id, url: str(socials[id]) })));
-
-  DOCUMENTS.forEach((d) => { d.file = d.route ? null : (DOC_FILES[d.id] || null); });
 
   const photos = c.photos || {};
   Object.keys(PHOTOS).forEach((key) => {

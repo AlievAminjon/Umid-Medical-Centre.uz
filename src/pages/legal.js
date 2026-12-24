@@ -1,5 +1,5 @@
 import { esc, t, tl, href } from '../lib/core.js';
-import { btn, chip, pageHero, note, ctaBand, maskLine } from '../components/ui.js';
+import { btn, chip, pageHero, ctaBand, maskLine } from '../components/ui.js';
 
 export function legalPage(kind) {
   const base = `legal.${kind}`;
@@ -20,8 +20,7 @@ export function legalPage(kind) {
           </div>
         `).join('')}
       </div>
-      <div class="mt-5 measure">${note(t('legal.updated'), 'info')}</div>
-      <div class="row mt-4" data-reveal="up">
+      <div class="row mt-5" data-reveal="up">
         ${btn({ variant: 'ghost', label: t('nav.patients'), iconAfter: 'arrowUpRight', href: href('patients') })}
         ${btn({ variant: 'ghost', label: t('nav.contacts'), iconAfter: 'arrowUpRight', href: href('contacts') })}
       </div>

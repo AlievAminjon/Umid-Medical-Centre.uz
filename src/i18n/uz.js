@@ -1,7 +1,7 @@
 export default {
   common: {
     brandSub: 'Medical Centre',
-    from: 'dan', currency: 'so‘m', onRequest: 'Aniqlashtiriladi',
+    from: 'dan', currency: 'so‘m',
     street: 'Buxoro shoh ko‘chasi, 21A', city: 'Kogon', region: 'Buxoro viloyati',
     addressShort: 'Buxoro shoh ko‘chasi, 21A, Kogon',
     addressFull: 'Buxoro shoh ko‘chasi, 21A, Kogon shahri, Buxoro viloyati',
@@ -16,7 +16,7 @@ export default {
     play: 'Videoni ko‘rish', pause: 'Pauza',
     more: 'Batafsil', all: 'Barchasini ko‘rish', menu: 'Menyu', close: 'Yopish',
     language: 'Til', chooseLanguage: 'Tilni tanlang',
-    soon: 'Tayyorlanmoqda', open24: 'Hozir ochiq', askPrice: 'Narxni so‘rash', toTop: 'Yuqoriga', skip: 'Asosiy matnga o‘tish'
+    open24: 'Hozir ochiq', askPrice: 'Narxni so‘rash', toTop: 'Yuqoriga', skip: 'Asosiy matnga o‘tish'
   },
 
   nav: {
@@ -68,7 +68,7 @@ export default {
     prices: {
       eyebrow: 'Narx',
       title: 'Narxlar davolashdan oldin aniq bo‘ladi',
-      lead: 'Asosiy yo‘nalishlar bo‘yicha taxminiy narxlarni ko‘rsatamiz, yakuniy summani esa ko‘rik va tashxisdan so‘ng aytamiz.',
+      lead: 'Har qanday xizmat narxini administratordan so‘rash mumkin, yakuniy summani esa shifokor ko‘rik va tashxisdan so‘ng aytadi.',
       cta: 'To‘liq narxlarni ochish'
     },
     doctors: {
@@ -92,7 +92,6 @@ export default {
       eyebrow: 'Texnologiyalar',
       title: 'Ishonch bildiriladigan texnologiyalar',
       lead: 'Qulay muhitda zamonaviy diagnostika va davolash — shoshilmasdan va ortiqcha muolajalarsiz.',
-      badge: { b: 'Jihozlar ro‘yxati aniqlanmoqda', s: 'Faqat kabinetda haqiqatan bor narsani e’lon qilamiz' },
       items: [
         { t: 'Davolashdan oldin diagnostika', d: 'Ko‘rik, zarur bo‘lsa — tasvir. Shifokor nima uchun kerakligini tushuntiradi.' },
         { t: 'Ko‘rsatib tushuntiriladigan reja', d: 'Shifokor klinik holatni ko‘rsatadi va variantlarni siz bilan birga ko‘rib chiqadi.' },
@@ -296,12 +295,11 @@ export default {
 
   prices: {
     title: 'Narxlar',
-    lead: 'Asosiy yo‘nalishlar bo‘yicha so‘mdagi taxminiy narxlar. Aniq summani shifokor ko‘rik va tashxisdan so‘ng, davolash boshlanishidan oldin aytadi.',
+    lead: 'Har qanday xizmat narxini administratordan so‘rash mumkin — messenjerda yoki telefon orqali. Aniq summani shifokor ko‘rik va tashxisdan so‘ng, davolash boshlanishidan oldin aytadi.',
     search: 'Xizmat bo‘yicha qidiruv…',
     all: 'Barcha toifalar',
     empty: 'Bu so‘rov bo‘yicha hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring yoki bizga yozing — aytib beramiz.',
     note: 'Davolashning yakuniy narxi ko‘rik, tashxis va yakka tartibdagi davolash rejasi tuzilgandan so‘ng belgilanadi.',
-    pendingText: 'Amaldagi narxlar hozir klinika tomonidan kelishilmoqda va shu yerda paydo bo‘ladi. Hozircha har qanday xizmat narxini administratordan aniqlashtirish mumkin — messenjerda yoki telefon orqali javob beramiz.',
     ask: 'Narxni so‘rash',
     categories: {
       consult: { name: 'Konsultatsiya va tashxis', items: { examination: 'Stomatolog konsultatsiyasi va ko‘rik', xrayTarget: 'Tishning nishonli surati', xrayPano: 'Panoramik surat (OPTG)', plan: 'Davolash rejasini tuzish' } },
@@ -352,7 +350,6 @@ export default {
       { t: '24/7 ochiq', d: 'Klinika kecha-yu kunduz, dam olish kunlarisiz ishlaydi.' }
     ],
     galleryTitle: 'Klinika ichkaridan',
-    galleryLead: 'Klinikaning haqiqiy suratlari professional suratga olishdan so‘ng qo‘shiladi. Quyida ular uchun tayyorlangan joylar.',
     gallery: [
       { t: 'Fasad va kirish', d: 'Klinikani ko‘chadan qanday topish mumkin' },
       { t: 'Resepshn', d: 'Kutib olish va rasmiylashtirish' },
@@ -361,8 +358,7 @@ export default {
       { t: 'Sterilizatsiya xonasi', d: 'Asboblarni qayta ishlash' },
       { t: 'Jamoa', d: 'Shifokorlar va administratorlar' }
     ],
-    techTitle: 'Texnologiyalar va jihozlar',
-    techNote: 'Bo‘lim haqiqiy ma’lumotlar uchun tayyorlangan: uskunalar ro‘yxati, ishlab chiqaruvchilar va vazifasi tasdiqlangandan so‘ng paydo bo‘ladi.'
+    techTitle: 'Texnologiyalar va jihozlar'
   },
 
   patients: {
@@ -393,16 +389,16 @@ export default {
       { q: 'Tunda ishlaysizmi?', a: 'Ha, klinika 24/7, dam olish kunlarisiz ishlaydi. Tashrifdan oldin qo‘ng‘iroq qilganingiz ma’qul — administrator qabulni tayyorlaydi.' }
     ],
     paymentTitle: 'To‘lov',
-    paymentLead: 'To‘lov usullari klinika administratoridan aniqlashtiriladi — amaldagi ro‘yxat tasdiqlangandan so‘ng shu yerda paydo bo‘ladi.',
+    paymentLead: 'Mavjud to‘lov usullarini klinika administratori aytadi — messenjerda yoki telefon orqali.',
     payment: [
       { t: 'Smeta kelishilgandan keyin to‘lov', d: 'Summani davolash boshlanishidan oldin bilasiz.' },
       { t: 'Bosqichma-bosqich to‘lov', d: 'Uzoq davolashda to‘lov bosqichlarga bo‘linishi mumkin — administratordan so‘rang.' },
       { t: 'To‘lov hujjatlari', d: 'Tasdiqlovchi hujjatlar so‘rov bo‘yicha beriladi.' }
     ],
     docsTitle: 'Hujjatlar',
-    docsLead: 'Bemor uchun ma’lumot va klinikaning huquqiy hujjatlari. Fayllar tayyor bo‘lgani sari chop etiladi.',
+    docsLead: 'Bemor uchun ma’lumot va klinikaning huquqiy hujjatlari.',
     documents: {
-      license: { t: 'Tibbiy faoliyat litsenziyasi', d: 'Hujjat nusxasi klinika tomonidan chop etiladi' },
+      license: { t: 'Tibbiy faoliyat litsenziyasi', d: 'Hujjat nusxasi' },
       rules: { t: 'Pullik xizmatlar ko‘rsatish qoidalari', d: 'Yozilish, to‘lov va tashrifni bekor qilish tartibi' },
       privacy: { t: 'Maxfiylik siyosati', d: 'Shaxsiy ma’lumotlarni qanday qayta ishlaymiz' },
       consent: { t: 'Shaxsiy ma’lumotlarni qayta ishlashga rozilik', d: 'Qabulda to‘ldiriladigan shakl' },
@@ -414,15 +410,11 @@ export default {
 
   reviews: {
     title: 'Sharhlar',
-    lead: 'Sharhlar klinikada qanday muloqot qilishlari, narxni qanday tushuntirishlari va bemorga qanday munosabatda bo‘lishlarini tushunishga yordam beradi. Biz faqat tashqi platformalardagi haqiqiy sharhlarni joylaymiz.',
-    emptyTitle: 'Bu yerda bemorlarning haqiqiy sharhlari bo‘ladi',
-    emptyText: 'Biz o‘ylab topilgan sharhlarni joylamaymiz. Klinika xaritalar va ijtimoiy tarmoqlardagi profillarni ulashi bilan sharhlar manba havolasi bilan birga shu yerda paydo bo‘ladi.',
+    lead: 'Sharhlar klinikada qanday muloqot qilishlari, narxni qanday tushuntirishlari va bemorga qanday munosabatda bo‘lishlarini tushunishga yordam beradi.',
     ratingLabel: 'O‘rtacha baho',
-    countLabel: 'sharh',
+    count: { one: 'sharh', other: 'sharh' },
     source: 'Manba',
-    pending: 'Chop etilishi kutilmoqda',
     sourcesTitle: 'Sharhlar platformalari',
-    sourcesLead: 'Klinika profillariga havolalar ular ulangandan so‘ng paydo bo‘ladi.',
     sources: { google: 'Google Xaritalar', yandex: 'Yandex Xaritalar', twogis: '2GIS', instagram: 'Instagram' },
     leaveTitle: 'Bizda qabulda bo‘lganmisiz?',
     leaveLead: 'Tajribangiz haqida gapiring — bu boshqa bemorlarga qaror qabul qilishga, bizga esa yaxshilanishga yordam beradi.',
@@ -433,9 +425,8 @@ export default {
     title: 'Aloqa',
     lead: 'Klinika kecha-yu kunduz ishlaydi. Qo‘ng‘iroq qiling, messenjerga yozing yoki ariza qoldiring — administrator qulay vaqtni tanlashga yordam beradi.',
     labels: { phone: 'Telefon', hours: 'Ish vaqti', messengers: 'Messenjerlar', socials: 'Ijtimoiy tarmoqlar' },
-    landmarksTitle: 'Mo‘ljallar va to‘xtash joyi',
-    landmarksText: 'Kirish, to‘xtash joyi va eng yaqin bekat haqidagi batafsil ma’lumot klinika tomonidan qo‘shiladi. Kirishni topa olmasangiz — qo‘ng‘iroq qiling, administrator yo‘lni aytadi.',
-    mapNote: 'Asosiy filialning xaritadagi aniq nuqtasi klinika koordinatalarni tasdiqlagandan so‘ng paydo bo‘ladi. Hozircha uning manzilini qulay xarita xizmatida ochish mumkin.',
+    routeTitle: 'Qanday yetib kelish mumkin',
+    routeText: 'Kirishni topa olmasangiz — qo‘ng‘iroq qiling, administrator yo‘lni aytadi.',
     openGoogle: 'Google Xaritalarda ochish',
     openYandex: 'Yandex Xaritalarda ochish',
     formTitle: 'Ariza qoldirish',
@@ -492,9 +483,9 @@ export default {
       home: { title: 'UMID Medical Centre — Kogon va Buxoroda stomatologiya, 24/7', description: 'Kogondagi (Buxoro viloyati) butun oila uchun zamonaviy stomatologiya. Tish davolash, implantatsiya, protezlash, ortodontiya va bolalar stomatologiyasi. Kecha-yu kunduz: {phone}.' },
       about: { title: 'Klinika haqida — UMID Medical Centre, Kogon', description: 'UMID Medical Centre’da qabul qanday tashkil etilgan: tashxis, davolash rejasi, shaffof narx va Kogon shahridagi kecha-yu kunduzgi ish rejimi.' },
       services: { title: 'Kogonda stomatologiya xizmatlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre klinikasida terapiya, implantatsiya, protezlash, ortodontiya, bolalar stomatologiyasi, gigiyena, jarrohlik va oqartirish.' },
-      prices: { title: 'Kogon va Buxoroda stomatologiya narxlari — UMID Medical Centre', description: 'Stomatologiyaning asosiy yo‘nalishlari bo‘yicha so‘mdagi taxminiy narxlar. Yakuniy narx — ko‘rik va tashxisdan so‘ng.' },
+      prices: { title: 'Kogon va Buxoroda stomatologiya narxlari — UMID Medical Centre', description: 'Kogon va Buxorodagi UMID Medical Centre stomatologiyasi xizmatlari va narxlari. Narxni administratordan so‘rang, aniq summani shifokor ko‘rikdan so‘ng aytadi.' },
       doctors: { title: 'Klinika shifokorlari — UMID Medical Centre, Kogon', description: 'UMID Medical Centre stomatologiya klinikasi mutaxassislari: ish yo‘nalishlari, ma’lumoti va muloqot tillari.' },
-      reviews: { title: 'Bemorlar sharhlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre stomatologiya klinikasi haqidagi haqiqiy sharhlar va tashqi platformalarga havolalar.' },
+      reviews: { title: 'Bemorlar sharhlari — UMID Medical Centre', description: 'Kogondagi UMID Medical Centre stomatologiya klinikasi haqida sharhlar. Bizda qabulda bo‘lgan bo‘lsangiz, tajribangiz haqida yozing — bu boshqa bemorlarga yordam beradi.' },
       patients: { title: 'Bemorlarga: qabul, savollar va hujjatlar — UMID Medical Centre', description: 'Tashrifga tayyorgarlik, ko‘p beriladigan savollarga javoblar, to‘lov usullari va Kogondagi UMID Medical Centre hujjatlari.' },
       contacts: { title: 'Aloqa va manzillar — UMID Medical Centre, Kogon va Buxoro', description: 'Ikki filial: Buxoro shoh ko‘chasi, 21A, Kogon shahri va Bahouddin Naqshband ko‘chasi, 266, Buxoro shahri. Telefon {phone}, Telegram va WhatsApp. Kecha-yu kunduz, dam olish kunlarisiz.' },
       privacy: { title: 'Maxfiylik siyosati — UMID Medical Centre', description: 'UMID Medical Centre saytda ariza qoldirgan bemorlarning shaxsiy ma’lumotlarini qanday qayta ishlaydi va himoya qiladi.' },
@@ -503,7 +494,6 @@ export default {
   },
 
   legal: {
-    updated: 'Hujjat klinika sayti uchun tayyorlangan va ishga tushirishdan oldin yakuniy tahrirda tasdiqlanadi.',
     privacy: {
       title: 'Maxfiylik siyosati',
       lead: 'Hujjat sayt orqali qanday ma’lumotlarni olishimizni, ular nima uchun kerakligini va qanday himoyalanishini tushuntiradi.',

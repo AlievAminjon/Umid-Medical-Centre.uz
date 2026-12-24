@@ -1,7 +1,7 @@
 export default {
   common: {
     brandSub: 'Medical Centre',
-    from: 'ab', currency: 'UZS', onRequest: 'Auf Anfrage',
+    from: 'ab', currency: 'UZS',
     street: 'Buchara-Prospekt 21A', city: 'Kogon', region: 'Region Buchara',
     addressShort: 'Buchara-Prospekt 21A, Kogon',
     addressFull: 'Buchara-Prospekt 21A, Stadt Kogon, Region Buchara',
@@ -16,7 +16,7 @@ export default {
     play: 'Video abspielen', pause: 'Pause',
     more: 'Mehr erfahren', all: 'Alle ansehen', menu: 'Menü', close: 'Schließen',
     language: 'Sprache', chooseLanguage: 'Sprache wählen',
-    soon: 'In Vorbereitung', open24: 'Jetzt geöffnet', askPrice: 'Preis erfragen', toTop: 'Nach oben', skip: 'Zum Inhalt springen'
+    open24: 'Jetzt geöffnet', askPrice: 'Preis erfragen', toTop: 'Nach oben', skip: 'Zum Inhalt springen'
   },
 
   nav: {
@@ -68,7 +68,7 @@ export default {
     prices: {
       eyebrow: 'Kosten',
       title: 'Preise sind vor Behandlungsbeginn klar',
-      lead: 'Wir nennen Richtwerte für die wichtigsten Leistungen und bestätigen den endgültigen Betrag nach Untersuchung und Diagnostik.',
+      lead: 'Die Kosten jeder Leistung erfahren Sie an der Rezeption, den endgültigen Betrag bestätigen wir nach Untersuchung und Diagnostik.',
       cta: 'Vollständige Preisliste öffnen'
     },
     doctors: {
@@ -92,7 +92,6 @@ export default {
       eyebrow: 'Technologie',
       title: 'Technologie, der man vertrauen kann',
       lead: 'Moderne Diagnostik und Behandlung in ruhiger Umgebung — ohne Hast und ohne überflüssige Eingriffe.',
-      badge: { b: 'Ausstattung wird bestätigt', s: 'Wir nennen nur das, was tatsächlich im Behandlungszimmer steht' },
       items: [
         { t: 'Diagnostik vor der Behandlung', d: 'Untersuchung und bei Bedarf eine Aufnahme. Der Arzt erklärt, wozu sie dient.' },
         { t: 'Ein sichtbarer Plan', d: 'Der Arzt zeigt die klinische Situation und geht die Möglichkeiten mit Ihnen durch.' },
@@ -296,12 +295,11 @@ export default {
 
   prices: {
     title: 'Preise',
-    lead: 'Richtwerte in usbekischen Sum für die wichtigsten Leistungen. Den genauen Betrag nennt der Arzt nach Untersuchung und Diagnostik — vor Behandlungsbeginn.',
+    lead: 'Die Kosten jeder Leistung erfahren Sie an der Rezeption — per Messenger oder Telefon. Den genauen Betrag nennt der Arzt nach Untersuchung und Diagnostik, vor Behandlungsbeginn.',
     search: 'Leistung suchen…',
     all: 'Alle Kategorien',
     empty: 'Zu dieser Suche wurde nichts gefunden. Versuchen Sie ein anderes Wort oder schreiben Sie uns — wir helfen weiter.',
     note: 'Die endgültigen Behandlungskosten werden nach Untersuchung, Diagnostik und Erstellung eines individuellen Behandlungsplans festgelegt.',
-    pendingText: 'Die aktuellen Preise werden derzeit von der Klinik bestätigt und erscheinen anschließend hier. Bis dahin können Sie jede Position an der Rezeption erfragen — wir antworten per Messenger oder Telefon.',
     ask: 'Preis erfragen',
     categories: {
       consult: { name: 'Beratung und Diagnostik', items: { examination: 'Zahnärztliche Beratung und Untersuchung', xrayTarget: 'Einzelzahnaufnahme', xrayPano: 'Panoramaaufnahme (OPG)', plan: 'Erstellung des Behandlungsplans' } },
@@ -352,7 +350,6 @@ export default {
       { t: 'Rund um die Uhr geöffnet', d: 'Die Klinik arbeitet 24 Stunden am Tag, an sieben Tagen die Woche.' }
     ],
     galleryTitle: 'Die Klinik von innen',
-    galleryLead: 'Echte Fotos der Klinik werden nach einem professionellen Fototermin ergänzt. Unten sehen Sie die dafür vorbereiteten Plätze.',
     gallery: [
       { t: 'Fassade und Eingang', d: 'So finden Sie uns von der Straße' },
       { t: 'Empfang', d: 'Begrüßung und Anmeldung' },
@@ -361,8 +358,7 @@ export default {
       { t: 'Sterilisationsraum', d: 'Aufbereitung der Instrumente' },
       { t: 'Das Team', d: 'Ärzte und Rezeption' }
     ],
-    techTitle: 'Technik und Ausstattung',
-    techNote: 'Dieser Bereich ist für echte Angaben vorbereitet: Geräte, Hersteller und Einsatzzweck erscheinen nach der Bestätigung.'
+    techTitle: 'Technik und Ausstattung'
   },
 
   patients: {
@@ -393,16 +389,16 @@ export default {
       { q: 'Haben Sie nachts geöffnet?', a: 'Ja, die Klinik arbeitet 24/7, ohne Ruhetag. Rufen Sie vor Ihrem Besuch an, damit die Rezeption alles vorbereiten kann.' }
     ],
     paymentTitle: 'Bezahlung',
-    paymentLead: 'Die Zahlungsarten werden von der Rezeption bestätigt — die aktuelle Liste erscheint hier.',
+    paymentLead: 'Welche Zahlungsarten möglich sind, erfahren Sie an der Rezeption — per Messenger oder Telefon.',
     payment: [
       { t: 'Zahlung nach Abstimmung des Kostenplans', d: 'Sie kennen den Betrag vor Behandlungsbeginn.' },
       { t: 'Zahlung in Etappen', d: 'Bei längeren Behandlungen kann die Zahlung auf Schritte verteilt werden — fragen Sie an der Rezeption.' },
       { t: 'Zahlungsbelege', d: 'Belege werden auf Wunsch ausgestellt.' }
     ],
     docsTitle: 'Dokumente',
-    docsLead: 'Patienteninformationen und rechtliche Dokumente der Klinik. Die Dateien werden nach und nach veröffentlicht.',
+    docsLead: 'Patienteninformationen und rechtliche Dokumente der Klinik.',
     documents: {
-      license: { t: 'Lizenz für medizinische Tätigkeit', d: 'Eine Kopie wird von der Klinik veröffentlicht' },
+      license: { t: 'Lizenz für medizinische Tätigkeit', d: 'Kopie des Dokuments' },
       rules: { t: 'Regeln für kostenpflichtige Leistungen', d: 'Terminvergabe, Bezahlung und Absage' },
       privacy: { t: 'Datenschutzerklärung', d: 'Wie wir personenbezogene Daten verarbeiten' },
       consent: { t: 'Einwilligung in die Datenverarbeitung', d: 'Formular, das in der Praxis ausgefüllt wird' },
@@ -414,15 +410,11 @@ export default {
 
   reviews: {
     title: 'Bewertungen',
-    lead: 'Bewertungen zeigen, wie eine Klinik kommuniziert, Kosten erklärt und mit Patienten umgeht. Wir veröffentlichen ausschließlich echte Bewertungen von externen Plattformen.',
-    emptyTitle: 'Hier erscheinen echte Patientenbewertungen',
-    emptyText: 'Wir veröffentlichen keine erfundenen Bewertungen. Sobald die Klinik ihre Profile auf Kartendiensten und in sozialen Netzwerken eingerichtet hat, erscheinen die Bewertungen hier — zusammen mit dem Link zur Quelle.',
+    lead: 'Bewertungen zeigen, wie eine Klinik kommuniziert, Kosten erklärt und mit Patienten umgeht.',
     ratingLabel: 'Durchschnittsbewertung',
-    countLabel: 'Bewertungen',
+    count: { one: 'Bewertung', other: 'Bewertungen' },
     source: 'Quelle',
-    pending: 'Veröffentlichung folgt',
     sourcesTitle: 'Bewertungsplattformen',
-    sourcesLead: 'Die Links zu den Profilen der Klinik erscheinen, sobald diese eingerichtet sind.',
     sources: { google: 'Google Maps', yandex: 'Yandex Maps', twogis: '2GIS', instagram: 'Instagram' },
     leaveTitle: 'Waren Sie bei uns?',
     leaveLead: 'Erzählen Sie von Ihrer Erfahrung — das hilft anderen Patienten bei der Entscheidung und uns, besser zu werden.',
@@ -433,9 +425,8 @@ export default {
     title: 'Kontakt',
     lead: 'Die Klinik ist rund um die Uhr geöffnet. Rufen Sie an, schreiben Sie uns oder hinterlassen Sie eine Anfrage — die Rezeption findet eine passende Uhrzeit.',
     labels: { phone: 'Telefon', hours: 'Öffnungszeiten', messengers: 'Messenger', socials: 'Soziale Netzwerke' },
-    landmarksTitle: 'Orientierungspunkte und Parken',
-    landmarksText: 'Eine ausführliche Beschreibung von Eingang, Parkmöglichkeiten und der nächsten Haltestelle ergänzt die Klinik. Wenn Sie den Eingang nicht finden, rufen Sie an — die Rezeption lotst Sie hin.',
-    mapNote: 'Der genaue Kartenpunkt des Hauptstandorts erscheint, sobald die Klinik ihre Koordinaten bestätigt hat. Bis dahin können Sie seine Adresse im Kartendienst Ihrer Wahl öffnen.',
+    routeTitle: 'Anfahrt',
+    routeText: 'Wenn Sie den Eingang nicht finden, rufen Sie an — die Rezeption lotst Sie hin.',
     openGoogle: 'In Google Maps öffnen',
     openYandex: 'In Yandex Maps öffnen',
     formTitle: 'Anfrage senden',
@@ -492,9 +483,9 @@ export default {
       home: { title: 'UMID Medical Centre — Zahnklinik in Kogon und Buchara, 24/7', description: 'Moderne Familienzahnmedizin in Kogon (Region Buchara). Zahnbehandlung, Implantate, Zahnersatz, Kieferorthopädie und Kinderzahnheilkunde. Rund um die Uhr: {phone}.' },
       about: { title: 'Über die Klinik — UMID Medical Centre, Kogon', description: 'So läuft die Behandlung im UMID Medical Centre ab: Diagnostik, Behandlungsplan, transparente Kosten und Öffnung rund um die Uhr in Kogon, Region Buchara.' },
       services: { title: 'Zahnmedizinische Leistungen in Kogon — UMID Medical Centre', description: 'Konservierende Zahnheilkunde, Implantate, Zahnersatz, Kieferorthopädie, Kinderzahnheilkunde, Prophylaxe, Chirurgie und Bleaching im UMID Medical Centre in Kogon.' },
-      prices: { title: 'Zahnarztpreise in Kogon und Buchara — UMID Medical Centre', description: 'Richtwerte in Sum für die wichtigsten zahnmedizinischen Leistungen. Der endgültige Betrag folgt nach Untersuchung und Diagnostik.' },
+      prices: { title: 'Zahnarztpreise in Kogon und Buchara — UMID Medical Centre', description: 'Leistungen und Preise der Zahnklinik UMID Medical Centre in Kogon und Buchara. Die Kosten erfahren Sie an der Rezeption, den genauen Betrag nach der Untersuchung.' },
       doctors: { title: 'Unsere Ärzte — UMID Medical Centre, Kogon', description: 'Die Fachkräfte der Zahnklinik UMID Medical Centre: Schwerpunkte, Ausbildung und Sprachen.' },
-      reviews: { title: 'Patientenbewertungen — UMID Medical Centre', description: 'Echte Bewertungen der Zahnklinik UMID Medical Centre in Kogon und Links zu externen Plattformen.' },
+      reviews: { title: 'Patientenbewertungen — UMID Medical Centre', description: 'Bewertungen der Zahnklinik UMID Medical Centre in Kogon. Waren Sie bei uns? Erzählen Sie von Ihrer Erfahrung — das hilft anderen Patienten bei der Entscheidung.' },
       patients: { title: 'Für Patienten: Ablauf, FAQ und Dokumente — UMID Medical Centre', description: 'Vorbereitung auf den Termin, Antworten auf häufige Fragen, Zahlungsarten und Dokumente der Klinik UMID Medical Centre in Kogon.' },
       contacts: { title: 'Kontakt und Adressen — UMID Medical Centre, Kogon und Buchara', description: 'Zwei Standorte: Buchara-Prospekt 21A, Stadt Kogon, und Bahauddin-Naqshband-Straße 266, Stadt Buchara. Telefon {phone}, Telegram und WhatsApp. Rund um die Uhr geöffnet.' },
       privacy: { title: 'Datenschutzerklärung — UMID Medical Centre', description: 'Wie das UMID Medical Centre personenbezogene Daten von Patienten verarbeitet und schützt, die eine Anfrage über die Website senden.' },
@@ -503,7 +494,6 @@ export default {
   },
 
   legal: {
-    updated: 'Dieses Dokument wurde für die Website der Klinik erstellt und wird vor dem Start in seiner endgültigen Fassung freigegeben.',
     privacy: {
       title: 'Datenschutzerklärung',
       lead: 'Dieses Dokument erklärt, welche Daten wir über die Website erhalten, wofür sie benötigt werden und wie sie geschützt sind.',

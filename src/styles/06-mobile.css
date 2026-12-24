@@ -162,9 +162,6 @@
   /* ================= ТЕХНОЛОГИИ ================= */
   .tech{gap:28px}
   .tech__visual .frame{aspect-ratio:4/3.5;border-radius:var(--r-xl)}
-  .tech__badge{right:12px;bottom:12px;padding:12px 14px;gap:11px;max-width:220px;border-radius:var(--r-md)}
-  .tech__badge b{font-size:.9rem}
-  .tech__badge span{font-size:.72rem}
   .tech__list{margin-top:24px;border-radius:0;gap:10px;padding-block:2px 6px}
   .tech__item{border-radius:var(--r-md);padding:18px}
   .tech__item b{font-size:.98rem}
@@ -236,7 +233,6 @@
   /* ================= ОТЗЫВЫ ================= */
   .empty{padding:28px 20px;gap:10px;border-radius:var(--r-lg)}
   .empty b{font-size:1.05rem}
-  .empty p{font-size:.86rem}
   .sources{gap:8px;padding-block:2px 6px}
   .source{padding:10px 15px;font-size:.84rem;white-space:nowrap}
   .rating-hero{padding:20px;gap:16px 24px;border-radius:var(--r-lg)}

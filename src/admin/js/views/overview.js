@@ -30,7 +30,7 @@ function checklist() {
   add(videos > 0, 'Видео первого экрана', videos ? `${videos} из ${VIDEO_SLOTS}${videos < VIDEO_SLOTS ? ' — можно добавить ещё миниатюры' : ''}` : 'Роликов нет — на первом экране фото', 'videos');
 
   const prices = Object.keys(c.prices || {}).length;
-  add(prices > 0, 'Цены', prices ? `Заполнено позиций прайса: ${prices}` : 'Прайс пуст — на сайте «Прайс готовится»', 'prices');
+  add(prices > 0, 'Цены', prices ? `Заполнено позиций прайса: ${prices}` : 'Прайс пуст — на сайте вместо сумм «Спросить цену»', 'prices');
 
   add(!!(c.contacts && c.contacts.coords), 'Точка основного филиала на карте', c.contacts && c.contacts.coords ? 'Указана' : 'Кнопки карт ищут клинику по адресу — точнее с точкой', 'contacts');
   const socials = Object.values(c.socials || {}).filter(Boolean).length;
@@ -38,11 +38,11 @@ function checklist() {
 
   const reviews = (c.reviews || []).length;
   const sources = Object.values(c.reviewSources || {}).filter(Boolean).length;
-  add(reviews > 0 || sources > 0, 'Отзывы', reviews ? `${reviews} ${plural(reviews, 'отзыв', 'отзыва', 'отзывов')}` : sources ? 'Есть ссылки на площадки, отзывов пока нет' : 'Нет ни отзывов, ни ссылок на площадки', 'reviews');
+  add(reviews > 0 || sources > 0, 'Отзывы', reviews ? `${reviews} ${plural(reviews, 'отзыв', 'отзыва', 'отзывов')}` : sources ? 'Есть ссылки на площадки, отзывов пока нет' : 'Нет ни отзывов, ни ссылок на площадки — раздел на главной скрыт', 'reviews');
 
   const docs = store.labels.documents.filter((d) => !d.route);
   const missing = docs.filter((d) => !Object.keys(store.files).some((p) => p.startsWith(`src/assets/docs/${d.id}.`)));
-  add(!missing.length, 'Документы', missing.length ? `Не загружены: ${missing.map((d) => d.title.toLowerCase()).join(', ')}` : 'Все загружены', 'documents');
+  add(!missing.length, 'Документы', missing.length ? `Не загружены и на сайте не показаны: ${missing.map((d) => d.title.toLowerCase()).join(', ')}` : 'Все загружены', 'documents');
 
   add(!!(store.status && store.status.configured.telegram), 'Заявки в Telegram', store.status && store.status.configured.telegram ? 'Заявки с сайта приходят в Telegram' : 'Не настроено — заявки с сайта не доставляются', 'settings');
   return items;

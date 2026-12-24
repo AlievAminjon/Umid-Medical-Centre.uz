@@ -1,14 +1,14 @@
 /* ============================================================
    CONTACTS — финальный контактный блок: адреса двух филиалов,
    режим, телефон, мессенджеры и карты. На каждой карте-схеме —
-   подпись филиала и кнопки Google и Яндекс Карт. Точка основного
-   филиала появится после того, как клиника подтвердит координаты.
+   подпись филиала и кнопки Google и Яндекс Карт. Кнопки основного
+   филиала ищут его по адресу, а с точкой из админки ведут к ней.
    ============================================================ */
 import { icon } from '../lib/icons.js';
 import { esc, t } from '../lib/core.js';
 import { CLINIC, SOCIALS, BRANCHES } from '../data/clinic.js';
 import { SOCIAL_LABELS } from '../components/layout.js';
-import { btn, bookBtn, secHead, note } from '../components/ui.js';
+import { btn, bookBtn, secHead } from '../components/ui.js';
 
 /** Карта-схема филиала: точка, подпись с адресом и кнопки карт */
 function branchMap(b) {
@@ -28,11 +28,8 @@ function branchMap(b) {
   </div>`;
 }
 
-/** Карты обоих филиалов (и подсказка, пока у основного нет точной точки) */
-export function mapBlock() {
-  return `<div class="maps">${BRANCHES.map(branchMap).join('')}</div>
-    ${CLINIC.coords ? '' : `<div class="mt-3">${note(t('contacts.mapNote'), 'info')}</div>`}`;
-}
+/** Карты обоих филиалов */
+export const mapBlock = () => `<div class="maps">${BRANCHES.map(branchMap).join('')}</div>`;
 
 /** Список контактных данных — используется на главной и в «Контактах». */
 export function contactInfo() {
@@ -56,7 +53,7 @@ export function contactInfo() {
     ${SOCIALS.length ? item('heart', t('contacts.labels.socials'), `<div class="row mt-1">
       ${SOCIALS.map((s) => btn({ variant: 'ghost', label: SOCIAL_LABELS[s.id] || s.id, icon: s.id, href: s.url, target: '_blank', size: 'sm' })).join('')}
     </div>`) : ''}
-    ${item('route', t('contacts.landmarksTitle'), '', t('contacts.landmarksText'))}
+    ${item('route', t('contacts.routeTitle'), '', t('contacts.routeText'))}
   </div>`;
 }
 

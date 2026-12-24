@@ -1,40 +1,45 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, href } from '../lib/core.js';
-import { ratingText } from '../lib/content.js';
+import { ratingText, countText } from '../lib/content.js';
 import { CLINIC, REVIEWS } from '../data/clinic.js';
-import { btn, secHead, pageHero, ctaBand, stars, badge, maskLine } from '../components/ui.js';
-import { reviewsEmpty, reviewSources, averageRating } from '../sections/reviews-strip.js';
+import { btn, secHead, pageHero, ctaBand, stars, maskLine } from '../components/ui.js';
+import { reviewCards, reviewSources, averageRating } from '../sections/reviews-strip.js';
 
-export default function reviewsPage() {
+/** Средняя оценка, отзывы и ссылки на площадки. Данных нет — нет и блока. */
+function reviewsBlock() {
+  const cards = reviewCards();
+  const sources = reviewSources();
+  if (!cards && !sources) return '';
   const avg = averageRating();
-  return pageHero({
-    title: t('reviews.title'),
-    lead: t('reviews.lead'),
-    badgeIcon: 'quote'
-  }) + `
+  const platforms = sources && `${secHead({ title: t('reviews.sourcesTitle') })}
+        ${sources}`;
+  return `
   <section class="section">
     <div class="container container--wide">
-      <div class="rating-hero" data-reveal="up">
+      ${cards && `<div class="rating-hero" data-reveal="up">
         <div>
-          <div class="rating-hero__score">${avg ? ratingText(avg) : '—'}</div>
+          <div class="rating-hero__score">${ratingText(avg)}</div>
           <div class="small muted mt-2">${esc(t('reviews.ratingLabel'))}</div>
         </div>
         <div>
           ${stars(avg)}
-          <div class="small muted mt-2">${REVIEWS.length} ${esc(t('reviews.countLabel'))}</div>
+          <div class="small muted mt-2">${esc(countText(REVIEWS.length, 'reviews.count'))}</div>
         </div>
-        ${REVIEWS.length ? '' : badge(t('reviews.pending'), 'badge--soon')}
       </div>
 
-      <div class="mt-4">${reviewsEmpty()}</div>
-
-      <div class="mt-6">
-        ${secHead({ title: t('reviews.sourcesTitle'), lead: t('reviews.sourcesLead') })}
-        ${reviewSources()}
-      </div>
+      <div class="mt-4">${cards}</div>`}
+      ${cards && platforms ? `<div class="mt-6">${platforms}</div>` : platforms}
     </div>
   </section>
+`;
+}
 
+export default function reviewsPage() {
+  return pageHero({
+    title: t('reviews.title'),
+    lead: t('reviews.lead'),
+    badgeIcon: 'quote'
+  }) + reviewsBlock() + `
   <section class="section section--stone">
     <div class="container container--narrow tc">
       <div data-reveal="up">

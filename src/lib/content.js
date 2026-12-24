@@ -56,11 +56,15 @@ export function doctorRole(d, lang = state.lang) {
 export function doctorExperience(d) {
   if (!d || !d.since) return '';
   const years = new Date().getFullYear() - Number(d.since);
-  if (!(years >= 1)) return t('doctors.yearsLess');
-  const forms = t('doctors.years') || {};
+  return years >= 1 ? countText(years, 'doctors.years') : t('doctors.yearsLess');
+}
+
+/** Число со словом в нужной форме: «5 лет», «2 отзыва». key — формы слова в словаре. */
+export function countText(n, key) {
+  const forms = t(key) || {};
   let cat = 'other';
-  try { cat = new Intl.PluralRules(langMeta(state.lang).htmlLang).select(years); } catch { /* старый браузер */ }
-  return `${years} ${forms[cat] || forms.other || ''}`.trim();
+  try { cat = new Intl.PluralRules(langMeta(state.lang).htmlLang).select(n); } catch { /* старый браузер */ }
+  return `${n} ${forms[cat] || forms.other || ''}`.trim();
 }
 
 /* Названия языков приёма — свои, а не из браузера: в Chrome нет узбекских названий,

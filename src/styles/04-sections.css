@@ -64,7 +64,6 @@
 .section--dark .ph{color:#fff}
 .section--dark .ph::before{background:radial-gradient(60% 50% at 50% 42%,rgba(59,130,224,.20),transparent 72%)}
 .section--dark .ph__mark{filter:brightness(0) invert(1);opacity:.34}
-.section--dark .ph__hint{color:var(--on-dark-2)}
 .section--dark .ph__tag{background:rgba(255,255,255,.12);color:#fff}
 
 .ph-inner{position:absolute;inset:0;display:block}
@@ -495,16 +494,6 @@
 @media (max-width:899px){.tech{grid-template-columns:1fr;gap:36px}}
 .tech__visual{position:relative}
 .tech__visual .frame{border-radius:var(--r-2xl)}
-.tech__badge{
-  --depth:.8;
-  position:absolute;right:-18px;bottom:34px;z-index:4;padding:16px 20px;border-radius:var(--r-lg);
-  background:rgba(4,16,31,.82);border:1px solid var(--line-dark-2);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--sh-lg);
-  display:flex;align-items:center;gap:13px;color:#fff;max-width:240px
-}
-@media (max-width:899px){.tech__badge{right:12px;bottom:14px}}
-.tech__badge b{display:block;font-family:var(--font-display);font-size:.98rem;letter-spacing:-.026em}
-.tech__badge span{display:block;font-size:.76rem;color:var(--on-dark-2);margin-top:2px}
 
 .tech__list{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:clamp(28px,3vw,42px);border-radius:var(--r-lg);overflow:hidden}
 @media (max-width:519px){.tech__list{grid-template-columns:1fr}}
@@ -731,7 +720,6 @@
   padding:clamp(26px,3.2vw,42px);border-radius:var(--r-xl);
   background:linear-gradient(140deg,var(--sky-50),#fff 72%);border:1px solid var(--line);box-shadow:var(--sh-sm)
 }
-.rating-hero>.badge{margin-left:auto}
 .rating-hero__score{font-family:var(--font-display);font-size:clamp(2.6rem,5vw,3.8rem);font-weight:800;color:var(--ink);line-height:.9;letter-spacing:-.05em}
 .stars{display:inline-flex;gap:4px}
 .stars svg{width:19px;height:19px;color:#E0A44A}
@@ -773,7 +761,6 @@
 .empty>*{position:relative}
 .empty .icon-tile{margin-bottom:4px}
 .empty b{font-family:var(--font-display);color:var(--ink);font-size:1.14rem;letter-spacing:-.03em}
-.empty p{font-size:.93rem;max-width:470px;margin:0;line-height:1.62}
 .empty .btn{margin-top:16px}
 
 .sources{display:flex;gap:11px;flex-wrap:wrap}
@@ -784,9 +771,6 @@
 }
 a.source:hover{border-color:var(--sky-200);transform:translateY(-2px);box-shadow:var(--sh-sm)}
 .source svg{color:#E0A44A}
-.source[data-disabled="true"]{opacity:.6;color:var(--muted-2)}
-.source[data-disabled="true"] svg{color:var(--muted-2)}
-.source[data-disabled="true"] .badge{font-size:.66rem;padding:3px 9px}
 
 /* ============================ Prices ============================ */
 .price-tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
@@ -809,7 +793,6 @@ a.source:hover{border-color:var(--sky-200);transform:translateY(-2px);box-shadow
 .pricecat{border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;overflow:hidden;margin-bottom:18px;box-shadow:var(--sh-xs)}
 .pricecat__head{display:flex;align-items:center;gap:16px;padding:22px clamp(18px,2vw,30px);background:linear-gradient(180deg,var(--sky-50),#fff);border-bottom:1px solid var(--line)}
 .pricecat__title{font-size:1.12rem;letter-spacing:-.026em}
-.pricecat__head .badge{margin-left:auto}
 .pricecat ul{margin:0;padding:0;list-style:none}
 .prow{display:flex;align-items:center;gap:18px;padding:16px clamp(18px,2vw,30px);border-bottom:1px solid var(--line);transition:background var(--d-1)}
 .prow:last-child{border-bottom:0}
@@ -834,8 +817,6 @@ a.source:hover{border-color:var(--sky-200);transform:translateY(-2px);box-shadow
 .pcat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px}
 .pcat__name{font-size:.9rem;font-weight:650;letter-spacing:-.015em}
 
-.section--dark .note{background:rgba(255,255,255,.05);border-color:var(--line-dark);color:var(--on-dark)}
-.section--dark .note svg{color:var(--blue-300)}
 
 /* ============================ Booking panel ============================ */
 .bookpanel{
@@ -1003,8 +984,8 @@ a.source:hover{border-color:var(--sky-200);transform:translateY(-2px);box-shadow
 
 /* ============================ Prose / documents ============================ */
 .prose{max-width:78ch;color:var(--graphite)}
-.prose h2{font-size:clamp(1.3rem,1.05rem + .9vw,1.85rem);margin:44px 0 16px}
-.prose h2:first-child{margin-top:0}
+.prose>div+div{margin-top:44px}
+.prose h2{font-size:clamp(1.3rem,1.05rem + .9vw,1.85rem);margin-bottom:16px}
 .prose p,.prose li{color:var(--muted);font-size:.98rem;line-height:1.78}
 .prose ul{padding-left:22px;margin:0 0 18px}
 .prose li{margin-bottom:9px}

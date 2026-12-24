@@ -61,7 +61,7 @@ function videoMain() {
   const list = clips();
   if (!list.length) {
     return `<div class="hero__player hero__player--photo parallax parallax--tilt">
-      ${frame('hero', { fill: true, tint: true, eager: true, tag: 'UMID', title: t('about.gallery.0.t'), hint: t('about.galleryLead') })}
+      ${frame('hero', { fill: true, tint: true, eager: true, tag: 'UMID', title: t('about.gallery.0.t') })}
     </div>`;
   }
   return `<div class="hero__player parallax parallax--tilt">

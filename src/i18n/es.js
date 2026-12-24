@@ -1,7 +1,7 @@
 export default {
   common: {
     brandSub: 'Medical Centre',
-    from: 'desde', currency: 'UZS', onRequest: 'A consultar',
+    from: 'desde', currency: 'UZS',
     street: 'Avenida Bujará, 21A', city: 'Kogon', region: 'Provincia de Bujará',
     addressShort: 'Av. Bujará 21A, Kogon',
     addressFull: 'Avenida Bujará 21A, ciudad de Kogon, provincia de Bujará',
@@ -16,7 +16,7 @@ export default {
     play: 'Reproducir vídeo', pause: 'Pausa',
     more: 'Saber más', all: 'Ver todo', menu: 'Menú', close: 'Cerrar',
     language: 'Idioma', chooseLanguage: 'Elige tu idioma',
-    soon: 'En preparación', open24: 'Abierto ahora', askPrice: 'Consultar el precio', toTop: 'Volver arriba', skip: 'Ir al contenido'
+    open24: 'Abierto ahora', askPrice: 'Consultar el precio', toTop: 'Volver arriba', skip: 'Ir al contenido'
   },
 
   nav: {
@@ -68,7 +68,7 @@ export default {
     prices: {
       eyebrow: 'Coste',
       title: 'Precios claros antes de empezar',
-      lead: 'Publicamos precios orientativos de los tratamientos principales y confirmamos el importe final tras la exploración y el diagnóstico.',
+      lead: 'En recepción te informamos del precio de cualquier tratamiento, y el importe final se confirma tras la exploración y el diagnóstico.',
       cta: 'Ver la lista completa'
     },
     doctors: {
@@ -92,7 +92,6 @@ export default {
       eyebrow: 'Tecnología',
       title: 'Tecnología en la que se puede confiar',
       lead: 'Diagnóstico y tratamiento modernos en un entorno tranquilo, sin prisas ni procedimientos innecesarios.',
-      badge: { b: 'Equipamiento por confirmar', s: 'Solo publicamos lo que realmente hay en la consulta' },
       items: [
         { t: 'Diagnóstico antes del tratamiento', d: 'Revisión y, si hace falta, una radiografía. El doctor explica para qué sirve.' },
         { t: 'Un plan que se ve', d: 'El doctor muestra la situación clínica y repasa las opciones contigo.' },
@@ -296,12 +295,11 @@ export default {
 
   prices: {
     title: 'Precios',
-    lead: 'Precios orientativos en sums uzbekos para los tratamientos principales. El importe exacto se confirma tras la exploración y el diagnóstico, antes de empezar.',
+    lead: 'En recepción te informamos del precio de cualquier tratamiento, por mensajería o por teléfono. El importe exacto se confirma tras la exploración y el diagnóstico, antes de empezar.',
     search: 'Buscar un servicio…',
     all: 'Todas las categorías',
     empty: 'No hemos encontrado nada con esa búsqueda. Prueba otra palabra o escríbenos y te ayudamos.',
     note: 'El coste final del tratamiento se determina tras la exploración, el diagnóstico y la elaboración de un plan de tratamiento individual.',
-    pendingText: 'La clínica está confirmando los precios actuales y aparecerán aquí. Mientras tanto, puedes consultar cualquier tratamiento en recepción: respondemos por mensajería o teléfono.',
     ask: 'Consultar precio',
     categories: {
       consult: { name: 'Consulta y diagnóstico', items: { examination: 'Consulta odontológica y exploración', xrayTarget: 'Radiografía periapical', xrayPano: 'Ortopantomografía', plan: 'Elaboración del plan de tratamiento' } },
@@ -352,7 +350,6 @@ export default {
       { t: 'Abierto 24/7', d: 'La clínica trabaja las 24 horas, todos los días.' }
     ],
     galleryTitle: 'La clínica por dentro',
-    galleryLead: 'Las fotografías reales se añadirán tras la sesión profesional. Abajo están los espacios preparados para ellas.',
     gallery: [
       { t: 'Fachada y entrada', d: 'Cómo encontrarnos desde la calle' },
       { t: 'Recepción', d: 'Acogida y registro' },
@@ -361,8 +358,7 @@ export default {
       { t: 'Sala de esterilización', d: 'Procesamiento del instrumental' },
       { t: 'Equipo', d: 'Doctores y recepción' }
     ],
-    techTitle: 'Tecnología y equipamiento',
-    techNote: 'Esta sección está preparada para datos reales: equipos, fabricantes y su uso aparecerán tras la confirmación.'
+    techTitle: 'Tecnología y equipamiento'
   },
 
   patients: {
@@ -393,16 +389,16 @@ export default {
       { q: '¿Abrís por la noche?', a: 'Sí, la clínica abre 24/7, todos los días. Es mejor llamar antes para que recepción prepare la visita.' }
     ],
     paymentTitle: 'Pago',
-    paymentLead: 'Los métodos de pago se confirman en recepción; la lista actualizada aparecerá aquí.',
+    paymentLead: 'En recepción te informamos de los métodos de pago disponibles, por mensajería o por teléfono.',
     payment: [
       { t: 'Pago tras acordar el presupuesto', d: 'Conoces el importe antes de empezar.' },
       { t: 'Pago por fases', d: 'En tratamientos largos el pago puede dividirse por fases; consúltalo en recepción.' },
       { t: 'Justificantes de pago', d: 'Se entregan los documentos acreditativos a petición.' }
     ],
     docsTitle: 'Documentos',
-    docsLead: 'Información para el paciente y documentos legales de la clínica. Los archivos se publican a medida que se preparan.',
+    docsLead: 'Información para el paciente y documentos legales de la clínica.',
     documents: {
-      license: { t: 'Licencia de actividad sanitaria', d: 'La clínica publicará una copia del documento' },
+      license: { t: 'Licencia de actividad sanitaria', d: 'Copia del documento' },
       rules: { t: 'Normas de servicios de pago', d: 'Procedimiento de cita, pago y cancelación' },
       privacy: { t: 'Política de privacidad', d: 'Cómo tratamos los datos personales' },
       consent: { t: 'Consentimiento de tratamiento de datos', d: 'Formulario que se firma en la consulta' },
@@ -414,15 +410,11 @@ export default {
 
   reviews: {
     title: 'Opiniones',
-    lead: 'Las opiniones muestran cómo se comunica una clínica, cómo explica los precios y cómo trata a sus pacientes. Solo publicamos opiniones reales de plataformas externas.',
-    emptyTitle: 'Aquí aparecerán opiniones reales de pacientes',
-    emptyText: 'No publicamos opiniones inventadas. En cuanto la clínica active sus perfiles en mapas y redes sociales, las opiniones aparecerán aquí junto al enlace a la fuente.',
+    lead: 'Las opiniones muestran cómo se comunica una clínica, cómo explica los precios y cómo trata a sus pacientes.',
     ratingLabel: 'Valoración media',
-    countLabel: 'opiniones',
+    count: { one: 'opinión', many: 'opiniones', other: 'opiniones' },
     source: 'Fuente',
-    pending: 'Pendiente de publicación',
     sourcesTitle: 'Plataformas de opiniones',
-    sourcesLead: 'Los enlaces a los perfiles de la clínica aparecerán cuando estén activos.',
     sources: { google: 'Google Maps', yandex: 'Yandex Maps', twogis: '2GIS', instagram: 'Instagram' },
     leaveTitle: '¿Has estado con nosotros?',
     leaveLead: 'Cuéntanos tu experiencia: ayuda a otros pacientes a decidir y a nosotros a mejorar.',
@@ -433,9 +425,8 @@ export default {
     title: 'Contacto',
     lead: 'La clínica abre las 24 horas. Llámanos, escríbenos o deja una solicitud: recepción te ayudará a encontrar una hora cómoda.',
     labels: { phone: 'Teléfono', hours: 'Horario', messengers: 'Mensajería', socials: 'Redes sociales' },
-    landmarksTitle: 'Referencias y aparcamiento',
-    landmarksText: 'La clínica añadirá una descripción detallada de la entrada, el aparcamiento y la parada más cercana. Si no encuentras la entrada, llámanos y te guiamos.',
-    mapNote: 'El punto exacto de la sede principal aparecerá en el mapa cuando la clínica confirme sus coordenadas. Mientras tanto puedes abrir su dirección en tu servicio de mapas preferido.',
+    routeTitle: 'Cómo llegar',
+    routeText: 'Si no encuentras la entrada, llámanos y te guiamos.',
     openGoogle: 'Abrir en Google Maps',
     openYandex: 'Abrir en Yandex Maps',
     formTitle: 'Enviar una solicitud',
@@ -492,9 +483,9 @@ export default {
       home: { title: 'UMID Medical Centre — clínica dental en Kogon y Bujará, 24/7', description: 'Odontología familiar moderna en Kogon (provincia de Bujará). Tratamiento dental, implantes, prótesis, ortodoncia y odontopediatría. Abierto 24 horas: {phone}.' },
       about: { title: 'La clínica — UMID Medical Centre, Kogon', description: 'Cómo son las citas en UMID Medical Centre: diagnóstico, plan de tratamiento, precios transparentes y atención 24 horas en Kogon, provincia de Bujará.' },
       services: { title: 'Servicios dentales en Kogon — UMID Medical Centre', description: 'Odontología conservadora, implantes, prótesis, ortodoncia, odontopediatría, higiene, cirugía y blanqueamiento en UMID Medical Centre, Kogon.' },
-      prices: { title: 'Precios de odontología en Kogon y Bujará — UMID Medical Centre', description: 'Precios orientativos en sums para los principales tratamientos dentales. El importe final se fija tras la exploración y el diagnóstico.' },
+      prices: { title: 'Precios de odontología en Kogon y Bujará — UMID Medical Centre', description: 'Tratamientos y precios de la clínica dental UMID Medical Centre en Kogon y Bujará. Consulta el precio en recepción; el importe exacto se confirma tras la exploración.' },
       doctors: { title: 'Nuestros doctores — UMID Medical Centre, Kogon', description: 'Especialistas de la clínica dental UMID Medical Centre: áreas de trabajo, formación e idiomas de atención.' },
-      reviews: { title: 'Opiniones de pacientes — UMID Medical Centre', description: 'Opiniones reales sobre la clínica dental UMID Medical Centre en Kogon y enlaces a plataformas externas.' },
+      reviews: { title: 'Opiniones de pacientes — UMID Medical Centre', description: 'Opiniones sobre la clínica dental UMID Medical Centre en Kogon. Si has estado con nosotros, cuéntanos tu experiencia: ayuda a otros pacientes a decidir.' },
       patients: { title: 'Pacientes: citas, preguntas y documentos — UMID Medical Centre', description: 'Preparación de la visita, preguntas frecuentes, formas de pago y documentos de la clínica UMID Medical Centre en Kogon.' },
       contacts: { title: 'Contacto y direcciones — UMID Medical Centre, Kogon y Bujará', description: 'Dos sedes: Avenida Bujará 21A, ciudad de Kogon, y calle Bahauddin Naqshband 266, ciudad de Bujará. Teléfono {phone}, Telegram y WhatsApp. Abierto 24/7.' },
       privacy: { title: 'Política de privacidad — UMID Medical Centre', description: 'Cómo trata y protege UMID Medical Centre los datos personales de los pacientes que envían una solicitud en la web.' },
@@ -503,7 +494,6 @@ export default {
   },
 
   legal: {
-    updated: 'Este documento se ha preparado para la web de la clínica y se aprobará en su redacción definitiva antes del lanzamiento.',
     privacy: {
       title: 'Política de privacidad',
       lead: 'Este documento explica qué datos recibimos a través de la web, para qué los necesitamos y cómo se protegen.',

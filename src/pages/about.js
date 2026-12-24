@@ -62,11 +62,7 @@ export default function aboutPage() {
 
   <section class="section">
     <div class="container container--wide">
-      ${secHead({
-        eyebrow: t('about.galleryTitle'),
-        title: t('about.galleryTitle'),
-        lead: t('about.galleryLead')
-      })}
+      ${secHead({ eyebrow: t('about.galleryTitle'), title: t('about.galleryTitle') })}
       <div class="grid g-3 gallery" data-stagger="90">
         ${gallery.map((g, i) => `<div data-reveal="rise">
           ${frame(photoKeys[i], { ratio: i === 5 ? '16/9' : '4/3', tag: String(i + 1).padStart(2, '0'), title: g.t, hint: g.d, small: true, shape: 'soft' })}

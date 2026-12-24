@@ -63,7 +63,7 @@ export default {
 
     const list = h('div', { class: 'card' },
       h('div', { class: 'card__head' },
-        h('div', {}, h('h2', {}, 'Прайс-лист'), h('p', { class: 'muted small' }, 'Страница «Цены». Пока не заполнено ни одной цены, там стоит пометка «Прайс готовится» и кнопки «Спросить цену».')),
+        h('div', {}, h('h2', {}, 'Прайс-лист'), h('p', { class: 'muted small' }, 'Страница «Цены». У позиций без цены там ссылка «Спросить цену».')),
         counter),
       h('div', { style: { marginBottom: '12px' } }, search),
       cats,

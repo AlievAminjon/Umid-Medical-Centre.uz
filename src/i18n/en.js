@@ -1,7 +1,7 @@
 export default {
   common: {
     brandSub: 'Medical Centre',
-    from: 'from', currency: 'UZS', onRequest: 'On request',
+    from: 'from', currency: 'UZS',
     street: '21A Bukhara Avenue', city: 'Kogon', region: 'Bukhara Region',
     addressShort: '21A Bukhara Ave, Kogon',
     addressFull: '21A Bukhara Avenue, Kogon, Bukhara Region',
@@ -16,7 +16,7 @@ export default {
     play: 'Play video', pause: 'Pause',
     more: 'Learn more', all: 'View all', menu: 'Menu', close: 'Close',
     language: 'Language', chooseLanguage: 'Choose your language',
-    soon: 'In preparation', open24: 'Open now', askPrice: 'Ask about the price', toTop: 'Back to top', skip: 'Skip to content'
+    open24: 'Open now', askPrice: 'Ask about the price', toTop: 'Back to top', skip: 'Skip to content'
   },
 
   nav: {
@@ -68,7 +68,7 @@ export default {
     prices: {
       eyebrow: 'Cost',
       title: 'Prices are clear before treatment starts',
-      lead: 'We publish guide prices for our main services and confirm the final amount after an examination and diagnostics.',
+      lead: 'Our receptionist can tell you the cost of any service, and your dentist confirms the final amount after an examination and diagnostics.',
       cta: 'Open the full price list'
     },
     doctors: {
@@ -92,7 +92,6 @@ export default {
       eyebrow: 'Technology',
       title: 'Technology you can trust',
       lead: 'Modern diagnostics and treatment in a calm environment — without rushing or unnecessary procedures.',
-      badge: { b: 'Equipment list to be confirmed', s: 'We only publish what is actually in the treatment room' },
       items: [
         { t: 'Diagnosis before treatment', d: 'An examination and, if needed, an X-ray. Your dentist explains why it is required.' },
         { t: 'A plan you can see', d: 'The dentist shows you the clinical situation and goes through the options with you.' },
@@ -296,12 +295,11 @@ export default {
 
   prices: {
     title: 'Prices',
-    lead: 'Guide prices in Uzbek soum for our main services. Your dentist confirms the exact amount after an examination and diagnostics — before treatment begins.',
+    lead: 'Our receptionist can tell you the cost of any service — by messenger or phone. Your dentist confirms the exact amount after an examination and diagnostics, before treatment begins.',
     search: 'Search for a service…',
     all: 'All categories',
     empty: 'Nothing found for this search. Try another word, or message us and we will help.',
     note: 'The final cost of treatment is determined after an examination, diagnostics and an individual treatment plan.',
-    pendingText: 'Current prices are being confirmed by the clinic and will appear here. In the meantime, you can ask our receptionist about any item — we reply by messenger or phone.',
     ask: 'Ask the price',
     categories: {
       consult: { name: 'Consultation and diagnostics', items: { examination: 'Dental consultation and examination', xrayTarget: 'Single-tooth X-ray', xrayPano: 'Panoramic X-ray (OPG)', plan: 'Treatment planning' } },
@@ -352,7 +350,6 @@ export default {
       { t: 'Open 24/7', d: 'The clinic works around the clock, every day of the week.' }
     ],
     galleryTitle: 'Inside the clinic',
-    galleryLead: 'Real photographs of the clinic will be added after a professional photo session. Below are the spaces prepared for them.',
     gallery: [
       { t: 'Building and entrance', d: 'How to find us from the street' },
       { t: 'Reception', d: 'Welcome and registration' },
@@ -361,8 +358,7 @@ export default {
       { t: 'Sterilisation room', d: 'Instrument processing' },
       { t: 'The team', d: 'Dentists and receptionists' }
     ],
-    techTitle: 'Technology and equipment',
-    techNote: 'This section is prepared for real data: equipment, manufacturers and their purpose will appear once confirmed.'
+    techTitle: 'Technology and equipment'
   },
 
   patients: {
@@ -393,16 +389,16 @@ export default {
       { q: 'Are you open at night?', a: 'Yes, the clinic works 24/7, every day. It is best to call before coming so the receptionist can prepare for your visit.' }
     ],
     paymentTitle: 'Payment',
-    paymentLead: 'Payment methods are confirmed by our receptionist — the current list will appear here once approved.',
+    paymentLead: 'Our receptionist can tell you which payment methods are available — by messenger or phone.',
     payment: [
       { t: 'Payment after the estimate is agreed', d: 'You know the amount before treatment begins.' },
       { t: 'Payment by stages', d: 'For longer treatment, payment may be split by stage — ask our receptionist.' },
       { t: 'Proof of payment', d: 'Supporting documents are provided on request.' }
     ],
     docsTitle: 'Documents',
-    docsLead: 'Patient information and the clinic’s legal documents. Files are published as they are prepared.',
+    docsLead: 'Patient information and the clinic’s legal documents.',
     documents: {
-      license: { t: 'Medical activity licence', d: 'A copy will be published by the clinic' },
+      license: { t: 'Medical activity licence', d: 'Copy of the document' },
       rules: { t: 'Rules for paid services', d: 'Booking, payment and cancellation procedures' },
       privacy: { t: 'Privacy policy', d: 'How we process personal data' },
       consent: { t: 'Consent to personal data processing', d: 'A form completed at the appointment' },
@@ -414,15 +410,11 @@ export default {
 
   reviews: {
     title: 'Reviews',
-    lead: 'Reviews show how a clinic communicates, explains costs and treats its patients. We only publish genuine reviews from external platforms.',
-    emptyTitle: 'Genuine patient reviews will appear here',
-    emptyText: 'We do not publish invented reviews. As soon as the clinic connects its profiles on maps and social media, reviews will appear here together with a link to the source.',
+    lead: 'Reviews show how a clinic communicates, explains costs and treats its patients.',
     ratingLabel: 'Average rating',
-    countLabel: 'reviews',
+    count: { one: 'review', other: 'reviews' },
     source: 'Source',
-    pending: 'Awaiting publication',
     sourcesTitle: 'Review platforms',
-    sourcesLead: 'Links to the clinic’s profiles will appear once they are connected.',
     sources: { google: 'Google Maps', yandex: 'Yandex Maps', twogis: '2GIS', instagram: 'Instagram' },
     leaveTitle: 'Have you visited us?',
     leaveLead: 'Tell us about your experience — it helps other patients decide and helps us improve.',
@@ -433,9 +425,8 @@ export default {
     title: 'Contacts',
     lead: 'The clinic is open around the clock. Call us, send a message or leave a request — our receptionist will help you find a convenient time.',
     labels: { phone: 'Phone', hours: 'Opening hours', messengers: 'Messengers', socials: 'Social media' },
-    landmarksTitle: 'Landmarks and parking',
-    landmarksText: 'A detailed description of the entrance, parking and the nearest stop will be added by the clinic. If you cannot find the entrance, call us and our receptionist will guide you.',
-    mapNote: 'An exact map pin for the main branch will appear once the clinic confirms its coordinates. For now you can open its address in your preferred maps service.',
+    routeTitle: 'Getting here',
+    routeText: 'If you cannot find the entrance, call us and our receptionist will guide you.',
     openGoogle: 'Open in Google Maps',
     openYandex: 'Open in Yandex Maps',
     formTitle: 'Send a request',
@@ -492,9 +483,9 @@ export default {
       home: { title: 'UMID Medical Centre — dental clinic in Kogon and Bukhara, 24/7', description: 'Modern family dentistry in Kogon, Bukhara Region. Treatment, implants, prosthetics, orthodontics and paediatric dentistry. Open around the clock: {phone}.' },
       about: { title: 'About the clinic — UMID Medical Centre, Kogon', description: 'How appointments work at UMID Medical Centre: diagnostics, treatment plans, transparent pricing and round-the-clock care in Kogon, Bukhara Region.' },
       services: { title: 'Dental services in Kogon — UMID Medical Centre', description: 'General dentistry, implants, prosthetics, orthodontics, paediatric dentistry, hygiene, surgery and whitening at UMID Medical Centre in Kogon.' },
-      prices: { title: 'Dental prices in Kogon and Bukhara — UMID Medical Centre', description: 'Guide prices in Uzbek soum for the main dental services. The final cost follows an examination and diagnostics.' },
+      prices: { title: 'Dental prices in Kogon and Bukhara — UMID Medical Centre', description: 'Dental services and prices at UMID Medical Centre in Kogon and Bukhara. Ask our receptionist for the cost; your dentist confirms the exact amount after an examination.' },
       doctors: { title: 'Our dentists — UMID Medical Centre, Kogon', description: 'Specialists at UMID Medical Centre dental clinic: areas of work, education and languages spoken.' },
-      reviews: { title: 'Patient reviews — UMID Medical Centre', description: 'Genuine reviews of UMID Medical Centre dental clinic in Kogon and links to external review platforms.' },
+      reviews: { title: 'Patient reviews — UMID Medical Centre', description: 'Reviews of UMID Medical Centre dental clinic in Kogon. If you have visited us, tell us about your experience — it helps other patients decide.' },
       patients: { title: 'For patients: visits, FAQ and documents — UMID Medical Centre', description: 'Preparing for your visit, answers to common questions, payment options and clinic documents at UMID Medical Centre in Kogon.' },
       contacts: { title: 'Contacts and addresses — UMID Medical Centre, Kogon and Bukhara', description: 'Two branches: 21A Bukhara Avenue, Kogon and 266 Bahauddin Naqshband Street, Bukhara. Phone {phone}, Telegram and WhatsApp. Open 24/7.' },
       privacy: { title: 'Privacy policy — UMID Medical Centre', description: 'How UMID Medical Centre processes and protects the personal data of patients who submit a request on the website.' },
@@ -503,7 +494,6 @@ export default {
   },
 
   legal: {
-    updated: 'This document has been prepared for the clinic website and will be approved in its final wording before launch.',
     privacy: {
       title: 'Privacy policy',
       lead: 'This document explains what data we receive through the website, why we need it and how it is protected.',

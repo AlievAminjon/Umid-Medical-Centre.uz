@@ -1,5 +1,5 @@
 /* Отзывы: ссылки на площадки и сами отзывы (только реальные) */
-import { h, icon, button, field, setFieldError, note, openModal, confirmDialog, toast, stars, formatDate, fill } from '../dom.js';
+import { h, icon, button, field, setFieldError, note, openModal, confirmDialog, toast, stars, formatDate, fill, plural } from '../dom.js';
 import { store, change, changeQuiet } from '../store.js';
 import { viewHead, errorFor } from '../components.js';
 import { normalizeUrl } from '../shared/validate.js';
@@ -78,7 +78,7 @@ export default {
     const avg = c.reviews.length ? c.reviews.reduce((a, r) => a + (Number(r.rating) || 0), 0) / c.reviews.length : 0;
 
     const sources = h('div', { class: 'card' },
-      h('div', { class: 'card__head' }, h('div', {}, h('h2', {}, 'Площадки с отзывами'), h('p', { class: 'muted small' }, 'Ссылки на профили клиники. На сайте это кнопки «Google Карты», «Яндекс Карты»… Пока ссылки нет — пометка «Готовится».'))),
+      h('div', { class: 'card__head' }, h('div', {}, h('h2', {}, 'Площадки с отзывами'), h('p', { class: 'muted small' }, 'Ссылки на профили клиники. На сайте это кнопки «Google Карты», «Яндекс Карты»… Без ссылки кнопки на сайте нет.'))),
       h('div', { class: 'grid grid--2' }, Object.entries(store.labels.reviewSources).map(([id, name]) => {
         const input = h('input', { class: 'input', value: c.reviewSources[id] || '', placeholder: 'https://…' });
         const f = field({ label: name, input });
@@ -97,10 +97,10 @@ export default {
           r.url ? button('Открыть оригинал', { iconOnly: true, icon: 'external', size: 'sm', variant: 'ghost', href: r.url, target: '_blank' }) : null,
           button('Изменить', { icon: 'edit', size: 'sm', onClick: () => editReview(i) }),
           button('Удалить', { iconOnly: true, icon: 'trash', size: 'sm', variant: 'ghost', onClick: () => removeReview(i) })))))
-      : h('div', { class: 'card empty-state' }, icon('star'), h('b', {}, 'Отзывов пока нет'), h('span', {}, 'На сайте честное пустое состояние: «Здесь будут реальные отзывы пациентов».'));
+      : h('div', { class: 'card empty-state' }, icon('star'), h('b', {}, 'Отзывов пока нет'), h('span', {}, 'Раздел с отзывами появится на главной и на странице «Отзывы» вместе с первым отзывом или ссылкой на площадку.'));
 
     return h('div', {},
-      viewHead('Отзывы', c.reviews.length ? `${c.reviews.length} отзывов, средняя оценка ${avg.toFixed(1).replace('.', ',')}. На главной видны три последних.` : 'Скопируйте отзывы с Google/Яндекс Карт или 2ГИС — со ссылкой на оригинал.',
+      viewHead('Отзывы', c.reviews.length ? `${c.reviews.length} ${plural(c.reviews.length, 'отзыв', 'отзыва', 'отзывов')}, средняя оценка ${avg.toFixed(1).replace('.', ',')}. На главной видны три последних.` : 'Скопируйте отзывы с Google/Яндекс Карт или 2ГИС — со ссылкой на оригинал.',
         button('Добавить отзыв', { variant: 'primary', icon: 'plus', onClick: () => editReview(-1) })),
       sources,
       h('div', { style: { marginTop: '16px' } }, list));

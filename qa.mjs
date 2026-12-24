@@ -22,8 +22,8 @@ const content = JSON.parse(readFileSync(new URL('./content/site.json', import.me
    есть все тексты (страницы проверяет сборка).
    ============================================================ */
 {
-  /* Формы слова «год» у каждого языка свои */
-  const keysOf = (v, p = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => keysOf(x, `${p}.${k}`)) : [p.slice(1)]).filter((k) => !k.startsWith('doctors.years.'));
+  /* Формы слов «год» и «отзыв» у каждого языка свои */
+  const keysOf = (v, p = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => keysOf(x, `${p}.${k}`)) : [p.slice(1)]).filter((k) => !/^(doctors\.years|reviews\.count)\./.test(k));
   const base = keysOf(DICT.ru);
   setPathMode(true);
   for (const l of LANGS) {
@@ -574,6 +574,7 @@ win.close();
     docs: { license: { url: 'https://example.org/license.pdf' } }
   };
   const YEARS = { ru: '12 лет', uz: '12 yil', en: '12 years', es: '12 años', fr: '12 ans', de: '12 Jahre' };
+  const REVIEWS = { ru: '2 отзыва', uz: '2 sharh', en: '2 reviews', es: '2 opiniones', fr: '2 avis', de: '2 Bewertungen' };
 
   for (const l of LANGS) {
     const w = await boot(`${SITE}/${l}/doctors/xayrulloyev-islom`, { before: (window) => { window.__UMID_PREVIEW__ = snap; } });
@@ -596,7 +597,11 @@ win.close();
     const score = w.document.querySelector('.rating-hero__score').textContent.trim();
     if (!/^4[.,]5$/.test(score)) fail(`FILLED ${l}: средняя оценка «${score}»`);
     if (w.document.querySelectorAll('.review').length !== 2) fail(`FILLED ${l}: должно быть 2 отзыва`);
+    if (!w.document.querySelector('.rating-hero').textContent.includes(REVIEWS[l])) fail(`FILLED ${l}: нет подписи «${REVIEWS[l]}»`);
     if (w.document.querySelector('.review__q').innerHTML.includes('<script')) fail(`FILLED ${l}: текст отзыва не экранирован`);
+    /* Ссылка указана только у Google Карт — остальных площадок на сайте нет */
+    const platforms = () => [...w.document.querySelectorAll('.source')].map((n) => n.getAttribute('href')).join();
+    if (platforms() !== filled.reviewSources.google) fail(`FILLED ${l}: площадки с отзывами — ${platforms()}`);
 
     await go(w, `/${l}/prices`);
     checkPage(w, `filled ${l} prices`, { expectCanonical: `${SITE}/${l}/prices` });
@@ -610,12 +615,14 @@ win.close();
     if (!/query=39\.72341%2C64\.55212/.test(w.document.querySelector('.map__actions a').getAttribute('href'))) fail(`FILLED ${l}: карта не по координатам`);
 
     await go(w, `/${l}/patients`);
-    if (!w.document.querySelector('a.docitem[href="https://example.org/license.pdf"]')) fail(`FILLED ${l}: нет ссылки на лицензию`);
+    const docs = [...w.document.querySelectorAll('.docitem')].map((n) => n.getAttribute('href')).join();
+    if (docs !== `https://example.org/license.pdf,/${l}/privacy,/${l}/terms`) fail(`FILLED ${l}: в документах — ${docs}`);
 
     await go(w, `/${l}`);
     checkPage(w, `filled ${l} home`, { expectCanonical: `${SITE}/${l}` });
     const svc = [...w.document.querySelectorAll('.svc__price')].map((x) => x.textContent);
     if (!svc.some((x) => /150/.test(x))) fail(`FILLED ${l}: нет цены «от» на карточке услуги`);
+    if (w.document.querySelectorAll('.review').length !== 2 || platforms() !== filled.reviewSources.google) fail(`FILLED ${l}: на главной нет отзывов или ссылки на площадку`);
 
     /* Свои фото карточек услуг: фото встаёт в овал справа, текст карточки остаётся на месте */
     const card = (slug) => w.document.querySelector(`#services a.svc[href$="/services/${slug}"]`);
@@ -638,6 +645,29 @@ win.close();
     if (w.document.querySelector('.split img[src="https://example.org/implant.webp"]')) fail(`FILLED ${l}: чужое фото услуги на странице «Ортодонтия»`);
     w.close();
   }
+}
+
+/* ============================================================
+   10а. Клиника ещё не внесла цены, отзывы, площадки, документы и точку
+   на карте: на сайте нет ни пустых блоков, ни обещаний заполнить их позже.
+   ============================================================ */
+{
+  const empty = { ...structuredClone(content), prices: {}, servicePrices: {}, reviews: [], reviewSources: {} };
+  empty.contacts.coords = null;
+  const LATER = /готовится|уточняется|появ(ит|ят)ся|(будет|будут) (добавл|опублик|утвержд|реальн)|мере подготовки|tayyorlanmoqda|paydo bo‘ladi|in preparation|will (appear|be (added|published|approved))|en preparación|aparecer|en préparation|apparaîtr|in vorbereitung|erschein/i;
+  await Promise.all(LANGS.map(async (l) => {
+    const w = await boot(`${SITE}/${l}/about`, { before: (window) => { window.__UMID_PREVIEW__ = { content: empty, photos: {}, docs: {} }; } });
+    for (const page of ['/about', '', '/prices', '/patients', '/reviews', '/contacts', '/privacy', '/terms']) {
+      const path = `/${l}${page}`;
+      if (w.location.pathname !== path) await go(w, path);
+      const d = checkPage(w, `empty ${path}`, { expectCanonical: SITE + path });
+      const later = visibleText(d).match(LATER);
+      if (later) fail(`EMPTY ${path}: временный текст «${later[0]}»`);
+      if (d.querySelector('.rating-hero, .reviews, .sources')) fail(`EMPTY ${path}: блок отзывов без отзывов`);
+      if ([...d.querySelectorAll('.docitem')].some((n) => !n.getAttribute('href'))) fail(`EMPTY ${path}: документ, который нельзя открыть`);
+    }
+    w.close();
+  }));
 }
 
 /* ============================================================
