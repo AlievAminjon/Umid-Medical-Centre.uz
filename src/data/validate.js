@@ -170,7 +170,8 @@ const URL_RE = /^https:\/\/[^\s/?#]+\.[^\s/?#]+(?:[/?#][^\s]*)?$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const POS_RE = /^(\d{1,3}(?:\.\d+)?)% (\d{1,3}(?:\.\d+)?)%$/;
 
-function isRealDate(s) {
+/** «2026-12-30» — такая дата есть в календаре */
+export function isRealDate(s) {
   if (!DATE_RE.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;

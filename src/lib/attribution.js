@@ -16,8 +16,8 @@
    Персональных данных здесь нет. В dataLayer ничего не уходит.
    Как источник показывается в Telegram и amoCRM — api/booking.js.
    ============================================================ */
+import { ATTR_PARAMS } from '../data/schema.js';
 
-export const ATTR_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'yclid'];
 /* Счётчик Яндекс Метрики: его ставят маркетологи через GTM */
 export const YM_COUNTER = 115249679;
 export const ATTR_KEY = 'umid.attribution';

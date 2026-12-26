@@ -20,9 +20,11 @@
    канал не принял заявку; 503 — функция не настроена.
    Персональные данные нигде не сохраняются и не пишутся в логи.
    ============================================================ */
+import { send, readJson } from '../server/http.js';
+import { telegramConfigured, sendTelegram } from '../server/telegram.js';
 import { amocrmConfigured, createAmoLead } from '../server/amocrm.js';
-
-const LANGS = ['ru', 'uz', 'en', 'es', 'fr', 'de'];
+import { SITE_LANGS, PHONE_RE, ATTR_PARAMS } from '../src/data/schema.js';
+import { isRealDate } from '../src/data/validate.js';
 
 /* Названия для администратора — как в src/i18n/ru.js */
 const SERVICES = {
@@ -42,46 +44,8 @@ const TIMES = {
   night: 'Ночь (21:00–08:00)'
 };
 
-/* То же правило, что и в форме на сайте (src/components/booking.js) */
-const PHONE_RE = /^[+\d][\d\s()\-]{8,19}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /* 16 КБ: заявка с длинным комментарием на кириллице и метками рекламы помещается с запасом */
 const MAX_BODY = 16 * 1024;
-const TELEGRAM_TIMEOUT = 8000;
-
-/* ---------- Ответ ---------- */
-function send(res, status, payload, headers = {}) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
-  res.end(JSON.stringify(payload));
-}
-
-/* ---------- Тело запроса ----------
-   На Vercel req.body уже разобран (геттер бросает ошибку на битом JSON).
-   Без этих помощников читаем поток сами — так функцию можно гонять и локально. */
-async function readBody(req) {
-  let body;
-  try { body = req.body; } catch { throw new Error('bad_json'); }
-  if (body === undefined) {
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > MAX_BODY) throw new Error('too_large');
-      chunks.push(chunk);
-    }
-    body = Buffer.concat(chunks).toString('utf8');
-  }
-  if (Buffer.isBuffer(body)) body = body.toString('utf8');
-  if (typeof body === 'string') {
-    if (Buffer.byteLength(body) > MAX_BODY) throw new Error('too_large');
-    try { body = body ? JSON.parse(body) : {}; } catch { throw new Error('bad_json'); }
-  }
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('bad_json');
-  return body;
-}
 
 /* ---------- Проверка полей ---------- */
 /** Строка без управляющих символов и лишних пробелов. Многострочность — только для комментария. */
@@ -94,12 +58,6 @@ function clean(v, { multiline = false } = {}) {
   return s.trim();
 }
 
-function isRealDate(s) {
-  if (!DATE_RE.test(s)) return false;
-  const d = new Date(s + 'T00:00:00Z');
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-}
-
 export function validateBooking(input) {
   const errors = [];
   const name = clean(input.name);
@@ -108,7 +66,7 @@ export function validateBooking(input) {
   const date = clean(input.date);
   const time = clean(input.time);
   const comment = clean(input.comment, { multiline: true });
-  const lang = LANGS.includes(input.lang) ? input.lang : 'ru';
+  const lang = SITE_LANGS.includes(input.lang) ? input.lang : 'ru';
 
   if (name.length < 2 || name.length > 80) errors.push('name');
   if (!PHONE_RE.test(phone)) errors.push('phone');
@@ -125,7 +83,6 @@ export function validateBooking(input) {
 /* ---------- Источник заявки (ТЗ «UTM в заявках», src/lib/attribution.js) ----------
    Метки рекламы, страница входа, referrer, время входа и ClientID Метрики.
    Персональных данных в них нет. */
-const ATTR_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'yclid'];
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function cleanUrl(v) {
@@ -219,20 +176,6 @@ export function formatPlain(d) {
   return [...main, '', ...sourceDetails(d.attribution)].join('\n');
 }
 
-async function sendToTelegram(token, chatId, text) {
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(TELEGRAM_TIMEOUT)
-  });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j || j.ok !== true) {
-    /* В лог — только код и описание ошибки Telegram, без токена и данных пациента */
-    throw new Error(`telegram ${r.status}: ${(j && j.description) || 'no description'}`);
-  }
-}
-
 /** Страница, с которой отправили форму (только этот же сайт) — для amoCRM */
 function formPage(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
@@ -255,9 +198,7 @@ function sameOrigin(req) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' }, { Allow: 'POST' });
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  const telegramOn = !!(token && chatId);
+  const telegramOn = telegramConfigured();
   const amoOn = amocrmConfigured();
   if (!telegramOn && !amoOn) return send(res, 503, { ok: false, error: 'not_configured' });
 
@@ -266,8 +207,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length'] || 0) > MAX_BODY) return send(res, 413, { ok: false, error: 'too_large' });
 
   let input;
-  try { input = await readBody(req); }
-  catch (e) { return send(res, e.message === 'too_large' ? 413 : 400, { ok: false, error: e.message }); }
+  try { input = await readJson(req, MAX_BODY); }
+  catch (e) { return send(res, e.status || 400, { ok: false, error: e.code }); }
 
   /* Ловушка заполнена — это бот. Отвечаем «успехом», чтобы он не пробовал снова. */
   if (typeof input.website === 'string' && input.website.trim() !== '') return send(res, 200, { ok: true });
@@ -277,7 +218,7 @@ export default async function handler(req, res) {
 
   /* Во все настроенные каналы сразу; достаточно, чтобы принял хотя бы один */
   const channels = [];
-  if (telegramOn) channels.push(['Telegram', sendToTelegram(token, chatId, formatMessage(data))]);
+  if (telegramOn) channels.push(['Telegram', sendTelegram(formatMessage(data), { parse_mode: 'HTML' })]);
   if (amoOn) {
     channels.push(['amoCRM', createAmoLead({
       name: data.name,

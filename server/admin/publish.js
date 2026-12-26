@@ -11,7 +11,7 @@
    3. Vercel видит коммит и пересобирает сайт (~1 минута).
    ============================================================ */
 import { validateContent, serializeContent } from '../../src/data/validate.js';
-import { HttpError } from './http.js';
+import { HttpError } from '../http.js';
 import { CONTENT_PATH, CHUNK_BYTES, classifyPath, isManagedPath } from './media.js';
 
 const SHA_RE = /^[0-9a-f]{40}$/;

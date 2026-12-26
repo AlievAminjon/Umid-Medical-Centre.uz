@@ -7,6 +7,7 @@
 import { icon } from '../lib/icons.js';
 import { esc, t, href, waLink } from '../lib/core.js';
 import { CLINIC, SERVICES } from '../data/clinic.js';
+import { PHONE_RE } from '../data/schema.js';
 import { btn } from './ui.js';
 
 const TIME_KEYS = ['morning', 'day', 'evening', 'night'];
@@ -129,8 +130,6 @@ export function bookingForm(preselect = '') {
 }
 
 /* ---------- Валидация ---------- */
-const PHONE_RE = /^[+\d][\d\s()\-]{8,19}$/;
-
 export function validate(form) {
   let ok = true;
   const setErr = (el, bad) => {

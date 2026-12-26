@@ -620,6 +620,7 @@ api/booking.js          функция Vercel: заявка с формы → Te
 api/admin.js            функция Vercel: серверная часть админки
 server/admin/           вход, GitHub, публикация, правила для файлов
 server/telegram.js, amocrm.js   отправка заявок в Telegram и amoCRM
+server/http.js          разбор запросов и ответы обеих функций
 tests/                  проверки страниц без JavaScript, сборки с пробными данными и админки, фейковый GitHub
 build.mjs               сборка dist/ (страницы, стили, скрипт, медиа, robots.txt, sitemap.xml)
 qa.mjs                  проверка сайта в браузере, формы и функции заявок

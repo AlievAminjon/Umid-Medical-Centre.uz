@@ -25,7 +25,7 @@
    telegram     POST   тестовое сообщение в Telegram клиники
    amocrm       POST   проверка подключения к amoCRM (ничего не создаёт)
    ============================================================ */
-import { HttpError, send, sendBinary, query, readJson, readRaw, isHttps, clientIp, sameOrigin } from '../server/admin/http.js';
+import { HttpError, send, sendBinary, query, readJson, readRaw, isHttps, clientIp, sameOrigin } from '../server/http.js';
 import {
   passwordConfigured, checkPassword, issueSession, isAuthed, sessionCookie, clearCookie,
   loginBlockedFor, noteLoginFailure, noteLoginSuccess
