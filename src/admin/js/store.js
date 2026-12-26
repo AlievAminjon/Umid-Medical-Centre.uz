@@ -17,7 +17,6 @@ const DRAFT_KEY = 'umid.admin.draft.v1';
 const PROXY_LIMIT = 4 * 1024 * 1024;
 
 export const clone = (v) => JSON.parse(JSON.stringify(v));
-const stable = (v) => JSON.stringify(v);
 
 export const store = {
   status: null,       /* ответ status: что настроено */
@@ -258,7 +257,7 @@ export function changedSections() {
   const a = norm(store.base.content);
   const b = norm(store.content);
   for (const [section, keys] of Object.entries(SECTIONS)) {
-    if (keys.some((k) => stable(a[k]) !== stable(b[k]))) out.add(section);
+    if (keys.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))) out.add(section);
   }
   for (const path of fileDiffPaths()) {
     if (/\/photos\/doctors\//.test(path)) out.add('doctors');

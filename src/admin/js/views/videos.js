@@ -2,7 +2,7 @@
 import { h, icon, button, note, toast, confirmDialog, openModal, formatBytes } from '../dom.js';
 import { store, putFile, removeFile, moveFiles, findByStem, filesByStem, previewUrl } from '../store.js';
 import { viewHead, uploadBar, uploadBadge, uploadError, fileInput } from '../components.js';
-import { readVideo, captureFrame } from '../media.js';
+import { processImage, readVideo, captureFrame } from '../media.js';
 import { MEDIA_DIRS, PHOTO_EXT, VIDEO_EXT, VIDEO_SLOTS, LIMITS } from '../shared/schema.js';
 
 const DIR = MEDIA_DIRS.videos;
@@ -47,12 +47,11 @@ async function prepareVideo(file) {
 }
 
 async function setVideo(n, file) {
-  const t = toast.bind(null);
   const p = await prepareVideo(file);
   allSlotPaths(n).forEach((path) => removeFile(path));   /* старый ролик, его лёгкая версия и обложка */
   putFile(`${DIR}/video-${n}.${p.ext}`, file, { name: file.name, ...p.meta });
   putFile(`${DIR}/video-${n}.${p.poster.ext}`, p.poster.blob, { name: 'обложка', width: p.poster.width, height: p.poster.height });
-  t(`Видео загружается${file.size > WARN_BYTES ? ' — файл большой, это займёт время' : ''}. Обложка сделана из кадра — её можно выбрать другую.`, file.size > WARN_BYTES ? 'warn' : 'ok', 6000);
+  toast(`Видео загружается${file.size > WARN_BYTES ? ' — файл большой, это займёт время' : ''}. Обложка сделана из кадра — её можно выбрать другую.`, file.size > WARN_BYTES ? 'warn' : 'ok', 6000);
 }
 
 async function setMobile(n, file) {
@@ -157,7 +156,6 @@ function videoCard(n, index, total) {
       h('div', { class: 'row' },
         button('Выбрать кадр обложки', { size: 'sm', icon: 'photo', onClick: () => chooseFrame(n) }),
         button('Обложка из файла', { size: 'sm', icon: 'upload', onClick: () => fileInput('image/*', run(async (f) => {
-          const { processImage } = await import('../media.js');
           const p = await processImage(f, { maxSide: 1280 });
           setPoster(n, p.blob, p.ext, { width: p.width, height: p.height });
           toast('Обложка обновлена');

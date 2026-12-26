@@ -53,14 +53,11 @@ function openEditor(index) {
   const currentSrc = () => (newPhoto ? newPhoto.url : (!removePhoto && existingPath ? previewUrl(existingPath) : null));
   const paintPhoto = () => {
     const src = currentSrc();
-    fill(photoBox, );
     photoBox.classList.toggle('has-image', !!src);
-    if (src) {
-      photoBox.append(h('img', { src, alt: 'Фото врача', style: { objectPosition: d.photoPos || '50% 50%' } }));
-    } else {
-      photoBox.append(h('div', { class: 'slot__empty' }, icon('upload'), h('b', {}, 'Загрузить фото'), h('span', {}, 'Вертикальное, лицо по центру. Перетащите файл сюда или нажмите.')));
-    }
-    fill(photoActions, 
+    fill(photoBox, src
+      ? h('img', { src, alt: 'Фото врача', style: { objectPosition: d.photoPos || '50% 50%' } })
+      : h('div', { class: 'slot__empty' }, icon('upload'), h('b', {}, 'Загрузить фото'), h('span', {}, 'Вертикальное, лицо по центру. Перетащите файл сюда или нажмите.')));
+    fill(photoActions,
       button(src ? 'Заменить фото' : 'Выбрать фото', { size: 'sm', icon: 'upload', onClick: () => photoInput.click() }),
       src ? button('Главное на фото', { size: 'sm', icon: 'target', onClick: async () => { const p = await pickFocus(src, d.photoPos, ['4/4.4', '4/4.6', '1/1']); if (p) { d.photoPos = p; paintPhoto(); } } }) : null,
       src ? button('Убрать фото', { size: 'sm', icon: 'trash', variant: 'ghost', onClick: () => { if (newPhoto) { URL.revokeObjectURL(newPhoto.url); newPhoto = null; } else removePhoto = true; delete d.photoPos; paintPhoto(); } }) : null

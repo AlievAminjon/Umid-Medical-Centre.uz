@@ -21,8 +21,6 @@ import settings from './views/settings.js';
 import history from './views/history.js';
 
 const VIEWS = [overview, contacts, doctors, photos, videos, prices, reviews, documents, settings, history];
-/* Какой раздел подсвечивать при правках (ключи — как в store.changedSections) */
-const SECTION_VIEW = { contacts: 'contacts', doctors: 'doctors', photos: 'photos', videos: 'videos', prices: 'prices', reviews: 'reviews', documents: 'documents' };
 
 const app = document.getElementById('app');
 let current = null;
@@ -172,13 +170,12 @@ function renderShell() {
 }
 
 function paintNav() {
-  const changed = changedSections();
-  const changedViews = new Set([...changed].map((s) => SECTION_VIEW[s]));
+  const changed = changedSections();   /* имена — как id разделов */
   fill(nav, ...VIEWS.map((v) => h('a', {
     href: `#/${v.id === 'overview' ? '' : v.id}`,
     'aria-current': current === v ? 'page' : null,
     onClick: () => document.body.classList.remove('nav-open')
-  }, icon(v.icon), v.nav || v.title, changedViews.has(v.id) ? h('span', { class: 'count', title: 'Есть неопубликованные правки' }, '●') : null)));
+  }, icon(v.icon), v.nav || v.title, changed.has(v.id) ? h('span', { class: 'count', title: 'Есть неопубликованные правки' }, '●') : null)));
 }
 
 function route() {
@@ -192,10 +189,7 @@ function route() {
   document.title = `${view.title} — админка UMID`;
 }
 
-const ctx = {
-  logout,
-  afterPublish: (sha) => afterPublish(sha)
-};
+const ctx = { logout, afterPublish };
 
 function renderView(keepScroll) {
   const y = window.scrollY;
@@ -244,7 +238,7 @@ function paintTop() {
 
   const pub = button(up.pending.length ? `Загрузка… ${up.percent}%` : 'Опубликовать', { variant: 'primary', icon: 'rocket', disabled: !changed.length || up.pending.length > 0 });
   pub.addEventListener('click', () => onPublish(pub));
-  fill(actionsHost, 
+  fill(actionsHost,
     button('Предпросмотр', { icon: 'eye', variant: 'ghost', cls: 'top__preview', title: 'Посмотреть сайт с вашими правками', onClick: () => openPreview().catch((e) => toast(e.message, 'err')) }),
     changed.length ? button('Отменить правки', { iconOnly: true, icon: 'undo', variant: 'ghost', onClick: onDiscard }) : null,
     pub);

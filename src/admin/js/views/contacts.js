@@ -1,5 +1,5 @@
 /* Контакты и ссылки: телефон, мессенджеры, соцсети, точка на карте */
-import { h, field, setFieldError, note, button, icon, fill } from '../dom.js';
+import { h, field, setFieldError, note, button, icon, clear, fill } from '../dom.js';
 import { store, changeQuiet } from '../store.js';
 import { viewHead, errorFor } from '../components.js';
 import {
@@ -24,8 +24,7 @@ function liveField({ label, hint, value, placeholder, path, normalize, show, onV
   const refresh = () => {
     const raw = input.value;
     const v = normalize ? normalize(raw) : raw.trim();
-    fill(preview, );
-    if (v && show) preview.append(show(v));
+    fill(preview, v && show ? show(v) : null);
     setFieldError(f, errorFor(path));
   };
   input.addEventListener('input', () => { onValue(input.value); refresh(); });
@@ -90,7 +89,7 @@ export default {
     const paintCoords = () => {
       const raw = coordsInput.value.trim();
       const parsed = raw ? parseCoords(raw) : null;
-      fill(coordsInfo, );
+      clear(coordsInfo);
       if (!raw) { setFieldError(coordsField, ''); coordsInfo.append(h('span', { class: 'muted' }, 'Не указана: кнопки «Открыть на карте» ищут клинику по адресу.')); return; }
       if (!parsed) {
         setFieldError(coordsField, /goo\.gl|maps\.app/i.test(raw)
