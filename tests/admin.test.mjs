@@ -480,6 +480,11 @@ const codeBefore = gh.files()['src/app.js'];
   const svc = validateContent({ ...saved, photos: { 'service-therapy': { pos: '30% 40%' } } });
   ok(svc.ok && svc.value.photos['service-therapy'].pos === '30% 40%', 'фокус фото карточки услуги должен сохраняться');
   ok(!validateContent({ ...saved, photos: { 'service-cosmetology': { pos: '50% 50%' } } }).ok, 'фокус фото несуществующей услуги должен отклоняться');
+
+  /* Форма отзыва (src/admin/js/views/reviews.js) показывает ошибки под полями по этим путям */
+  const paths = validateContent({ reviews: [{ author: '', rating: 5, text: '', date: '2026-02-30', url: 'https://maps.google.com/abc def' }] })
+    .errors.map((e) => e.path).filter((p) => p.startsWith('reviews.'));
+  ok(paths.join() === 'reviews.0.author,reviews.0.text,reviews.0.date,reviews.0.url', `ошибки отзыва должны указывать на своё поле, а пришло: ${paths}`);
 }
 
 globalThis.fetch = realFetch;

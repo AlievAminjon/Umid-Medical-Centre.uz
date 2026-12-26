@@ -2,7 +2,7 @@
 import { h, icon, button, field, setFieldError, note, openModal, confirmDialog, toast, stars, formatDate, fill, plural } from '../dom.js';
 import { store, change, changeQuiet } from '../store.js';
 import { viewHead, errorFor } from '../components.js';
-import { normalizeUrl } from '../shared/validate.js';
+import { normalizeUrl, validateContent } from '../shared/validate.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -30,6 +30,7 @@ function editReview(index) {
 
   const fAuthor = field({ label: 'Автор', input: author });
   const fText = field({ label: 'Текст отзыва', input: text, hint: 'Публикуется на всех языковых версиях сайта как есть — это цитата.' });
+  const fDate = field({ label: 'Дата', input: date });
   const fUrl = field({ label: 'Ссылка на отзыв', input: url });
 
   openModal({
@@ -39,7 +40,7 @@ function editReview(index) {
       fAuthor,
       h('div', { class: 'field' }, h('div', { class: 'field__label' }, 'Оценка'), pick),
       fText,
-      h('div', { class: 'grid grid--2' }, field({ label: 'Площадка', input: source }), field({ label: 'Дата', input: date })),
+      h('div', { class: 'grid grid--2' }, field({ label: 'Площадка', input: source }), fDate),
       fUrl),
     actions: [
       ...(isNew ? [] : [{ label: 'Удалить', variant: 'danger', icon: 'trash', onClick: async (close) => { if (await removeReview(index)) close(); } }]),
@@ -47,12 +48,16 @@ function editReview(index) {
       { label: isNew ? 'Добавить' : 'Готово', variant: 'primary', icon: 'check', onClick: (close) => {
         const out = { id: r.id, author: author.value.trim(), rating, text: text.value.trim(), source: source.value, date: date.value };
         const link = normalizeUrl(url.value);
-        const badLink = link && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(link);
         if (link) out.url = link;
-        setFieldError(fAuthor, out.author ? '' : 'Укажите имя автора');
-        setFieldError(fText, out.text ? '' : 'Добавьте текст отзыва');
-        setFieldError(fUrl, badLink ? 'Нужна ссылка вида https://…' : '');
-        if (!out.author || !out.text || badLink) return;
+        /* Правила — те же, что при публикации: что приняла форма, то и опубликуется */
+        const { errors } = validateContent({ reviews: [out] });
+        let bad = false;
+        Object.entries({ author: fAuthor, text: fText, date: fDate, url: fUrl }).forEach(([key, f]) => {
+          const e = errors.find((x) => x.path === `reviews.0.${key}`);
+          setFieldError(f, e ? e.message : '');
+          if (e) bad = true;
+        });
+        if (bad) return;
         if (!out.date) delete out.date;
         change((c) => { c.reviews = c.reviews || []; if (isNew) c.reviews.unshift(out); else c.reviews[index] = out; });
         toast(isNew ? 'Отзыв добавлен в черновик' : 'Отзыв обновлён');

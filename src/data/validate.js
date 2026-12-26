@@ -208,7 +208,7 @@ export function validateContent(input) {
     const s = str(v);
     if (!s) return '';
     if (s.length > LIMITS.url) { err(path, `${label}: слишком длинная ссылка`); return ''; }
-    if (!URL_RE.test(s)) { err(path, `${label}: нужна ссылка, начинающаяся с https://`); return ''; }
+    if (!URL_RE.test(s)) { err(path, `${label}: нужна ссылка вида https://… без пробелов`); return ''; }
     return s;
   };
 
