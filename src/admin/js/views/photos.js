@@ -7,7 +7,7 @@ import { usedSlots } from './videos.js';
 import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SERVICE_SLUGS, SERVICE_FALLBACK_PHOTO, servicePhotoKey } from '../shared/schema.js';
 
 /* Что за место и где его видно на сайте */
-export const SLOT_INFO = {
+const SLOT_INFO = {
   hero: { title: 'Первый экран главной', where: 'Главная, справа от заголовка. Видно, только пока на первом экране нет видео.', orient: 'вертикальное' },
   facade: { title: 'Фасад и вход', where: '«О клинике» — галерея: как найти клинику с улицы.', orient: 'горизонтальное' },
   reception: { title: 'Ресепшен', where: 'Главная (блок «Клиника изнутри») и галерея «О клинике».', orient: 'горизонтальное' },

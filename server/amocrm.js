@@ -57,7 +57,7 @@ const positiveInt = (v) => (/^\d{1,12}$/.test(String(v || '').trim()) ? Number(S
 
 export const amocrmConfigured = () => !!(amoBase() && amoToken());
 
-export class AmoError extends Error {
+class AmoError extends Error {
   constructor(status, message) {
     super(message);
     this.status = status;
@@ -116,7 +116,7 @@ const validationPaths = (j) => (j && Array.isArray(j['validation-errors']) ? j['
 
 /* ---------- Поля сделки для меток рекламы ---------- */
 /* [ключ в заявке, код системного поля amoCRM, название для админки] */
-export const TRACKING_FIELDS = [
+const TRACKING_FIELDS = [
   ['utm_source', 'UTM_SOURCE', 'utm_source'],
   ['utm_medium', 'UTM_MEDIUM', 'utm_medium'],
   ['utm_campaign', 'UTM_CAMPAIGN', 'utm_campaign'],
@@ -158,7 +158,7 @@ const landingField = (fields) => fields.find((f) => LANDING_NAMES.includes(f.nam
  * Значения меток для полей сделки. fields — поля аккаунта; null — список
  * получить не удалось, тогда пишем по кодам системных полей наудачу.
  */
-export function leadFieldValues(a = {}, fields = null) {
+function leadFieldValues(a = {}, fields = null) {
   const out = [];
   const byCode = fields ? new Map(fields.filter((f) => f.code).map((f) => [f.code, f])) : null;
   for (const [key, code] of TRACKING_FIELDS) {
@@ -346,7 +346,7 @@ const HOW_TO_TOKEN = 'Нужен долгосрочный токен интег�
 const UPDATE = ' Затем замените AMOCRM_TOKEN в Vercel и сделайте Redeploy.';
 
 /** Что вставлено в AMOCRM_TOKEN — по виду строки */
-export function tokenKind(t) {
+function tokenKind(t) {
   if (!t) return 'empty';
   if (/^\d{6,12}:[\w-]{30,}$/.test(t)) return 'telegram';                 /* 123456789:AAH… */
   if (/^def50200[0-9a-f]{40,}$/i.test(t)) return 'auth_code';            /* «Код авторизации» */
@@ -391,7 +391,7 @@ async function tokenOwner(token, base) {
 }
 
 /** Понятная причина ответа 401 для админки */
-export async function explainAuth(answer = '') {
+async function explainAuth(answer = '') {
   const token = amoToken();
   const host = (amoBase() || '').replace(/^https?:\/\//, '');
   const kind = tokenKind(token);

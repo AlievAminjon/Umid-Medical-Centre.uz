@@ -2,7 +2,7 @@
    Запросы к серверной части админки (/api/admin).
    ============================================================ */
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, data) {
     super((data && data.message) || `Ошибка ${status}`);
     this.status = status;

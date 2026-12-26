@@ -136,7 +136,7 @@ const faqNode = (items) => ({
 });
 
 /** Блоки Schema.org страницы. В них только то, что посетитель видит на ней же. */
-export function schemaFor(route) {
+function schemaFor(route) {
   if (route.page === '404') return [];
   const nodes = clinicNodes();
   if (route.page !== 'home') nodes.push(breadcrumbNode(route));

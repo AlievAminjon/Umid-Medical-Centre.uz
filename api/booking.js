@@ -58,7 +58,7 @@ function clean(v, { multiline = false } = {}) {
   return s.trim();
 }
 
-export function validateBooking(input) {
+function validateBooking(input) {
   const errors = [];
   const name = clean(input.name);
   const phone = clean(input.phone);
@@ -133,7 +133,7 @@ function tashkentTime(iso) {
 }
 
 /** Источник подробно — для примечания в amoCRM */
-export function sourceDetails(a = {}) {
+function sourceDetails(a = {}) {
   const lines = [`Источник: ${sourceLine(a)}`];
   for (const k of ATTR_PARAMS) if (a[k]) lines.push(`${k}: ${a[k]}`);
   if (a.landing_page) lines.push(`Страница входа: ${a.landing_page}`);
@@ -146,7 +146,7 @@ export function sourceDetails(a = {}) {
 /* ---------- Сообщение для Telegram ---------- */
 const escHtml = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-export function formatMessage(d) {
+function formatMessage(d) {
   const when = [d.date, d.time ? TIMES[d.time] : 'любое время'].filter(Boolean).join(' · ');
   return [
     '<b>Новая заявка с сайта</b>',
@@ -162,7 +162,7 @@ export function formatMessage(d) {
 }
 
 /* Та же заявка обычным текстом — для примечания в amoCRM */
-export function formatPlain(d) {
+function formatPlain(d) {
   const when = [d.date, d.time ? TIMES[d.time] : 'любое время'].filter(Boolean).join(' · ');
   const main = [
     'Заявка с сайта umid-medical-centre.uz',

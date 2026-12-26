@@ -123,7 +123,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
 
 /** tel:-ссылка из номера в любом виде: «+998 95 604 70 10» → tel:+998956047010 */
-export function phoneToHref(phone) {
+function phoneToHref(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return '';
   return 'tel:' + (String(phone).trim().startsWith('+') ? '+' : '') + digits;

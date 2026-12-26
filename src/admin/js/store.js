@@ -164,7 +164,7 @@ function dropLocal(e) {
 }
 
 /** Пути черновика, подходящие под регулярное выражение */
-export const findFiles = (re) => Object.keys(store.files).filter((p) => re.test(p)).sort();
+const findFiles = (re) => Object.keys(store.files).filter((p) => re.test(p)).sort();
 
 /** Все файлы одного места, в любом формате: 'src/assets/photos/facade' → […/facade.webp] */
 export const filesByStem = (stem) => Object.keys(store.files).filter((p) => p.startsWith(stem + '.'));
@@ -282,7 +282,7 @@ function fileDiffPaths() {
 export const hasChanges = () => changedSections().size > 0;
 
 /** Список изменений файлов для публикации */
-export const fileChanges = () => fileDiffPaths().map((path) => {
+const fileChanges = () => fileDiffPaths().map((path) => {
   const f = store.files[path];
   if (!f) return { path, delete: true };
   return { path, chunks: f.local ? f.chunks : [f.sha] };
@@ -292,7 +292,7 @@ const SECTION_NAMES = { contacts: 'контакты и ссылки', doctors: '
 export const sectionName = (s) => SECTION_NAMES[s] || s;
 
 /** Текст коммита: «контакты и ссылки, врачи, фото» */
-export const changeSummary = () => [...changedSections()].map(sectionName).join(', ');
+const changeSummary = () => [...changedSections()].map(sectionName).join(', ');
 
 /** Ошибки данных черновика (те же правила, что на сервере и при сборке) */
 export const draftErrors = () => validateContent(store.content || {}).errors;

@@ -20,7 +20,7 @@ export const on = (ev, sel, fn, root = document) => root.addEventListener(ev, (e
 /* preview — предпросмотр черновика из админки (см. lib/preview.js) */
 export const state = { lang: DEFAULT_LANG, route: { page: 'home', slug: null }, preview: null };
 
-export const isLang = (c) => LANGS.some((l) => l.code === c);
+const isLang = (c) => LANGS.some((l) => l.code === c);
 
 /** Язык посетителя, когда в адресе его нет: выбранный раньше → язык браузера → русский.
  *  Для адреса «/» то же самое делает сервер (redirects в vercel.json). */

@@ -11,7 +11,7 @@
    ============================================================ */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-export const COOKIE_NAME = 'umid_admin';
+const COOKIE_NAME = 'umid_admin';
 export const SESSION_TTL = 14 * 24 * 60 * 60;          /* секунд */
 const MIN_PASSWORD = 8;
 

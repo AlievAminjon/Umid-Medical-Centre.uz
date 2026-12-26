@@ -19,10 +19,10 @@
 import { ATTR_PARAMS } from '../data/schema.js';
 
 /* Счётчик Яндекс Метрики: его ставят маркетологи через GTM */
-export const YM_COUNTER = 115249679;
-export const ATTR_KEY = 'umid.attribution';
-export const VISIT_KEY = 'umid.visit';
-export const ATTR_TTL = 30 * 24 * 60 * 60 * 1000;
+const YM_COUNTER = 115249679;
+const ATTR_KEY = 'umid.attribution';
+const VISIT_KEY = 'umid.visit';
+const ATTR_TTL = 30 * 24 * 60 * 60 * 1000;
 const ATTR_MAX_VALUE = 200;
 const ATTR_MAX_URL = 500;
 const ATTR_YM_WAIT = 400;
@@ -74,7 +74,7 @@ function attrUrl(v, { external = false } = {}) {
   return u.href.slice(0, ATTR_MAX_URL);
 }
 
-export function emptyAttribution() {
+function emptyAttribution() {
   const out = {};
   for (const k of ATTR_PARAMS) out[k] = '';
   return Object.assign(out, { landing_page: '', referrer: '', landed_at: '' });
@@ -117,7 +117,7 @@ export function captureAttribution() {
 }
 
 /** Метки для заявки: сохранённые за 30 дней или вход текущего визита */
-export function storedAttribution() {
+function storedAttribution() {
   const ls = attrStorage('localStorage');
   const rec = ls ? attrStored(ls, Date.now()) : attrMemo.rec;
   const src = rec || attrRead(attrStorage('sessionStorage'), VISIT_KEY) || attrMemo.visit || {};
@@ -143,7 +143,7 @@ function ymCookieId() {
  * берём его из cookie _ym_uid (там тот же ClientID), иначе пусто.
  * Ждём не дольше ATTR_YM_WAIT.
  */
-export function ymClientId() {
+function ymClientId() {
   return new Promise((resolve) => {
     let done = false;
     const finish = (id) => {

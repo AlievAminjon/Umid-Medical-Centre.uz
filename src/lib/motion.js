@@ -76,7 +76,7 @@ function applyOwnDelays(root) {
  * Запускает reveal-сценарии внутри root.
  * Вызывается после каждой отрисовки страницы.
  */
-export function initMotion(root = document) {
+function initMotion(root = document) {
   const items = Array.from(root.querySelectorAll('[data-reveal]'));
   if (prefersReducedMotion()) { items.forEach((n) => n.classList.add('in')); return; }
 
@@ -111,7 +111,7 @@ export function initMotion(root = document) {
  * и раскрывает те, что уже попали в кадр. Вызывается на скролле —
  * дешевле, чем кажется: множество сокращается по мере появления блоков.
  */
-export function sweepReveal() {
+function sweepReveal() {
   if (prefersReducedMotion()) return;
   const rest = document.querySelectorAll('[data-reveal]:not(.in)');
   if (!rest.length) return;
@@ -126,7 +126,7 @@ export function sweepReveal() {
 let railObserver = null;
 
 /** Линия таймлайна «чертится», когда секция попадает в кадр. */
-export function initRails(root = document) {
+function initRails(root = document) {
   const rails = Array.from(root.querySelectorAll('[data-rail]'));
   if (!rails.length) return;
   if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
@@ -255,7 +255,7 @@ const PARALLAX_EASE = 0.085;   /* насколько быстро сцена д�
  * rAF-петля, значения догоняют цель — поэтому и уход мыши, и резкое
  * движение выглядят одинаково плавно. Слои читают --px/--py в CSS.
  */
-export function initParallax(root = document) {
+function initParallax(root = document) {
   if (parallaxCleanup) { parallaxCleanup(); parallaxCleanup = null; }
   const scene = root.querySelector('[data-parallax-scene]');
   if (!scene || prefersReducedMotion() || !canHover()) return;
