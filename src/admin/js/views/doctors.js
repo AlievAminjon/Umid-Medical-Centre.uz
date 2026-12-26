@@ -1,7 +1,7 @@
 /* Врачи: список, порядок, добавление, редактирование, фото */
 import { h, icon, button, field, setFieldError, note, openModal, confirmDialog, toast, plural, fill } from '../dom.js';
-import { store, change, putFile, removeFile, moveFile, findByStem, previewUrl } from '../store.js';
-import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, langText, sortable, enableDrop } from '../components.js';
+import { store, clone, change, putFile, removeFile, moveFile, findByStem, previewUrl } from '../store.js';
+import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, langText, sortable, fileInput, enableDrop } from '../components.js';
 import { processImage } from '../media.js';
 import { transliterate, slugify } from '../shared/validate.js';
 import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SLUG_RE, DOCTOR_LANG_CODES } from '../shared/schema.js';
@@ -37,7 +37,7 @@ function experience(since) {
 function openEditor(index) {
   const isNew = index === -1;
   const source = isNew ? { slug: '', visible: true, placeholder: false, specialty: '' } : store.content.doctors[index];
-  const d = JSON.parse(JSON.stringify(source));
+  const d = clone(source);
   d.name = d.name || {};
   const wasPlaceholder = !!source.placeholder;
   const oldSlug = source.slug;
@@ -48,7 +48,6 @@ function openEditor(index) {
 
   /* --- Фото --- */
   const photoBox = h('div', { class: 'slot', style: { aspectRatio: '4/4.4' }, tabindex: '0', role: 'button', 'aria-label': 'Загрузить фото врача' });
-  const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
   const photoActions = h('div', { class: 'row' });
   const photoMsg = h('div', {});
   const currentSrc = () => (newPhoto ? newPhoto.url : (!removePhoto && existingPath ? previewUrl(existingPath) : null));
@@ -57,13 +56,12 @@ function openEditor(index) {
     fill(photoBox, );
     photoBox.classList.toggle('has-image', !!src);
     if (src) {
-      const [x, y] = (d.photoPos || '50% 50%').split(' ');
-      photoBox.append(h('img', { src, alt: 'Фото врача', style: { objectPosition: `${x} ${y}` } }));
+      photoBox.append(h('img', { src, alt: 'Фото врача', style: { objectPosition: d.photoPos || '50% 50%' } }));
     } else {
       photoBox.append(h('div', { class: 'slot__empty' }, icon('upload'), h('b', {}, 'Загрузить фото'), h('span', {}, 'Вертикальное, лицо по центру. Перетащите файл сюда или нажмите.')));
     }
     fill(photoActions, 
-      button(src ? 'Заменить фото' : 'Выбрать фото', { size: 'sm', icon: 'upload', onClick: () => fileInput.click() }),
+      button(src ? 'Заменить фото' : 'Выбрать фото', { size: 'sm', icon: 'upload', onClick: () => photoInput.click() }),
       src ? button('Главное на фото', { size: 'sm', icon: 'target', onClick: async () => { const p = await pickFocus(src, d.photoPos, ['4/4.4', '4/4.6', '1/1']); if (p) { d.photoPos = p; paintPhoto(); } } }) : null,
       src ? button('Убрать фото', { size: 'sm', icon: 'trash', variant: 'ghost', onClick: () => { if (newPhoto) { URL.revokeObjectURL(newPhoto.url); newPhoto = null; } else removePhoto = true; delete d.photoPos; paintPhoto(); } }) : null
     );
@@ -83,9 +81,9 @@ function openEditor(index) {
       fill(photoMsg, h('div', { class: 'field__error' }, e.message));
     }
   };
-  fileInput.addEventListener('change', () => { const f = fileInput.files[0]; fileInput.value = ''; if (f) takeFile(f); });
-  photoBox.addEventListener('click', () => { if (!currentSrc()) fileInput.click(); });
-  photoBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  const photoInput = fileInput('image/*', takeFile);
+  photoBox.addEventListener('click', () => { if (!currentSrc()) photoInput.click(); });
+  photoBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoInput.click(); } });
   enableDrop(photoBox, takeFile);
   paintPhoto();
 
@@ -141,7 +139,7 @@ function openEditor(index) {
   const bio = langText({ value: d.bio, multiline: true, onChange: (v) => { d.bio = v; }, placeholder: 'Пара предложений о враче — показываются на его странице' });
 
   const body = h('div', { class: 'grid', style: { gridTemplateColumns: 'minmax(0, 260px) 1fr' } },
-    h('div', { class: 'grid', style: { alignContent: 'start' } }, photoBox, photoActions, photoMsg, fileInput),
+    h('div', { class: 'grid', style: { alignContent: 'start' } }, photoBox, photoActions, photoMsg, photoInput),
     h('div', { class: 'grid' },
       wasPlaceholder ? note('Это заготовка карточки. Впишите данные врача — и на сайте вместо «Специалист клиники» появится настоящая карточка.', 'info') : null,
       fName, fLat,
@@ -246,11 +244,10 @@ export default {
     const list = h('div', { class: 'list' }, doctors.map((d, i) => {
       const photoPath = doctorPhotoPath(d.slug);
       const src = photoPath ? previewUrl(photoPath, { thumb: true }) : null;
-      const [x, y] = (d.photoPos || '50% 50%').split(' ');
       return h('div', { class: 'item' },
         h('span', { class: 'item__handle', title: 'Перетащите, чтобы изменить порядок' }, icon('drag')),
         h('div', { class: 'item__thumb', style: { position: 'relative' } },
-          src ? h('img', { src, alt: '', style: { objectPosition: `${x} ${y}` } }) : icon('doctor'),
+          src ? h('img', { src, alt: '', style: { objectPosition: d.photoPos || '50% 50%' } }) : icon('doctor'),
           photoPath ? uploadBar(photoPath) : null),
         h('div', { class: 'item__body' },
           h('b', {}, displayName(d)),

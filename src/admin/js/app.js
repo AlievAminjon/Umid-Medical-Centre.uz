@@ -334,9 +334,13 @@ async function afterPublish(sha) {
    сборка упала. */
 const DEPLOY_KEY = 'umid.admin.deploy';
 
+function saveDeploy() {
+  try { sessionStorage.setItem(DEPLOY_KEY, JSON.stringify(deploy)); } catch { /* нет доступа */ }
+}
+
 function startDeploy(sha) {
   deploy = { sha, state: 'building', startedAt: Date.now() };
-  try { sessionStorage.setItem(DEPLOY_KEY, JSON.stringify(deploy)); } catch { /* нет доступа */ }
+  saveDeploy();
   paintTop();
   setTimeout(pollDeploy, 8000);
 }
@@ -351,7 +355,7 @@ function resumeDeploy() {
 async function finishDeploy(state, url) {
   deploy.state = state;
   deploy.url = url || null;
-  try { sessionStorage.setItem(DEPLOY_KEY, JSON.stringify(deploy)); } catch { /* нет доступа */ }
+  saveDeploy();
   if (state === 'done') {
     toast('Готово — изменения уже на сайте', 'ok', 6000);
     store.published = (await loadJson('/admin/published.json')) || store.published;

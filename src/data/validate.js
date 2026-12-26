@@ -212,6 +212,14 @@ export function validateContent(input) {
     return s;
   };
 
+  /** Фокус фото «50% 30%» в одном виде; непохоже на два процента — ошибка и null */
+  const focusPos = (s, path) => {
+    const m = s.match(POS_RE);
+    if (m && +m[1] <= 100 && +m[2] <= 100) return `${+m[1]}% ${+m[2]}%`;
+    err(path, 'Фокус фото: два процента, например «50% 30%»');
+    return null;
+  };
+
   /* --- Контакты --- */
   const c = isObj(src.contacts) ? src.contacts : {};
   const phone = normalizePhone(c.phone);
@@ -315,12 +323,7 @@ export function validateContent(input) {
       else if (!langs.includes(l)) langs.push(l);
     });
 
-    let photoPos = null;
-    if (d.photoPos) {
-      const m = str(d.photoPos).match(POS_RE);
-      if (m && +m[1] <= 100 && +m[2] <= 100) photoPos = `${+m[1]}% ${+m[2]}%`;
-      else err(`${p}.photoPos`, 'Фокус фото: два процента, например «50% 30%»');
-    }
+    const photoPos = d.photoPos ? focusPos(str(d.photoPos), `${p}.photoPos`) : null;
 
     const out = { slug, placeholder, visible: d.visible !== false, specialty };
     if (Object.keys(name).length) out.name = name;
@@ -341,11 +344,9 @@ export function validateContent(input) {
   const photos = {};
   Object.keys(photosIn).forEach((key) => {
     if (!own(PHOTO_SLOTS, key)) { err(`photos.${key}`, `Неизвестное место под фото: ${key}`); return; }
-    const pos = str(isObj(photosIn[key]) ? photosIn[key].pos : '');
-    if (!pos) return;
-    const m = pos.match(POS_RE);
-    if (m && +m[1] <= 100 && +m[2] <= 100) photos[key] = { pos: `${+m[1]}% ${+m[2]}%` };
-    else err(`photos.${key}.pos`, 'Фокус фото: два процента, например «50% 30%»');
+    const raw = str(isObj(photosIn[key]) ? photosIn[key].pos : '');
+    const pos = raw && focusPos(raw, `photos.${key}.pos`);
+    if (pos) photos[key] = { pos };
   });
 
   /* --- Отзывы --- */

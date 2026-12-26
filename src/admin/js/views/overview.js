@@ -4,6 +4,8 @@ import { store, changedSections, sectionName } from '../store.js';
 import { viewHead } from '../components.js';
 import { slotPath, slotInfo, CLINIC_SLOTS, SERVICE_SLOTS } from './photos.js';
 import { doctorPhotoPath } from './doctors.js';
+import { usedSlots } from './videos.js';
+import { docPath } from './documents.js';
 import { VIDEO_SLOTS } from '../shared/schema.js';
 
 function checklist() {
@@ -26,7 +28,7 @@ function checklist() {
     : noSvcPhoto.length === SERVICE_SLOTS.length ? 'Пока нет — карточки услуг без своих фото'
       : `Без фото: ${noSvcPhoto.map((k) => slotInfo(k).title.toLowerCase()).join(', ')}`, 'photos');
 
-  const videos = Array.from({ length: VIDEO_SLOTS }, (_, i) => i + 1).filter((n) => Object.keys(store.files).some((p) => new RegExp(`/videos/video-${n}\\.(mp4|webm)$`).test(p))).length;
+  const videos = usedSlots().length;
   add(videos > 0, 'Видео первого экрана', videos ? `${videos} из ${VIDEO_SLOTS}${videos < VIDEO_SLOTS ? ' — можно добавить ещё миниатюры' : ''}` : 'Роликов нет — на первом экране фото', 'videos');
 
   const prices = Object.keys(c.prices || {}).length;
@@ -41,7 +43,7 @@ function checklist() {
   add(reviews > 0 || sources > 0, 'Отзывы', reviews ? `${reviews} ${plural(reviews, 'отзыв', 'отзыва', 'отзывов')}` : sources ? 'Есть ссылки на площадки, отзывов пока нет' : 'Нет ни отзывов, ни ссылок на площадки — раздел на главной скрыт', 'reviews');
 
   const docs = store.labels.documents.filter((d) => !d.route);
-  const missing = docs.filter((d) => !Object.keys(store.files).some((p) => p.startsWith(`src/assets/docs/${d.id}.`)));
+  const missing = docs.filter((d) => !docPath(d.id));
   add(!missing.length, 'Документы', missing.length ? `Не загружены и на сайте не показаны: ${missing.map((d) => d.title.toLowerCase()).join(', ')}` : 'Все загружены', 'documents');
 
   add(!!(store.status && store.status.configured.telegram), 'Заявки в Telegram', store.status && store.status.configured.telegram ? 'Заявки с сайта приходят в Telegram' : 'Не настроено — заявки с сайта не доставляются', 'settings');

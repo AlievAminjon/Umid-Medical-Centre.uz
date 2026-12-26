@@ -1,10 +1,10 @@
 /* Документы для пациентов: лицензия, правила, согласие… */
 import { h, icon, button, note, toast, confirmDialog, formatBytes } from '../dom.js';
-import { store, putFile, removeFile, findByStem, previewUrl } from '../store.js';
-import { viewHead, uploadBadge, uploadBar, uploadError, enableDrop } from '../components.js';
+import { store, putFile, removeFile, findByStem, filesByStem, previewUrl } from '../store.js';
+import { viewHead, uploadBadge, uploadBar, uploadError, fileInput, enableDrop } from '../components.js';
 import { MEDIA_DIRS, DOC_EXT, LIMITS } from '../shared/schema.js';
 
-const docPath = (id) => findByStem(`${MEDIA_DIRS.docs}/${id}`, DOC_EXT);
+export const docPath = (id) => findByStem(`${MEDIA_DIRS.docs}/${id}`, DOC_EXT);
 
 function take(id, file) {
   const ext = (file.name || '').split('.').pop().toLowerCase();
@@ -12,7 +12,7 @@ function take(id, file) {
   const e = DOC_EXT.includes(ext) ? ext : byType;
   if (!e) { toast('Подойдёт PDF или фото документа (JPG, PNG)', 'err'); return; }
   if (file.size > LIMITS.docBytes) { toast(`Файл больше ${formatBytes(LIMITS.docBytes)} — уменьшите его`, 'err'); return; }
-  Object.keys(store.files).filter((p) => p.startsWith(`${MEDIA_DIRS.docs}/${id}.`)).forEach((p) => removeFile(p));
+  filesByStem(`${MEDIA_DIRS.docs}/${id}`).forEach((p) => removeFile(p));
   putFile(`${MEDIA_DIRS.docs}/${id}.${e === 'jpeg' ? 'jpg' : e}`, file, { name: file.name });
   toast('Документ загружается');
 }
@@ -32,8 +32,7 @@ export default {
       }
       const path = docPath(d.id);
       const entry = path ? store.files[path] : null;
-      const input = h('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png,.pdf', class: 'sr-only', tabindex: '-1' });
-      input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) take(d.id, f); });
+      const input = fileInput('application/pdf,image/jpeg,image/png,.pdf', (f) => take(d.id, f));
       const url = path ? previewUrl(path) : null;
       const item = h('div', { class: 'item', style: { position: 'relative' } },
         h('div', { class: 'item__thumb' }, icon('doc')),

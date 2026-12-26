@@ -1,7 +1,7 @@
 /* Видео первого экрана: главный ролик + до трёх миниатюр */
 import { h, icon, button, note, toast, confirmDialog, openModal, formatBytes } from '../dom.js';
-import { store, putFile, removeFile, moveFiles, findByStem, previewUrl } from '../store.js';
-import { viewHead, uploadBar, uploadBadge, uploadError } from '../components.js';
+import { store, putFile, removeFile, moveFiles, findByStem, filesByStem, previewUrl } from '../store.js';
+import { viewHead, uploadBar, uploadBadge, uploadError, fileInput } from '../components.js';
 import { readVideo, captureFrame } from '../media.js';
 import { MEDIA_DIRS, PHOTO_EXT, VIDEO_EXT, VIDEO_SLOTS, LIMITS } from '../shared/schema.js';
 
@@ -9,15 +9,16 @@ const DIR = MEDIA_DIRS.videos;
 const WARN_BYTES = 12 * 1024 * 1024;
 
 /** Файлы ролика n: { video, mobile, poster } — пути в черновике */
-function slotFiles(n) {
+export function slotFiles(n) {
   return {
     video: findByStem(`${DIR}/video-${n}`, VIDEO_EXT),
     mobile: findByStem(`${DIR}/video-${n}.mobile`, VIDEO_EXT),
     poster: findByStem(`${DIR}/video-${n}`, PHOTO_EXT)
   };
 }
-const allSlotPaths = (n) => Object.keys(store.files).filter((p) => p.startsWith(`${DIR}/video-${n}.`));
-const usedSlots = () => Array.from({ length: VIDEO_SLOTS }, (_, i) => i + 1).filter((n) => slotFiles(n).video);
+const allSlotPaths = (n) => filesByStem(`${DIR}/video-${n}`);
+/** Номера занятых мест: [1, 2] — главный ролик и одна миниатюра */
+export const usedSlots = () => Array.from({ length: VIDEO_SLOTS }, (_, i) => i + 1).filter((n) => slotFiles(n).video);
 
 const extOf = (file) => {
   const byName = (file.name || '').split('.').pop().toLowerCase();
@@ -118,12 +119,6 @@ function chooseFrame(n) {
   });
 }
 
-function pickFile(accept, fn) {
-  const input = h('input', { type: 'file', accept });
-  input.addEventListener('change', () => { const f = input.files[0]; if (f) fn(f); });
-  input.click();
-}
-
 function run(fn) {
   return (...a) => Promise.resolve(fn(...a)).catch((e) => toast(e.message || String(e), 'err', 8000));
 }
@@ -147,7 +142,7 @@ function videoCard(n, index, total) {
       store.files[files.mobile] ? h('span', { class: 'muted small' }, formatBytes(store.files[files.mobile].size)) : null,
       button('Убрать', { size: 'sm', variant: 'ghost', icon: 'trash', onClick: () => removeFile(files.mobile) }))
     : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'Лёгкой версии нет — телефоны получат основной файл.'),
-      button('Загрузить', { size: 'sm', icon: 'upload', onClick: () => pickFile('video/mp4,video/webm', run((f) => setMobile(n, f))) }));
+      button('Загрузить', { size: 'sm', icon: 'upload', onClick: () => fileInput('video/mp4,video/webm', run((f) => setMobile(n, f))).click() }));
 
   return h('div', { class: 'card video-card' },
     media,
@@ -161,13 +156,13 @@ function videoCard(n, index, total) {
       h('div', { class: 'field' }, h('div', { class: 'field__label' }, 'Для телефонов (необязательно)'), mobileRow, h('div', { class: 'field__hint' }, 'Уменьшенная копия того же ролика (около 854 px, 2–3 МБ) — её получат телефоны и миниатюры.')),
       h('div', { class: 'row' },
         button('Выбрать кадр обложки', { size: 'sm', icon: 'photo', onClick: () => chooseFrame(n) }),
-        button('Обложка из файла', { size: 'sm', icon: 'upload', onClick: () => pickFile('image/*', run(async (f) => {
+        button('Обложка из файла', { size: 'sm', icon: 'upload', onClick: () => fileInput('image/*', run(async (f) => {
           const { processImage } = await import('../media.js');
           const p = await processImage(f, { maxSide: 1280 });
           setPoster(n, p.blob, p.ext, { width: p.width, height: p.height });
           toast('Обложка обновлена');
-        })) }),
-        button('Заменить видео', { size: 'sm', icon: 'refresh', onClick: () => pickFile('video/mp4,video/webm,.mp4,.webm', run((f) => setVideo(n, f))) })),
+        })).click() }),
+        button('Заменить видео', { size: 'sm', icon: 'refresh', onClick: () => fileInput('video/mp4,video/webm,.mp4,.webm', run((f) => setVideo(n, f))).click() })),
       h('div', { class: 'row' },
         button('Выше', { size: 'sm', icon: 'up', variant: 'ghost', disabled: index === 0, onClick: () => swap(n, n - 1) }),
         button('Ниже', { size: 'sm', icon: 'down', variant: 'ghost', disabled: index === total - 1, onClick: () => swap(n, n + 1) }),
@@ -183,7 +178,7 @@ export default {
     const used = usedSlots();
     const add = button(used.length ? 'Добавить ролик' : 'Загрузить видео', {
       variant: 'primary', icon: 'plus', disabled: used.length >= VIDEO_SLOTS,
-      onClick: () => pickFile('video/mp4,video/webm,.mp4,.webm', run((f) => setVideo(used.length + 1, f)))
+      onClick: () => fileInput('video/mp4,video/webm,.mp4,.webm', run((f) => setVideo(used.length + 1, f))).click()
     });
     return h('div', {},
       viewHead('Видео первого экрана', `Главный ролик играет на первом экране главной страницы, до трёх роликов — миниатюрами под ним (посетитель может их переключать). Сейчас: ${used.length} из ${VIDEO_SLOTS}.`, add),

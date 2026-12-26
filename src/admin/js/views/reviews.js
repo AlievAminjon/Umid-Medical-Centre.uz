@@ -47,11 +47,12 @@ function editReview(index) {
       { label: isNew ? 'Добавить' : 'Готово', variant: 'primary', icon: 'check', onClick: (close) => {
         const out = { id: r.id, author: author.value.trim(), rating, text: text.value.trim(), source: source.value, date: date.value };
         const link = normalizeUrl(url.value);
+        const badLink = link && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(link);
         if (link) out.url = link;
         setFieldError(fAuthor, out.author ? '' : 'Укажите имя автора');
         setFieldError(fText, out.text ? '' : 'Добавьте текст отзыва');
-        setFieldError(fUrl, link && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(link) ? 'Нужна ссылка вида https://…' : '');
-        if (!out.author || !out.text || (link && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(link))) return;
+        setFieldError(fUrl, badLink ? 'Нужна ссылка вида https://…' : '');
+        if (!out.author || !out.text || badLink) return;
         if (!out.date) delete out.date;
         change((c) => { c.reviews = c.reviews || []; if (isNew) c.reviews.unshift(out); else c.reviews[index] = out; });
         toast(isNew ? 'Отзыв добавлен в черновик' : 'Отзыв обновлён');

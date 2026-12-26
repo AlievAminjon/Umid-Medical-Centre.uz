@@ -16,7 +16,7 @@ import { validateContent } from './shared/validate.js';
 const DRAFT_KEY = 'umid.admin.draft.v1';
 const PROXY_LIMIT = 4 * 1024 * 1024;
 
-const clone = (v) => JSON.parse(JSON.stringify(v));
+export const clone = (v) => JSON.parse(JSON.stringify(v));
 const stable = (v) => JSON.stringify(v);
 
 export const store = {
@@ -166,6 +166,9 @@ function dropLocal(e) {
 
 /** Пути черновика, подходящие под регулярное выражение */
 export const findFiles = (re) => Object.keys(store.files).filter((p) => re.test(p)).sort();
+
+/** Все файлы одного места, в любом формате: 'src/assets/photos/facade' → […/facade.webp] */
+export const filesByStem = (stem) => Object.keys(store.files).filter((p) => p.startsWith(stem + '.'));
 
 /** Файл по базовому пути без расширения: photo('src/assets/photos/facade') */
 export function findByStem(stem, exts) {

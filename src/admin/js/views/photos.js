@@ -1,8 +1,9 @@
 /* Фотографии: места на сайте, загрузка, фокусная точка, удаление */
 import { h, icon, button, note, toast, confirmDialog, formatBytes, fill } from '../dom.js';
-import { store, change, changeQuiet, putFile, removeFile, findByStem, previewUrl } from '../store.js';
-import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, enableDrop, parsePos } from '../components.js';
+import { store, change, changeQuiet, putFile, removeFile, findByStem, filesByStem, previewUrl } from '../store.js';
+import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, fileInput, enableDrop } from '../components.js';
 import { processImage } from '../media.js';
+import { usedSlots } from './videos.js';
 import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SERVICE_SLUGS, SERVICE_FALLBACK_PHOTO, servicePhotoKey } from '../shared/schema.js';
 
 /* Что за место и где его видно на сайте */
@@ -45,7 +46,7 @@ async function upload(key, file, statusEl) {
   try {
     const p = await processImage(file, { maxSide: 2400 });
     /* Старые файлы этого места (другого формата) удаляются */
-    Object.keys(store.files).filter((x) => new RegExp(`^${MEDIA_DIRS.photos}/${key}\\.`).test(x)).forEach((x) => removeFile(x));
+    filesByStem(`${MEDIA_DIRS.photos}/${key}`).forEach((x) => removeFile(x));
     putFile(`${MEDIA_DIRS.photos}/${key}.${p.ext}`, p.blob, { name: file.name, width: p.width, height: p.height });
     toast(`Фото «${slotInfo(key).title}» загружается — оно появится на сайте после публикации`);
     if (p.original.width < 1000 && p.original.height < 1000) toast('Фото небольшое — на большом экране может быть нечётким. Лучше от 1600 px.', 'warn', 6000);
@@ -60,13 +61,11 @@ function slotCard(key) {
   const path = slotPath(key);
   const src = path ? previewUrl(path, { thumb: true }) : null;
   const pos = (store.content.photos && store.content.photos[key] && store.content.photos[key].pos) || '50% 50%';
-  const [x, y] = parsePos(pos);
   const status = h('div', {});
-  const input = h('input', { type: 'file', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
-  input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) upload(key, f, status); });
+  const input = fileInput('image/*', (f) => upload(key, f, status));
 
   const slot = h('div', { class: `slot${src ? ' has-image' : ''}`, style: { aspectRatio: ratio }, tabindex: src ? null : '0', role: src ? null : 'button', 'aria-label': src ? null : `Загрузить фото: ${info.title}` },
-    src ? h('img', { src, alt: info.title, style: { objectPosition: `${x}% ${y}%` } })
+    src ? h('img', { src, alt: info.title, style: { objectPosition: pos } })
       : h('div', { class: 'slot__empty' }, icon('upload'), h('b', {}, 'Загрузить фото'), h('span', {}, `${info.orient}, перетащите сюда или нажмите`)),
     path ? h('div', { class: 'slot__badges' }, uploadBadge(path)) : null,
     path ? uploadBar(path) : null);
@@ -114,11 +113,10 @@ export default {
   icon: 'photo',
   live: true,
   render() {
-    const videos = Object.keys(store.files).some((p) => /^src\/assets\/videos\/video-\d\.(mp4|webm)$/.test(p));
     return h('div', {},
       viewHead('Фотографии', 'Каждое фото встаёт на своё место на сайте. Загружайте как есть — админка сама уменьшит снимок, а сайт сделает версии для телефона и компьютера.'),
       h('div', { style: { marginBottom: '16px' } }, note(h('span', {}, 'Сайт обрезает фото под рамку. Если на превью обрезалось важное — нажмите ', h('b', {}, '«Главное на фото»'), ' и отметьте это место. ',
-        videos ? 'Фото первого экрана сейчас не видно — на его месте видео.' : ''))),
+        usedSlots().length ? 'Фото первого экрана сейчас не видно — на его месте видео.' : ''))),
       h('div', { class: 'grid grid--auto' }, CLINIC_SLOTS.map(slotCard)),
       h('div', { class: 'view__sub' },
         h('h2', {}, 'Карточки услуг'),

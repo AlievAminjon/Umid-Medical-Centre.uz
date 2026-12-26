@@ -20,18 +20,23 @@ const MAX_CHUNKS = 24;          /* 24 × 3,5 МБ = 84 МБ — с запасо�
 const COMMIT_ATTEMPTS = 3;
 const HISTORY_SIZE = 25;
 
-/* ---------------- Состояние для админки ---------------- */
-
-/** Последний коммит, данные сайта и все файлы, которыми управляет админка */
-export async function loadState(gh) {
+/** Последний коммит ветки и все файлы репозитория в нём */
+async function readBranch(gh) {
   const head = await gh.getHead();
   const commit = await gh.getCommit(head);
   const tree = await gh.getTree(commit.tree.sha);
   if (tree.truncated) throw new HttpError(500, 'tree_truncated', 'Репозиторий слишком большой для админки');
+  return { head, commit, blobs: tree.tree.filter((e) => e.type === 'blob') };
+}
+
+/* ---------------- Состояние для админки ---------------- */
+
+/** Последний коммит, данные сайта и все файлы, которыми управляет админка */
+export async function loadState(gh) {
+  const { head, commit, blobs } = await readBranch(gh);
   const files = {};
   let contentSha = null;
-  for (const e of tree.tree) {
-    if (e.type !== 'blob') continue;
+  for (const e of blobs) {
     if (e.path === CONTENT_PATH) contentSha = e.sha;
     else if (classifyPath(e.path)) files[e.path] = { sha: e.sha, size: e.size };
   }
@@ -110,11 +115,8 @@ function commitMessage(msg) {
 /** Сдвигает ветку; если её успели обновить — пробует ещё раз поверх нового состояния */
 async function commitWithRetry(gh, build) {
   for (let attempt = 1; ; attempt++) {
-    const head = await gh.getHead();
-    const commit = await gh.getCommit(head);
-    const tree = await gh.getTree(commit.tree.sha);
-    if (tree.truncated) throw new HttpError(500, 'tree_truncated', 'Репозиторий слишком большой для админки');
-    const byPath = new Map(tree.tree.filter((e) => e.type === 'blob').map((e) => [e.path, e]));
+    const { head, commit, blobs } = await readBranch(gh);
+    const byPath = new Map(blobs.map((e) => [e.path, e]));
     const plan = await build(byPath);
     if (!plan.entries.length) return { unchanged: true, head };
     const newTree = await gh.createTree(commit.tree.sha, plan.entries);

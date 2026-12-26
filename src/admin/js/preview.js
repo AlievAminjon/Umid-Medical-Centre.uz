@@ -3,10 +3,13 @@
    Сайт (src/lib/preview.js) читает снимок до первой отрисовки.
    Новые файлы передаются как Blob, опубликованные — адресом.
    ============================================================ */
-import { store, getBlob, previewUrl, findByStem } from './store.js';
+import { store, clone, getBlob, previewUrl } from './store.js';
 import { idbSet } from './idb.js';
-import { MEDIA_DIRS, PHOTO_EXT, VIDEO_EXT, DOC_EXT, PHOTO_SLOTS, VIDEO_SLOTS } from './shared/schema.js';
+import { PHOTO_SLOTS } from './shared/schema.js';
+import { slotPath } from './views/photos.js';
 import { doctorPhotoPath } from './views/doctors.js';
+import { slotFiles, usedSlots } from './views/videos.js';
+import { docPath } from './views/documents.js';
 
 function source(path) {
   if (!path) return null;
@@ -20,31 +23,27 @@ function source(path) {
 export async function openPreview() {
   const photos = {};
   Object.keys(PHOTO_SLOTS).forEach((key) => {
-    const s = source(findByStem(`${MEDIA_DIRS.photos}/${key}`, PHOTO_EXT));
+    const s = source(slotPath(key));
     if (s) photos[key] = s;
   });
   (store.content.doctors || []).forEach((d) => {
     const s = source(doctorPhotoPath(d.slug));
     if (s) photos['doctors/' + d.slug] = s;
   });
-  const videos = [];
-  for (let n = 1; n <= VIDEO_SLOTS; n++) {
-    const vPath = findByStem(`${MEDIA_DIRS.videos}/video-${n}`, VIDEO_EXT);
-    if (!vPath) continue;
-    const video = source(vPath);
-    if (!video) continue;
-    videos.push({
-      video,
-      mobile: source(findByStem(`${MEDIA_DIRS.videos}/video-${n}.mobile`, VIDEO_EXT)),
-      poster: source(findByStem(`${MEDIA_DIRS.videos}/video-${n}`, PHOTO_EXT)),
-      type: /\.webm$/.test(vPath) ? 'video/webm' : 'video/mp4'
-    });
-  }
+  const videos = usedSlots().map((n) => {
+    const files = slotFiles(n);
+    return {
+      video: source(files.video),
+      mobile: source(files.mobile),
+      poster: source(files.poster),
+      type: /\.webm$/.test(files.video) ? 'video/webm' : 'video/mp4'
+    };
+  }).filter((v) => v.video);
   const docs = {};
   store.labels.documents.filter((d) => !d.route).forEach((d) => {
-    const s = source(findByStem(`${MEDIA_DIRS.docs}/${d.id}`, DOC_EXT));
+    const s = source(docPath(d.id));
     if (s) docs[d.id] = s;
   });
-  await idbSet('preview', { content: JSON.parse(JSON.stringify(store.content)), photos, videos, docs, savedAt: Date.now() });
+  await idbSet('preview', { content: clone(store.content), photos, videos, docs, savedAt: Date.now() });
   window.open('/ru?preview=1', 'umid-preview');
 }

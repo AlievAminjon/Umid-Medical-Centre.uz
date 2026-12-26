@@ -27,6 +27,13 @@ function toBlob(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, quality));
 }
 
+/** Картинка из холста: WebP, а если браузер его не умеет — JPEG. Не вышло — blob: null */
+async function encode(canvas, quality) {
+  const blob = await toBlob(canvas, 'image/webp', quality);
+  if (blob && blob.type === 'image/webp') return { blob, ext: 'webp' };
+  return { blob: await toBlob(canvas, 'image/jpeg', quality), ext: 'jpg' };
+}
+
 /**
  * Готовит фото к загрузке: уменьшает до maxSide по длинной стороне и
  * сохраняет в WebP (или JPEG, если браузер не умеет WebP).
@@ -59,9 +66,7 @@ export async function processImage(file, { maxSide }) {
     ctx.fillStyle = '#fff';            /* прозрачный PNG → белый фон, а не чёрный */
     ctx.fillRect(0, 0, w, hgt);
     ctx.drawImage(img, 0, 0, w, hgt);
-    let blob = await toBlob(canvas, 'image/webp', q);
-    let ext = 'webp';
-    if (!blob || blob.type !== 'image/webp') { blob = await toBlob(canvas, 'image/jpeg', q); ext = 'jpg'; }
+    const { blob, ext } = await encode(canvas, q);
     if (!blob) throw new Error('Браузер не смог подготовить фото');
     if (blob.size <= MAX_UPLOAD_PHOTO || attempt === 4) {
       if (img.close) img.close();
@@ -120,9 +125,7 @@ export async function captureFrame(video, t) {
   canvas.width = Math.round(video.videoWidth * scale);
   canvas.height = Math.round(video.videoHeight * scale);
   canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-  let blob = await toBlob(canvas, 'image/webp', FRAME_QUALITY);
-  let ext = 'webp';
-  if (!blob || blob.type !== 'image/webp') { blob = await toBlob(canvas, 'image/jpeg', FRAME_QUALITY); ext = 'jpg'; }
+  const { blob, ext } = await encode(canvas, FRAME_QUALITY);
   if (!blob) throw new Error('Не удалось сохранить кадр');
   return { blob, ext, width: canvas.width, height: canvas.height };
 }

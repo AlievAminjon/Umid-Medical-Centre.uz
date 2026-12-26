@@ -14,6 +14,13 @@ export function viewHead(title, desc, actions) {
 
 /* ---------------- Загрузка файлов ---------------- */
 
+/** Невидимое поле выбора файла; окно открывает input.click() */
+export function fileInput(accept, onFile) {
+  const input = h('input', { type: 'file', accept, class: 'sr-only', tabindex: '-1' });
+  input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) onFile(f); });
+  return input;
+}
+
 /** Перетаскивание файла на элемент */
 export function enableDrop(el, onFile) {
   const on = (e) => { e.preventDefault(); el.classList.add('is-drag'); };
@@ -59,7 +66,7 @@ export const uploadError = (path) => {
 /* ---------------- Фокусная точка ---------------- */
 
 /** "50% 30%" → [50, 30] */
-export const parsePos = (pos) => {
+const parsePos = (pos) => {
   const m = /^(\d+(?:\.\d+)?)% (\d+(?:\.\d+)?)%$/.exec(pos || '');
   return m ? [Number(m[1]), Number(m[2])] : [50, 50];
 };
