@@ -4,7 +4,7 @@
 import { icon, iconFilled } from '../lib/icons.js';
 import { esc, t, href, initials, priceFrom } from '../lib/core.js';
 import { CLINIC, PHOTOS, SERVICES } from '../data/clinic.js';
-import { servicePhotoKey } from '../data/schema.js';
+import { servicePhotoKey, SERVICE_FALLBACK_PHOTO } from '../data/schema.js';
 import { PHOTO_FILES } from '../lib/assets.js';
 import { photoImg, trail } from '../lib/content.js';
 
@@ -137,12 +137,9 @@ export const servicePhoto = (slug) => (PHOTO_FILES[servicePhotoKey(slug)] ? serv
    Светлая карточка: слева значок, название, описание и «Уточнить цену»,
    справа — фото услуги (админка → «Фотографии» → «Карточки услуг»).
    Снимки для карточек — горизонтальные 4:3: левая половина белая (под текст),
-   сам объект — в овале справа. Фокус фото из админки, если задан, учитывается. */
+   сам объект — в овале справа. Фокус фото из админки, если задан, учитывается.
+   Заглушку с логотипом овал разрезал бы пополам — без фото карточка просто светлая. */
 
-/** Пока у услуги нет своего фото, на главной и в «Услугах» эти две карточки
- *  берут общее фото клиники, если оно загружено (так и подписано в админке у этих мест).
- *  Заглушку с логотипом овал разрезал бы пополам — без фото карточка просто светлая. */
-const SERVICE_FALLBACK_PHOTO = { therapy: 'cabinet', whitening: 'equipment' };
 /** Ширина карточки по экрану: 1 / 2 / 3 в ряд; шире 1440 px карточка уже не растёт. */
 const SVC_SIZES = '(max-width: 639px) 100vw, (max-width: 959px) 50vw, (max-width: 1439px) 34vw, 460px';
 

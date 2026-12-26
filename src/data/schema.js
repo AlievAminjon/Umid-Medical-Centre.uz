@@ -37,6 +37,9 @@ export const PRICE_ITEM_IDS = PRICE_CATEGORIES.flatMap((c) => c.items);
 /** Своё фото услуги: 'service-therapy' → src/assets/photos/service-therapy.webp */
 export const servicePhotoKey = (slug) => `service-${slug}`;
 
+/** Пока у услуги нет своего фото, эти две карточки берут общее фото клиники, если оно загружено */
+export const SERVICE_FALLBACK_PHOTO = { therapy: 'cabinet', whitening: 'equipment' };
+
 export const PHOTO_SLOTS = {
   hero:          '4/4.4',  /* первый экран главной (вертикальное), если нет видео */
   facade:        '4/3',    /* фасад и вход с улицы */
@@ -92,6 +95,7 @@ export const MEDIA_DIRS = {
   videos: 'src/assets/videos',
   docs: 'src/assets/docs'
 };
+/** Если для одного места несколько файлов, сборка берёт первый в этом порядке */
 export const PHOTO_EXT = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
 export const VIDEO_EXT = ['mp4', 'webm'];
 export const DOC_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];

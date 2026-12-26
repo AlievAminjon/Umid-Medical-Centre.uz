@@ -8,8 +8,9 @@ import { secHead, orbit } from '../components/ui.js';
 
 const WHY_ICONS = ['microscope', 'wallet', 'shield', 'users', 'language', 'clock'];
 
-function whyItem(v, i) {
-  return `<div class="why__item" data-reveal="${i % 2 ? 'up' : 'up-sm'}">
+/** Карточка преимущества — на главной и в «О клинике»; i — номер в about.values */
+export function whyItem(v, i, reveal = i % 2 ? 'up' : 'up-sm') {
+  return `<div class="why__item" data-reveal="${reveal}">
     <span class="icon-tile icon-tile--sm">${icon(WHY_ICONS[i] || 'check')}</span>
     <div><b>${esc(v.t)}</b><span>${esc(v.d)}</span></div>
   </div>`;

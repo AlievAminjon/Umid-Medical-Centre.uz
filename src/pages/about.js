@@ -1,10 +1,8 @@
-import { icon } from '../lib/icons.js';
 import { esc, t, tl } from '../lib/core.js';
 import { secHead, frame, pageHero, ctaBand, chip, orbit, maskLine } from '../components/ui.js';
-import { processSteps } from '../sections/process.js';
+import { processSection } from '../sections/process.js';
 import { technologySection } from '../sections/technology.js';
-
-const ABOUT_VALUE_ICONS = ['microscope', 'wallet', 'shield', 'users', 'language', 'clock'];
+import { whyItem } from '../sections/why.js';
 
 export default function aboutPage() {
   const story = tl('about.story');
@@ -44,17 +42,11 @@ export default function aboutPage() {
       ${secHead({ eyebrow: t('about.valuesTitle'), title: t('about.valuesTitle'), center: true })}
       <div class="why">
         <div class="why__col why__col--l" data-stagger="110">
-          ${values.slice(0, 3).map((v, i) => `<div class="why__item" data-reveal="up-sm">
-            <span class="icon-tile icon-tile--sm">${icon(ABOUT_VALUE_ICONS[i])}</span>
-            <div><b>${esc(v.t)}</b><span>${esc(v.d)}</span></div>
-          </div>`).join('')}
+          ${values.slice(0, 3).map((v, i) => whyItem(v, i, 'up-sm')).join('')}
         </div>
         ${orbit('shield')}
         <div class="why__col" data-stagger="110" data-stagger-from="140">
-          ${values.slice(3, 6).map((v, i) => `<div class="why__item" data-reveal="up-sm">
-            <span class="icon-tile icon-tile--sm">${icon(ABOUT_VALUE_ICONS[i + 3])}</span>
-            <div><b>${esc(v.t)}</b><span>${esc(v.d)}</span></div>
-          </div>`).join('')}
+          ${values.slice(3, 6).map((v, i) => whyItem(v, i + 3, 'up-sm')).join('')}
         </div>
       </div>
     </div>
@@ -71,15 +63,6 @@ export default function aboutPage() {
     </div>
   </section>
 
-  <section class="section section--stone">
-    <div class="container container--wide">
-      ${secHead({
-        eyebrow: t('home.process.eyebrow'),
-        title: t('home.process.title'),
-        lead: t('home.process.lead')
-      })}
-      ${processSteps()}
-    </div>
-  </section>
+  ${processSection()}
   ` + technologySection() + ctaBand();
 }

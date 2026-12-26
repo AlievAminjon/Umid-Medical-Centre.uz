@@ -35,7 +35,7 @@ import { DICT } from './src/i18n/index.js';
 import { DICT_FILES, LOGO, PHOTO_FILES, DOC_FILES, VIDEOS } from './src/lib/assets.js';
 import { validateContent } from './src/data/validate.js';
 import {
-  PHOTO_SLOTS, DOCUMENT_LIST, MEDIA_DIRS, SERVICE_SLUGS, PRICE_CATEGORIES, REVIEW_SOURCE_IDS, DOCTOR_LANG_CODES
+  PHOTO_SLOTS, PHOTO_EXT, DOCUMENT_LIST, MEDIA_DIRS, SERVICE_SLUGS, PRICE_CATEGORIES, REVIEW_SOURCE_IDS, DOCTOR_LANG_CODES
 } from './src/data/schema.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -117,7 +117,6 @@ function syncDir(rel, files, isOurs) {
    ============================================================ */
 const PHOTO_OUT = 'assets/photos';
 const PHOTO_RE = /\.(webp|jpe?g|png|avif)$/i;
-const PHOTO_PREF = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
 const PHOTO_BIG = 1600;
 const PHOTO_SMALL = 800;
 const PHOTO_QUALITY = 78;
@@ -131,7 +130,7 @@ async function collectPhotos() {
     const prev = byKey.get(key);
     const ext = (f) => f.split('.').pop().toLowerCase();
     if (prev) {
-      const keepNew = PHOTO_PREF.indexOf(ext(file)) < PHOTO_PREF.indexOf(ext(prev.file));
+      const keepNew = PHOTO_EXT.indexOf(ext(file)) < PHOTO_EXT.indexOf(ext(prev.file));
       report.push(`  ! для «${key}» несколько файлов — используется ${keepNew ? file : prev.file}`);
       if (!keepNew) return;
     }
@@ -271,51 +270,47 @@ async function posterFor(dir, files, key) {
 
 async function collectVideos() {
   const dir = join(root, VIDEO_DIR);
-  if (!existsSync(dir)) return { list: [], posters: [], published: {}, report: ['  videos: папки ' + VIDEO_DIR + ' нет — первый экран покажет фотографию'] };
+  if (!existsSync(dir)) return { list: [], copies: [], published: {}, report: ['  videos: папки ' + VIDEO_DIR + ' нет — первый экран покажет фотографию'] };
   const files = readdirSync(dir);
   const clips = files.filter((f) => VIDEO_EXT.test(f) && !MOBILE_RE.test(f)).sort();
   const list = [];
-  const posters = [];
+  const copies = [];                             /* что положить в assets/videos */
   const published = {};
   const report = [];
   const heavy = (n) => (n > VIDEO_WARN_SIZE ? '  ← тяжёлый файл, стоит пережать (см. src/assets/videos/README.md)' : '');
-  /** video-1.mp4 → video-1.<хеш>.mp4 */
-  const hashed = (file) => {
+  /** video-1.mp4 → assets/videos/video-1.<хеш>.mp4 */
+  const addClip = (file) => {
     const ext = file.slice(file.lastIndexOf('.'));
-    const raw = readFileSync(join(dir, file));
-    published[`${VIDEO_DIR}/${file}`] = { sha: gitBlobSha(raw) };
-    return `${file.slice(0, -ext.length)}.${hash8(raw)}${ext}`;
+    const from = join(dir, file);
+    const raw = readFileSync(from);
+    const name = `${file.slice(0, -ext.length)}.${hash8(raw)}${ext}`;
+    const url = `${VIDEO_OUT}/${name}`;
+    copies.push({ name, from, size: raw.length });
+    published[`${VIDEO_DIR}/${file}`] = { sha: gitBlobSha(raw), url };
+    report.push(`  video ${file}: ${kb(raw.length)}${heavy(raw.length)}`);
+    return url;
   };
   for (const file of clips) {
     const key = file.replace(VIDEO_EXT, '');
-    const size = statSync(join(dir, file)).size;
     const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
     const mobileFile = files.find((f) => MOBILE_RE.test(f) && f.replace(MOBILE_RE, '') === key);
-    const out = hashed(file);
-    const mobileOut = mobileFile ? hashed(mobileFile) : null;
-    published[`${VIDEO_DIR}/${file}`].url = `${VIDEO_OUT}/${out}`;
-    if (mobileFile) published[`${VIDEO_DIR}/${mobileFile}`].url = `${VIDEO_OUT}/${mobileOut}`;
+    const src = addClip(file);
+    const mobile = mobileFile ? addClip(mobileFile) : null;
     const poster = await posterFor(dir, files, key);
     if (poster) {
-      posters.push(poster.file);
+      copies.push(poster.file);
       published[poster.source] = { sha: poster.sha, url: `${VIDEO_OUT}/${poster.file.name}` };
     }
     list.push({
       key,
-      copies: [[file, out], ...(mobileFile ? [[mobileFile, mobileOut]] : [])],
-      src: `${VIDEO_OUT}/${out}`,
+      src,
+      mobile,
       type: VIDEO_MIME[ext] || 'video/mp4',
-      poster: poster ? `${VIDEO_OUT}/${poster.file.name}` : null,
-      mobile: mobileOut ? `${VIDEO_OUT}/${mobileOut}` : null
+      poster: poster ? `${VIDEO_OUT}/${poster.file.name}` : null
     });
-    report.push(`  video ${key}: ${kb(size)}${heavy(size)}`);
-    if (mobileFile) {
-      const msize = statSync(join(dir, mobileFile)).size;
-      report.push(`  video ${key} (mobile): ${kb(msize)}${heavy(msize)}`);
-    }
   }
   if (!clips.length) report.push('  videos: пока нет — первый экран покажет фотографию');
-  return { list, posters, published, report };
+  return { list, copies, published, report };
 }
 
 /* ============================================================
@@ -372,7 +367,7 @@ async function buildAssets({ photos, docs, videos }) {
   LOGO.full = emitFile('img', 'src/assets/img/logo-full.png');
   Object.assign(PHOTO_FILES, photos.manifest);
   Object.assign(DOC_FILES, docs.manifest);
-  VIDEOS.push(...videos.list.map(({ key, src, mobile, type, poster }) => ({ key, src, mobile, type, poster })));
+  VIDEOS.push(...videos.list);
 
   for (const { code } of LANG_LIST) {
     const { code: js } = await esbuild.transform(`(window.UMID_DICT = window.UMID_DICT || {}).${code} = ${JSON.stringify(DICT[code])};`, { ...MINIFY, target: BROWSERS });
@@ -573,8 +568,7 @@ const docs = collectDocs();
 const videos = await collectVideos();
 const files = await buildAssets({ photos, docs, videos });
 const assetLog = Object.entries(emitted).flatMap(([dir, list]) => syncDir(`assets/${dir}`, list, () => true));
-const videoLog = copyVideos(videos.list, OUT_ROOTS);
-const posterLog = syncDir(VIDEO_OUT, videos.posters, (n) => /\.poster\.(webp|png|jpe?g|avif)$/i.test(n));
+const videoLog = syncDir(VIDEO_OUT, videos.copies, (n) => VIDEO_EXT.test(n) || /\.poster\.(webp|png|jpe?g|avif)$/i.test(n));
 const pageLog = buildPages(files);
 
 /* robots.txt, sitemap.xml и version.json нужны только на хостинге — кладём в dist/ */
@@ -590,41 +584,7 @@ console.log(`Собрано: ${posix(join(root, 'dist'))}`);
 console.log(pageLog);
 console.log(`  css: ${sizeOf(files.css)} | js: ${sizeOf(files.js)} + словарь языка ${sizeOf(DICT_FILES[DEFAULT_LANG])}`);
 console.log(`  данные: ${CONTENT.doctors.length} врачей, ${CONTENT.reviews.length} отзывов, ${Object.keys(CONTENT.prices).length} цен`);
-[...assetLog, ...photos.report, ...photos.log, ...docs.report, ...docs.log, ...videos.report, ...videoLog, ...posterLog, ...adminLog].forEach((l) => console.log(l));
+[...assetLog, ...photos.report, ...photos.log, ...docs.report, ...docs.log, ...videos.report, ...videoLog, ...adminLog].forEach((l) => console.log(l));
 console.log(`  sitemap.xml: ${sitemap.count} адресов`);
 console.log(`  version.json: ${commit ? commit.slice(0, 7) : 'коммит неизвестен'}`);
 if (OUT_ROOTS.includes('.')) console.log(`  для открытия с диска: ${posix(join(root, 'index.html'))}`);
-
-/* ---------------- Копирование роликов ---------------- */
-
-/** Копируем ролики рядом с каждой копией сайта — иначе они не проиграются.
- *  Ролики, которых больше нет в src/assets/videos, удаляются из копий. */
-function copyVideos(list, outRoots) {
-  const done = [];
-  const pairs = list.flatMap((v) => v.copies);
-  const names = pairs.map(([, out]) => out);
-  for (const outDir of outRoots.map((r) => join(root, r, VIDEO_OUT))) {
-    if (!names.length && !existsSync(outDir)) continue;
-    mkdirSync(outDir, { recursive: true });
-    let copied = 0, removed = 0;
-    for (const [name, outName] of pairs) {
-      const from = join(root, VIDEO_DIR, name);
-      const to = join(outDir, outName);
-      const src = statSync(from);
-      /* Не переписываем файл, если он уже такой же — сборка остаётся быстрой */
-      if (existsSync(to)) {
-        const dst = statSync(to);
-        if (dst.size === src.size && dst.mtimeMs >= src.mtimeMs) continue;
-      }
-      copyFileSync(from, to);
-      copied++;
-    }
-    for (const stale of readdirSync(outDir).filter((f) => VIDEO_EXT.test(f) && !names.includes(f))) {
-      unlinkSync(join(outDir, stale));
-      removed++;
-    }
-    const parts = [copied && `${copied} обновлено`, removed && `${removed} удалено`].filter(Boolean);
-    done.push(`  videos → ${posix(outDir)} (${parts.length ? parts.join(', ') : 'без изменений'})`);
-  }
-  return done;
-}

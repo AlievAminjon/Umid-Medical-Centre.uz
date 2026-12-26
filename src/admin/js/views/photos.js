@@ -3,7 +3,7 @@ import { h, icon, button, note, toast, confirmDialog, formatBytes, fill } from '
 import { store, change, changeQuiet, putFile, removeFile, findByStem, previewUrl } from '../store.js';
 import { viewHead, uploadBar, uploadBadge, uploadError, pickFocus, enableDrop, parsePos } from '../components.js';
 import { processImage } from '../media.js';
-import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SERVICE_SLUGS, servicePhotoKey } from '../shared/schema.js';
+import { MEDIA_DIRS, PHOTO_EXT, PHOTO_SLOTS, SERVICE_SLUGS, SERVICE_FALLBACK_PHOTO, servicePhotoKey } from '../shared/schema.js';
 
 /* Что за место и где его видно на сайте */
 export const SLOT_INFO = {
@@ -21,17 +21,12 @@ export const CLINIC_SLOTS = ['hero', 'facade', 'reception', 'cabinet', 'equipmen
 /** Свои фото карточек услуг ('service-therapy'…) — в порядке карточек на сайте */
 export const SERVICE_SLOTS = SERVICE_SLUGS.map(servicePhotoKey);
 
-/* Что стоит на карточке, пока у услуги нет своего фото: «Терапия» и «Отбеливание»
-   берут общее фото клиники, если оно загружено (SERVICE_FALLBACK_PHOTO в src/components/ui.js),
-   остальные — без фото */
-const SERVICE_FALLBACK = { therapy: 'cabinet', whitening: 'equipment' };
-
 /** Подписи места: название, где его видно на сайте, ориентация снимка */
 export function slotInfo(key) {
   if (SLOT_INFO[key]) return SLOT_INFO[key];
   const slug = SERVICE_SLUGS.find((s) => servicePhotoKey(s) === key) || key;
   const name = (store.labels && store.labels.services && store.labels.services[slug]) || slug;
-  const fallback = SERVICE_FALLBACK[slug];
+  const fallback = SERVICE_FALLBACK_PHOTO[slug];
   return {
     title: name,
     where: 'Карточка услуги на главной и в разделе «Услуги», а также страница этой услуги.',
