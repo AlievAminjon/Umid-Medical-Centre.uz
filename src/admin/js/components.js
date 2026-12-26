@@ -1,9 +1,9 @@
 /* ============================================================
-   Общие части разделов: заголовок, зона загрузки файлов,
+   Общие части разделов: заголовок, перетаскивание файлов,
    статус загрузки, фокусная точка фото, тексты на 6 языках,
    перетаскивание для порядка.
    ============================================================ */
-import { h, icon, button, openModal, note, formatBytes, fill } from './dom.js';
+import { h, button, openModal, fill } from './dom.js';
 import { store, startUpload, draftErrors } from './store.js';
 
 export function viewHead(title, desc, actions) {
@@ -13,18 +13,6 @@ export function viewHead(title, desc, actions) {
 }
 
 /* ---------------- Загрузка файлов ---------------- */
-
-/**
- * Кнопка/зона выбора файла с перетаскиванием.
- * dropTarget — элемент, на который можно бросить файл (по умолчанию сама зона).
- */
-export function filePicker({ accept, onFile, label = 'Выбрать файл', icon: ic = 'upload', variant, size, dropTarget }) {
-  const input = h('input', { type: 'file', accept, class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
-  input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; if (f) onFile(f); });
-  const btn = button(label, { icon: ic, variant, size, onClick: () => input.click() });
-  if (dropTarget) enableDrop(dropTarget, onFile);
-  return h('span', {}, btn, input);
-}
 
 /** Перетаскивание файла на элемент */
 export function enableDrop(el, onFile) {
@@ -114,7 +102,7 @@ export function pickFocus(src, pos, ratios = ['4/3', '3/4', '1/1', '16/9']) {
         pick,
         h('div', { class: 'focus-previews' }, frames.map((f) => f.fig))),
       actions: [
-        { label: 'По центру', onClick: (close) => { x = 50; y = 50; place(); } },
+        { label: 'По центру', onClick: () => { x = 50; y = 50; place(); } },
         { label: 'Отмена', value: null },
         { label: 'Готово', variant: 'primary', icon: 'check', onClick: (close) => close(`${x}% ${y}%`) }
       ],
@@ -126,23 +114,23 @@ export function pickFocus(src, pos, ratios = ['4/3', '3/4', '1/1', '16/9']) {
 
 /* ---------------- Тексты на нескольких языках ---------------- */
 
-export const LANG_NAMES = { ru: 'Русский', uz: 'Oʻzbekcha', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
+const LANG_NAMES = { ru: 'Русский', uz: 'Oʻzbekcha', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
 
 /**
  * Поле с вкладками языков. RU — основной; остальные необязательны:
  * если перевода нет, сайт покажет текст на ближайшем языке.
  * value — { ru: '…', en: '…' }; onChange(newValue) вызывается при вводе.
  */
-export function langText({ id, value, onChange, multiline = false, placeholder = '', langs = ['ru', 'uz', 'en', 'es', 'fr', 'de'], maxLength = 2000 }) {
+export function langText({ value, onChange, multiline = false, placeholder = '', maxLength = 2000 }) {
   const data = { ...(value || {}) };
-  let current = langs[0];
+  let current = 'ru';
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const input = multiline
-    ? h('textarea', { class: 'textarea', id, maxlength: String(maxLength), rows: '4' })
-    : h('input', { class: 'input', id, maxlength: String(maxLength) });
+    ? h('textarea', { class: 'textarea', maxlength: String(maxLength), rows: '4' })
+    : h('input', { class: 'input', maxlength: String(maxLength) });
   const hint = h('div', { class: 'field__hint' });
   const paint = () => {
-    fill(tabs, ...langs.map((l) => h('button', {
+    fill(tabs, ...Object.keys(LANG_NAMES).map((l) => h('button', {
       type: 'button', role: 'tab', 'aria-selected': String(l === current),
       onClick: () => { current = l; paint(); input.focus(); }
     }, l.toUpperCase(), data[l] ? h('span', { class: 'dot', title: 'заполнено' }) : null)));
@@ -188,12 +176,3 @@ export function errorFor(path) {
   const e = draftErrors().find((x) => x.path === path || x.path.startsWith(path + '.'));
   return e ? e.message : '';
 }
-
-/** Подсказка о размере файла */
-export function sizeNote(bytes, warnAt, maxAt, what = 'файл') {
-  if (bytes > maxAt) return note(`${what[0].toUpperCase() + what.slice(1)} весит ${formatBytes(bytes)} — это больше допустимых ${formatBytes(maxAt)}. Сожмите его и загрузите снова.`, 'err');
-  if (bytes > warnAt) return note(`${what[0].toUpperCase() + what.slice(1)} весит ${formatBytes(bytes)} — посетители с телефона будут ждать его загрузки. Лучше до ${formatBytes(warnAt)}.`, 'warn');
-  return null;
-}
-
-export { icon };

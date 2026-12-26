@@ -52,7 +52,7 @@ export default {
   id: 'overview',
   title: 'Обзор',
   icon: 'home',
-  render(ctx) {
+  render() {
     const items = checklist();
     const done = items.filter((i) => i.done).length;
     const pct = Math.round((done / items.length) * 100);

@@ -21,7 +21,6 @@
   --err: #c0262d;
   --err-bg: #fdecec;
   --r: 14px;
-  --r-sm: 10px;
   --sh: 0 1px 2px rgba(15, 30, 60, .06), 0 6px 20px rgba(15, 30, 60, .06);
   --sh-lg: 0 20px 60px rgba(15, 30, 60, .22);
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
@@ -122,7 +121,6 @@ p { margin: 0; }
 .btn .spinner { width: 16px; height: 16px; border-width: 2px; border-color: rgba(255,255,255,.4); border-top-color: #fff; }
 .btn:not(.btn--primary) .spinner { border-color: var(--navy-100); border-top-color: var(--navy); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.row--end { justify-content: flex-end; }
 .row--between { justify-content: space-between; }
 
 /* ---------- Чипы статуса ---------- */
@@ -305,21 +303,11 @@ details.acc .acc__body { padding: 0 16px 10px; }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 
 /* ---------- Публикация ---------- */
-.pubbar { display: flex; align-items: center; gap: 10px; }
-.steps { display: grid; gap: 10px; }
-.step { display: flex; gap: 12px; align-items: center; }
-.step__dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--muted); flex: none; font-size: .8rem; font-weight: 700; }
-.step--done .step__dot { background: var(--ok); color: #fff; }
-.step--active .step__dot { background: var(--navy); color: #fff; }
-.step--err .step__dot { background: var(--err); color: #fff; }
-.step__dot svg { width: 15px; height: 15px; }
 .errors-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .errors-list a { color: var(--err); font-weight: 600; }
 
 .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); display: grid; gap: 10px; justify-items: center; }
 .empty-state svg { width: 36px; height: 36px; color: var(--navy-2); }
-.kbd { font: 600 .8rem/1 var(--font); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; padding: 2px 6px; background: #fff; }
-.divider { height: 1px; background: var(--line); border: 0; margin: 4px 0; }
 .logo { display: block; }
 .mt { margin-top: 12px; }
 .inline-ico { width: 14px; height: 14px; display: inline; vertical-align: -2px; }

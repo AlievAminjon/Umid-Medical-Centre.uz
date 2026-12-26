@@ -97,7 +97,7 @@ export const langMeta = (code) => LANGS.find((l) => l.code === code) || LANGS[0]
    Разделители задаём сами: в части браузеров (Chrome) нет узбекского
    формата, и цена в готовом HTML отличалась бы от цены на экране. */
 const THOUSANDS = { ru: '\u00a0', uz: '\u00a0', en: ',', es: '.', fr: '\u202f', de: '.' };
-export const groupDigits = (n, lang = state.lang) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS[lang] || '\u00a0');
+export const groupDigits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS[state.lang] || '\u00a0');
 
 /** 250000 → «250 000»; цены нет → null */
 export const money = (v) => (v == null ? null : groupDigits(v));
@@ -146,7 +146,7 @@ export const toHref = (path) => (usePaths() ? path : '#' + path);
 /** Ссылка на страницу на текущем языке: /ru/services/therapy */
 export const href = (page, slug) => toHref(routePath(state.lang, page, slug));
 /** Та же страница на другом языке */
-export const hrefLang = (code, route = state.route) => toHref(pathFor(code, route));
+export const hrefLang = (code) => toHref(pathFor(code, state.route));
 
 /** Файл из dist/assets: от корня сайта в режиме путей, иначе относительно HTML. */
 export const assetUrl = (p) => {

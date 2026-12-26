@@ -67,10 +67,7 @@ const P = {
   send: '<path d="M21 3.5 3 10.5l7 2.5 2.5 7 8.5-16.5Z"/><path d="m10 13 4.5-4.5"/>',
   rocket: '<path d="M12.5 15.5 8.5 11.5c1.6-4.6 4.9-7.9 11-8.5-.6 6.1-3.9 9.4-8.5 11"/><path d="M8.5 11.5 5 12l-2 3 4.5.5M12.5 15.5 12 19l-3 2-.5-4.5"/><circle cx="15" cy="9" r="1.5"/>',
   logout: '<path d="M14.5 4.5H18a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-3.5"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12h10"/>',
-  map: '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   telegram: '<path d="M21 4.6 2.9 11.4c-.9.3-.9 1.5.1 1.7l4.6 1.1 1.7 5.2c.2.7 1.1.9 1.6.3l2.4-2.6 4.5 3.3c.7.5 1.6.1 1.8-.7L22 5.9c.2-.9-.6-1.6-1.4-1.3Z"/><path d="m7.6 14.2 9.7-6.6-6.4 7.4"/>',
-  frame: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>',
   refresh: '<path d="M20 11.5A8 8 0 0 0 6.3 6.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/>',
   undo: '<path d="M9 14.5 4.5 10 9 5.5"/><path d="M4.5 10h10a5 5 0 0 1 0 10H12"/>',
   sparkle: '<path d="M12 3.2 13.7 8l4.8 1.7-4.8 1.7L12 16.2l-1.7-4.8L5.5 9.7 10.3 8 12 3.2Z"/>'
@@ -89,9 +86,9 @@ export function logo() {
   return s.firstChild;
 }
 
-export function stars(n, max = 5) {
-  return h('span', { class: 'stars', 'aria-label': `${n} из ${max}` },
-    Array.from({ length: max }, (_, i) => { const s = icon('star'); if (i >= n) s.classList.add('off'); else s.setAttribute('fill', 'currentColor'); return s; }));
+export function stars(n) {
+  return h('span', { class: 'stars', 'aria-label': `${n} из 5` },
+    Array.from({ length: 5 }, (_, i) => { const s = icon('star'); if (i >= n) s.classList.add('off'); else s.setAttribute('fill', 'currentColor'); return s; }));
 }
 
 /* ---------------- Кнопки ---------------- */
@@ -146,7 +143,7 @@ let openModals = 0;
  * openModal({ title, body, actions: [{ label, variant, onClick(close) }], wide, onClose })
  * Возвращает функцию закрытия. Esc и клик по фону закрывают окно.
  */
-export function openModal({ title, body, actions = [], wide = false, onClose, dismissable = true }) {
+export function openModal({ title, body, actions = [], wide = false, onClose }) {
   const prevFocus = document.activeElement;
   let closed = false;
   const close = (result) => {
@@ -160,7 +157,7 @@ export function openModal({ title, body, actions = [], wide = false, onClose, di
     if (onClose) onClose(result);
   };
   const onKey = (e) => {
-    if (e.key === 'Escape' && dismissable) { e.preventDefault(); close(); }
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') {
       const f = [...box.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled && x.offsetParent !== null);
       if (!f.length) return;
@@ -174,10 +171,10 @@ export function openModal({ title, body, actions = [], wide = false, onClose, di
     return b;
   })) : null;
   const box = h('div', { class: `modal__box${wide ? ' modal__box--wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-    h('div', { class: 'modal__head' }, h('h2', {}, title), dismissable ? button('Закрыть', { iconOnly: true, icon: 'close', variant: 'ghost', onClick: () => close() }) : null),
+    h('div', { class: 'modal__head' }, h('h2', {}, title), button('Закрыть', { iconOnly: true, icon: 'close', variant: 'ghost', onClick: () => close() })),
     h('div', { class: 'modal__body' }, body),
     foot);
-  const wrap = h('div', { class: 'modal', onMousedown: (e) => { if (e.target === wrap && dismissable) close(); } }, box);
+  const wrap = h('div', { class: 'modal', onMousedown: (e) => { if (e.target === wrap) close(); } }, box);
   document.body.append(wrap);
   openModals++;
   document.body.style.overflow = 'hidden';
@@ -207,11 +204,11 @@ export function confirmDialog(text, o = {}) {
 /* ---------------- Поля форм ---------------- */
 
 /**
- * field({ label, hint, input, error }) — подпись, поле, подсказка и место под ошибку.
+ * field({ label, hint, input, extra }) — подпись, поле, подсказка и место под ошибку.
  * Ошибку потом показывают через setFieldError(fieldEl, 'текст').
  */
-export function field({ label, hint, input, id, extra }) {
-  const fid = id || (input && input.id) || `f${Math.random().toString(36).slice(2, 8)}`;
+export function field({ label, hint, input, extra }) {
+  const fid = (input && input.id) || `f${Math.random().toString(36).slice(2, 8)}`;
   if (input && !input.id) input.id = fid;
   return h('div', { class: 'field' },
     label ? h('label', { htmlFor: fid }, label) : null,

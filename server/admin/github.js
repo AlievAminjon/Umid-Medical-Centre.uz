@@ -22,7 +22,8 @@ export class GitHubError extends Error {
   }
 }
 
-export function githubConfig(env = process.env) {
+export function githubConfig() {
+  const env = process.env;
   const fromVercel = env.VERCEL_GIT_REPO_OWNER && env.VERCEL_GIT_REPO_SLUG
     ? `${env.VERCEL_GIT_REPO_OWNER}/${env.VERCEL_GIT_REPO_SLUG}` : '';
   return {
@@ -36,14 +37,14 @@ export function githubConfig(env = process.env) {
 
 const enc = (s) => String(s).split('/').map(encodeURIComponent).join('/');
 
-export function createGitHub(cfg = githubConfig(), fetchImpl = (...a) => globalThis.fetch(...a)) {
+export function createGitHub(cfg) {
   const repo = `/repos/${enc(cfg.repo)}`;
   const ref = `heads/${enc(cfg.branch)}`;
 
   async function call(method, path, body, { raw = false, timeout = 30000 } = {}) {
     let res;
     try {
-      res = await fetchImpl(cfg.api + path, {
+      res = await fetch(cfg.api + path, {
         method,
         headers: {
           Authorization: `Bearer ${cfg.token}`,
@@ -80,7 +81,7 @@ export function createGitHub(cfg = githubConfig(), fetchImpl = (...a) => globalT
     createTree: (baseTree, tree) => call('POST', `${repo}/git/trees`, { base_tree: baseTree, tree }),
     getBlob: (sha) => call('GET', `${repo}/git/blobs/${sha}`, null, { raw: true, timeout: 45000 }),
     createBlob: async (buffer) => (await call('POST', `${repo}/git/blobs`, { content: buffer.toString('base64'), encoding: 'base64' }, { timeout: 55000 })).sha,
-    listCommits: (path, perPage = 20) => call('GET', `${repo}/commits?sha=${encodeURIComponent(cfg.branch)}&path=${encodeURIComponent(path)}&per_page=${perPage}`),
+    listCommits: (path, perPage) => call('GET', `${repo}/commits?sha=${encodeURIComponent(cfg.branch)}&path=${encodeURIComponent(path)}&per_page=${perPage}`),
     getStatus: (sha) => call('GET', `${repo}/commits/${sha}/status`),
     compare: (base, head) => call('GET', `${repo}/compare/${base}...${head}`)
   };

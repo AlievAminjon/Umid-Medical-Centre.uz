@@ -106,7 +106,7 @@ function chooseFrame(n) {
     body: h('div', { class: 'grid' }, h('p', { class: 'muted' }, 'Передвиньте ползунок к удачному кадру — он будет виден, пока ролик загружается, и на телефонах с экономией трафика.'), video, h('div', { class: 'row row--between' }, range, time)),
     actions: [
       { label: 'Отмена' },
-      { label: 'Сделать обложкой', variant: 'primary', icon: 'check', onClick: async (close, btn) => {
+      { label: 'Сделать обложкой', variant: 'primary', icon: 'check', onClick: async (close) => {
         try {
           const f = await captureFrame(video, Number(range.value));
           setPoster(n, f.blob, f.ext, { width: f.width, height: f.height });

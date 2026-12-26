@@ -180,12 +180,12 @@ function isRealDate(s) {
  * Проверяет данные и приводит их к одному виду.
  * @returns {{ ok: boolean, errors: {path: string, message: string}[], value: object }}
  */
-export function validateContent(input, opts = {}) {
+export function validateContent(input) {
   const errors = [];
   const err = (path, message) => errors.push({ path, message });
   const src = isObj(input) ? input : {};
   if (!isObj(input)) err('', 'Данные должны быть объектом JSON');
-  const year = opts.year || new Date().getFullYear();
+  const year = new Date().getFullYear();
 
   /** Текст на нескольких языках: { ru: '…', uz: '…' } → без пустых значений */
   const langText = (v, path, max) => {

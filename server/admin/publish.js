@@ -17,6 +17,8 @@ import { CONTENT_PATH, CHUNK_BYTES, classifyPath, isManagedPath } from './media.
 const SHA_RE = /^[0-9a-f]{40}$/;
 const MAX_FILES = 120;
 const MAX_CHUNKS = 24;          /* 24 × 3,5 МБ = 84 МБ — с запасом над лимитом видео */
+const COMMIT_ATTEMPTS = 3;
+const HISTORY_SIZE = 25;
 
 /* ---------------- Состояние для админки ---------------- */
 
@@ -106,25 +108,24 @@ function commitMessage(msg) {
 }
 
 /** Сдвигает ветку; если её успели обновить — пробует ещё раз поверх нового состояния */
-async function commitWithRetry(gh, build, { dryRun = false, attempts = 3 } = {}) {
+async function commitWithRetry(gh, build) {
   for (let attempt = 1; ; attempt++) {
     const head = await gh.getHead();
     const commit = await gh.getCommit(head);
     const tree = await gh.getTree(commit.tree.sha);
     if (tree.truncated) throw new HttpError(500, 'tree_truncated', 'Репозиторий слишком большой для админки');
     const byPath = new Map(tree.tree.filter((e) => e.type === 'blob').map((e) => [e.path, e]));
-    const plan = await build({ head, byPath });
+    const plan = await build(byPath);
     if (!plan.entries.length) return { unchanged: true, head };
     const newTree = await gh.createTree(commit.tree.sha, plan.entries);
     const newCommit = await gh.createCommit(plan.message, newTree.sha, [head]);
-    if (dryRun) return { commit: newCommit.sha, tree: newTree.sha, parent: head, dryRun: true, changed: plan.entries.length };
     try {
       await gh.updateHead(newCommit.sha);
       return { commit: newCommit.sha, parent: head, changed: plan.entries.length };
     } catch (e) {
       /* 422 «not a fast forward» — ветка ушла вперёд между чтением и записью:
          строим коммит заново. Защита ветки (protected/rules) — не повторяем. */
-      if (e.status === 422 && !/protected|rule/i.test(e.message || '') && attempt < attempts) continue;
+      if (e.status === 422 && !/protected|rule/i.test(e.message || '') && attempt < COMMIT_ATTEMPTS) continue;
       throw e;
     }
   }
@@ -134,18 +135,18 @@ async function commitWithRetry(gh, build, { dryRun = false, attempts = 3 } = {})
  * Публикует черновик из админки.
  * @param input { content, files: [{path, chunks}|{path, delete: true}], baseContentSha, force, message }
  */
-export async function publish(gh, input, opts = {}) {
+export async function publish(gh, input) {
   const checked = validateContent(input.content);
   if (!checked.ok) throw new HttpError(400, 'invalid_content', 'Данные не прошли проверку', { errors: checked.errors });
   const value = checked.value;
-  value.updatedAt = (opts.now ? new Date(opts.now) : new Date()).toISOString();
+  value.updatedAt = new Date().toISOString();
 
   const files = normalizeFiles(input.files);
   for (const f of files) if (f.chunks) f.sha = await assemble(gh, f);
   const contentSha = await gh.createBlob(Buffer.from(serializeContent(value), 'utf8'));
   const message = commitMessage(input.message);
 
-  const result = await commitWithRetry(gh, async ({ byPath }) => {
+  const result = await commitWithRetry(gh, async (byPath) => {
     const current = byPath.get(CONTENT_PATH);
     const currentSha = current ? current.sha : null;
     /* Данные изменились с тех пор, как админка их загрузила (другое окно
@@ -164,15 +165,15 @@ export async function publish(gh, input, opts = {}) {
       }
     }
     return { entries, message };
-  }, opts);
+  });
   return { ...result, contentSha, content: value };
 }
 
 /* ---------------- История и возврат версии ---------------- */
 
 /** Последние публикации (коммиты, менявшие content/site.json) */
-export async function history(gh, perPage = 25) {
-  const list = await gh.listCommits(CONTENT_PATH, perPage);
+export async function history(gh) {
+  const list = await gh.listCommits(CONTENT_PATH, HISTORY_SIZE);
   return list.map((c) => ({
     sha: c.sha,
     message: String((c.commit && c.commit.message) || '').split('\n')[0],
@@ -185,7 +186,7 @@ export async function history(gh, perPage = 25) {
  * Возвращает данные и файлы сайта к состоянию после коммита sha.
  * Код сайта не трогается — только то, чем управляет админка.
  */
-export async function restore(gh, sha, opts = {}) {
+export async function restore(gh, sha) {
   if (!SHA_RE.test(String(sha || ''))) throw new HttpError(400, 'bad_sha', 'Неверный идентификатор версии');
   const head = await gh.getHead();
   const cmp = await gh.compare(sha, head);
@@ -201,7 +202,7 @@ export async function restore(gh, sha, opts = {}) {
 
   const when = target.committer && target.committer.date ? new Date(target.committer.date) : null;
   const label = when ? when.toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : sha.slice(0, 7);
-  return commitWithRetry(gh, async ({ byPath }) => {
+  return commitWithRetry(gh, async (byPath) => {
     const entries = [];
     for (const [path, e] of targetFiles) {
       const cur = byPath.get(path);
@@ -211,7 +212,7 @@ export async function restore(gh, sha, opts = {}) {
       if (isManagedPath(path) && !targetFiles.has(path)) entries.push({ path, mode: e.mode, type: 'blob', sha: null });
     }
     return { entries, message: `Админка: возврат к версии от ${label}` };
-  }, opts);
+  });
 }
 
 /* ---------------- Статус публикации ---------------- */
@@ -226,7 +227,7 @@ export async function deployStatus(gh, sha) {
     if (!list.length) return { state: 'unknown' };
     const raw = (vercel || s).state;
     const state = raw === 'success' ? 'success' : (raw === 'failure' || raw === 'error') ? 'failure' : 'pending';
-    return { state, url: vercel ? vercel.target_url || null : null, description: vercel ? vercel.description || '' : '' };
+    return { state, url: vercel ? vercel.target_url || null : null };
   } catch (e) {
     /* Нет права «Commit statuses: Read» — не страшно, админка узнает о публикации по version.json */
     if (e.status === 403 || e.status === 404) return { state: 'unknown' };

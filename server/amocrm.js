@@ -187,10 +187,10 @@ export function normalizePhone(v) {
  * и примечанием с полной заявкой.
  * @param lead { name, phone, serviceName, text, page, attribution } — text: заявка
  *   обычным текстом; attribution: метки из api/booking.js (cleanAttribution)
- * @returns {{ leadId: number, contactId: number|null, merged: boolean }}
  */
-export async function createAmoLead({ name, phone, serviceName = '', text = '', page = '', attribution = {} }, { now = Date.now() } = {}) {
-  const deadline = Date.now() + LEAD_BUDGET;
+export async function createAmoLead({ name, phone, serviceName = '', text = '', page = '', attribution = {} }) {
+  const now = Date.now();
+  const deadline = now + LEAD_BUDGET;
   const left = (max) => Math.min(max, deadline - Date.now());
   const pipelineId = positiveInt(process.env.AMOCRM_PIPELINE_ID);
   const statusId = positiveInt(process.env.AMOCRM_STATUS_ID);
@@ -266,7 +266,6 @@ export async function createAmoLead({ name, phone, serviceName = '', text = '', 
       console.error('[amocrm] примечание к сделке не добавлено:', e.message);
     }
   }
-  return { leadId, contactId: row.contact_id ? Number(row.contact_id) : null, merged: row.merged === true };
 }
 
 /** Проверка из админки: аккаунт, воронка и этап, куда попадут заявки. Ничего не создаёт. */

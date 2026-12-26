@@ -50,11 +50,11 @@ export function checkPassword(input) {
   return timingSafeEqual(a, b);
 }
 
-export function readCookie(req, name = COOKIE_NAME) {
+function readCookie(req) {
   const raw = String(req.headers.cookie || '');
   for (const part of raw.split(';')) {
     const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0 && part.slice(0, i).trim() === COOKIE_NAME) return decodeURIComponent(part.slice(i + 1).trim());
   }
   return '';
 }
@@ -78,16 +78,17 @@ const attempts = new Map();
 const MAX_FAILS = 5;
 const LOCK_MS = 10 * 60 * 1000;
 
-export function loginBlockedFor(ip, now = Date.now()) {
+export function loginBlockedFor(ip) {
+  const now = Date.now();
   const a = attempts.get(ip);
   if (!a || a.until <= now) return 0;
   return Math.ceil((a.until - now) / 1000);
 }
 
-export function noteLoginFailure(ip, now = Date.now()) {
+export function noteLoginFailure(ip) {
   const a = attempts.get(ip) || { fails: 0, until: 0 };
   a.fails += 1;
-  if (a.fails >= MAX_FAILS) { a.until = now + LOCK_MS; a.fails = 0; }
+  if (a.fails >= MAX_FAILS) { a.until = Date.now() + LOCK_MS; a.fails = 0; }
   attempts.set(ip, a);
   if (attempts.size > 5000) attempts.clear();
 }

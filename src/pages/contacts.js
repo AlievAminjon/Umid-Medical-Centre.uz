@@ -1,4 +1,4 @@
-import { esc, t, href } from '../lib/core.js';
+import { esc, t } from '../lib/core.js';
 import { CLINIC } from '../data/clinic.js';
 import { btn, bookBtn, pageHero, ctaBand, chip, liveChip } from '../components/ui.js';
 import { mapBlock, contactInfo } from '../sections/contacts-panel.js';

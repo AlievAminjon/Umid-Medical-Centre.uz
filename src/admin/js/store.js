@@ -35,7 +35,7 @@ const urls = new Map();         /* id → objectURL для превью */
 const listeners = new Set();
 let persistTimer = null;
 
-export const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+export const subscribe = (fn) => { listeners.add(fn); };
 function notify() { listeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); }
 
 /* ---------------- Загрузка и черновик ---------------- */
@@ -83,7 +83,6 @@ function persist() {
       store.savedAt = new Date().toISOString();
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         v: 1,
-        baseHead: store.base && store.base.head,
         baseContentSha: draftBaseSha(),
         savedAt: store.savedAt,
         content: store.content,
@@ -94,10 +93,10 @@ function persist() {
 }
 
 /** Изменить данные черновика: change((c) => { c.contacts.phone = … }) */
-export function change(mutator, { silent = false } = {}) {
+export function change(mutator) {
   mutator(store.content);
   persist();
-  if (!silent) notify();
+  notify();
 }
 
 /** Сохранить без перерисовки — для полей ввода (чтобы не терять фокус) */
@@ -105,7 +104,7 @@ export const changeQuiet = (mutator) => { mutator(store.content); persist(); not
 
 /* Лёгкое оповещение: только счётчик изменений в шапке, без перерисовки раздела */
 const statusListeners = new Set();
-export const subscribeStatus = (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); };
+export const subscribeStatus = (fn) => { statusListeners.add(fn); };
 function notifyStatus() { statusListeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); }
 listeners.add(notifyStatus);
 
@@ -127,7 +126,6 @@ export function putFile(path, blob, meta = {}) {
   persist();
   notify();
   startUpload(path);
-  return store.files[path];
 }
 
 export function removeFile(path) {
@@ -339,7 +337,4 @@ export async function reloadBase() {
   Object.values(store.files).forEach((e) => { if (e.local) dropLocal(e); });
   setBase(state);
   notify();
-  return state;
 }
-
-export { notify };

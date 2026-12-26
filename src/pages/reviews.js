@@ -1,5 +1,5 @@
 import { icon } from '../lib/icons.js';
-import { esc, t, href } from '../lib/core.js';
+import { esc, t } from '../lib/core.js';
 import { ratingText, countText } from '../lib/content.js';
 import { CLINIC, REVIEWS } from '../data/clinic.js';
 import { btn, secHead, pageHero, ctaBand, stars, maskLine } from '../components/ui.js';

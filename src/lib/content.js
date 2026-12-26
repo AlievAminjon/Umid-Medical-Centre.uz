@@ -23,10 +23,10 @@ const TEXT_FALLBACK = {
 };
 
 /** { ru: '…', en: '…' } → текст на текущем языке или ближайший доступный */
-export function pickText(v, lang = state.lang) {
+export function pickText(v) {
   if (!v) return '';
   if (typeof v === 'string') return v;
-  for (const l of TEXT_FALLBACK[lang] || [lang, 'ru']) if (typeof v[l] === 'string' && v[l]) return v[l];
+  for (const l of TEXT_FALLBACK[state.lang] || [state.lang, 'ru']) if (typeof v[l] === 'string' && v[l]) return v[l];
   const any = Object.keys(v).find((k) => typeof v[k] === 'string' && v[k]);
   return any ? v[any] : '';
 }
@@ -36,20 +36,20 @@ export function pickText(v, lang = state.lang) {
 export const isPlaceholder = (d) => !!(d && d.placeholder);
 
 /** ФИО: кириллица на русской версии, латиница на остальных */
-export function doctorName(d, lang = state.lang) {
+export function doctorName(d) {
   const n = d && d.name;
   if (typeof n === 'string' && n) return n;
-  const v = n ? (lang === 'ru' ? (n.ru || n.latin) : (n.latin || n.ru)) : '';
+  const v = n ? (state.lang === 'ru' ? (n.ru || n.latin) : (n.latin || n.ru)) : '';
   return v || t('doctors.placeholderName');
 }
 
 /** Должность: своя формулировка на этом языке → название направления → любая своя */
-export function doctorRole(d, lang = state.lang) {
+export function doctorRole(d) {
   if (!d) return '';
-  const own = d.role && typeof d.role === 'object' ? d.role[lang] : '';
+  const own = d.role && typeof d.role === 'object' ? d.role[state.lang] : '';
   if (own) return own;
   if (d.specialty) return t(`services.items.${d.specialty}.name`);
-  return pickText(d.role, lang);
+  return pickText(d.role);
 }
 
 /** Стаж из года начала практики: «12 лет», «1 year», «menos de un año» */

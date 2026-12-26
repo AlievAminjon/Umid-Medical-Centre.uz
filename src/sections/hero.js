@@ -201,16 +201,16 @@ function whenSettled(fn) {
   else window.addEventListener('load', idle, { once: true });
 }
 
-export function initHeroVideo(root = document) {
+export function initHeroVideo() {
   if (videoCleanup) { videoCleanup(); videoCleanup = null; }
 
   const list = clips();
-  const player = root.querySelector('[data-vplayer]');
+  const player = document.querySelector('[data-vplayer]');
   if (!player || !list.length) return;
 
   const slots = Array.from(player.querySelectorAll('[data-vslot]'));
   const toggle = player.querySelector('[data-video-toggle]');
-  const thumbBox = root.querySelector('[data-vthumbs]');
+  const thumbBox = document.querySelector('[data-vthumbs]');
   const thumbs = thumbBox ? Array.from(thumbBox.querySelectorAll('[data-vthumb]')) : [];
   if (slots.length < 2) return;
 

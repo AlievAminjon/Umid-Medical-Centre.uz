@@ -1,7 +1,7 @@
 /* История публикаций и возврат к прошлой версии */
 import { h, icon, button, note, busy, toast, confirmDialog, formatDate, fill } from '../dom.js';
 import { api } from '../api.js';
-import { store, hasChanges } from '../store.js';
+import { hasChanges } from '../store.js';
 import { viewHead } from '../components.js';
 
 export default {

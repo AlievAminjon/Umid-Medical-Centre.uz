@@ -17,7 +17,7 @@ function source(path) {
   return url ? { url } : null;
 }
 
-export async function openPreview(lang = 'ru') {
+export async function openPreview() {
   const photos = {};
   Object.keys(PHOTO_SLOTS).forEach((key) => {
     const s = source(findByStem(`${MEDIA_DIRS.photos}/${key}`, PHOTO_EXT));
@@ -46,5 +46,5 @@ export async function openPreview(lang = 'ru') {
     if (s) docs[d.id] = s;
   });
   await idbSet('preview', { content: JSON.parse(JSON.stringify(store.content)), photos, videos, docs, savedAt: Date.now() });
-  window.open(`/${lang}?preview=1`, 'umid-preview');
+  window.open('/ru?preview=1', 'umid-preview');
 }

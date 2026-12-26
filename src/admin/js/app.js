@@ -2,10 +2,10 @@
    Админка UMID Medical Centre — точка входа.
    Вход → загрузка данных из GitHub → разделы → публикация.
    ============================================================ */
-import { h, icon, logo, button, busy, toast, openModal, confirmDialog, note, clear, formatDate, fill } from './dom.js';
+import { h, icon, logo, button, busy, toast, openModal, confirmDialog, note, formatDate, fill } from './dom.js';
 import { api, loadJson } from './api.js';
 import {
-  store, setBase, restoreDraft, subscribe, subscribeStatus, hasChanges, changedSections, sectionName,
+  store, setBase, restoreDraft, subscribe, subscribeStatus, changedSections, sectionName,
   uploadsState, draftErrors, publish, discardDraft, reloadBase, draftIsStale
 } from './store.js';
 import { openPreview } from './preview.js';
@@ -40,8 +40,8 @@ function screen(...children) {
     ...children));
 }
 
-function showFatal(message, actions) {
-  screen(note(message, 'err'), actions || h('div', { class: 'row' }, button('Обновить страницу', { icon: 'refresh', onClick: () => location.reload() })));
+function showFatal(message) {
+  screen(note(message, 'err'), h('div', { class: 'row' }, button('Обновить страницу', { icon: 'refresh', onClick: () => location.reload() })));
 }
 
 function showSetupPassword() {
@@ -194,8 +194,7 @@ function route() {
 
 const ctx = {
   logout,
-  afterPublish: (sha) => afterPublish(sha),
-  rerender: () => renderView(true)
+  afterPublish: (sha) => afterPublish(sha)
 };
 
 function renderView(keepScroll) {

@@ -32,7 +32,7 @@ function toBlob(canvas, type, quality) {
  * сохраняет в WebP (или JPEG, если браузер не умеет WebP).
  * @returns {{ blob, width, height, ext, type, original }}
  */
-export async function processImage(file, { maxSide = 2400, quality = 0.88 } = {}) {
+export async function processImage(file, { maxSide }) {
   const isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|avif|heic|heif|gif|bmp)$/i.test(file.name || '');
   if (!isImage) throw new Error('Это не фотография. Подойдут JPG, PNG или WebP.');
   let img;
@@ -47,7 +47,7 @@ export async function processImage(file, { maxSide = 2400, quality = 0.88 } = {}
   if (!w0 || !h0) throw new Error('Не удалось прочитать размеры фото');
 
   let side = maxSide;
-  let q = quality;
+  let q = 0.88;
   for (let attempt = 0; attempt < 5; attempt++) {
     const scale = Math.min(1, side / Math.max(w0, h0));
     const w = Math.max(1, Math.round(w0 * scale));
@@ -79,7 +79,7 @@ export async function processImage(file, { maxSide = 2400, quality = 0.88 } = {}
  */
 export function readVideo(file) {
   return new Promise((resolve, reject) => {
-    const url = typeof file === 'string' ? file : URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
@@ -101,8 +101,11 @@ export function readVideo(file) {
   });
 }
 
+const FRAME_MAX_WIDTH = 1280;
+const FRAME_QUALITY = 0.85;
+
 /** Кадр из видео на секунде t → { blob, ext } (для обложки) */
-export async function captureFrame(video, t, { maxWidth = 1280, quality = 0.85 } = {}) {
+export async function captureFrame(video, t) {
   const target = Math.max(0, Math.min(t, (video.duration || 1) - 0.05));
   if (Math.abs(video.currentTime - target) > 0.01) {
     await new Promise((resolve) => {
@@ -112,14 +115,14 @@ export async function captureFrame(video, t, { maxWidth = 1280, quality = 0.85 }
       setTimeout(done, 4000);
     });
   }
-  const scale = Math.min(1, maxWidth / video.videoWidth);
+  const scale = Math.min(1, FRAME_MAX_WIDTH / video.videoWidth);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(video.videoWidth * scale);
   canvas.height = Math.round(video.videoHeight * scale);
   canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-  let blob = await toBlob(canvas, 'image/webp', quality);
+  let blob = await toBlob(canvas, 'image/webp', FRAME_QUALITY);
   let ext = 'webp';
-  if (!blob || blob.type !== 'image/webp') { blob = await toBlob(canvas, 'image/jpeg', quality); ext = 'jpg'; }
+  if (!blob || blob.type !== 'image/webp') { blob = await toBlob(canvas, 'image/jpeg', FRAME_QUALITY); ext = 'jpg'; }
   if (!blob) throw new Error('Не удалось сохранить кадр');
   return { blob, ext, width: canvas.width, height: canvas.height };
 }

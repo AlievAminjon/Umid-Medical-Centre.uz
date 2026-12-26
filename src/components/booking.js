@@ -173,9 +173,9 @@ export async function submitBooking(data) {
       body: JSON.stringify(data),
       signal: ctrl ? ctrl.signal : undefined
     });
-    return { delivered: res.ok, status: res.status };
-  } catch (err) {
-    return { delivered: false, error: err };
+    return { delivered: res.ok };
+  } catch {
+    return { delivered: false };
   } finally {
     if (timer) clearTimeout(timer);
   }

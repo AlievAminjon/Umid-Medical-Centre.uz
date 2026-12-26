@@ -95,33 +95,32 @@ function attrStored(ls, now) {
 /**
  * При загрузке сайта: сохраняет метки из адреса страницы, убирает
  * просроченные и запоминает вход текущего визита.
- * @returns {boolean} в адресе были метки
  */
-export function captureAttribution({ href = window.location.href, search = window.location.search, referrer = document.referrer, now = Date.now() } = {}) {
+export function captureAttribution() {
+  const now = Date.now();
   const ls = attrStorage('localStorage');
   const ss = attrStorage('sessionStorage');
   let q;
-  try { q = new URLSearchParams(search || ''); } catch { q = new URLSearchParams(''); }
+  try { q = new URLSearchParams(window.location.search); } catch { q = new URLSearchParams(''); }
   const marks = {};
   let found = false;
   for (const k of ATTR_PARAMS) {
     marks[k] = attrText(q.get(k) || '');
     if (marks[k]) found = true;
   }
-  const entry = { landing_page: attrUrl(href), referrer: attrUrl(referrer, { external: true }), landed_at: new Date(now).toISOString() };
+  const entry = { landing_page: attrUrl(window.location.href), referrer: attrUrl(document.referrer, { external: true }), landed_at: new Date(now).toISOString() };
   if (found) {
     attrMemo.rec = { v: 1, ts: now, ...entry, ...marks };
     attrWrite(ls, ATTR_KEY, attrMemo.rec);
   } else attrStored(ls, now);
   if (!attrMemo.visit) attrMemo.visit = entry;
   if (ss && !attrRead(ss, VISIT_KEY)) attrWrite(ss, VISIT_KEY, entry);
-  return found;
 }
 
 /** Метки для заявки: сохранённые за 30 дней или вход текущего визита */
-export function storedAttribution(now = Date.now()) {
+export function storedAttribution() {
   const ls = attrStorage('localStorage');
-  const rec = ls ? attrStored(ls, now) : attrMemo.rec;
+  const rec = ls ? attrStored(ls, Date.now()) : attrMemo.rec;
   const src = rec || attrRead(attrStorage('sessionStorage'), VISIT_KEY) || attrMemo.visit || {};
   const out = emptyAttribution();
   if (rec) for (const k of ATTR_PARAMS) out[k] = attrText(rec[k]);
@@ -143,9 +142,9 @@ function ymCookieId() {
 /**
  * ClientID Яндекс Метрики. Если счётчик ещё не загрузился или заблокирован,
  * берём его из cookie _ym_uid (там тот же ClientID), иначе пусто.
- * Ждём не дольше wait мс.
+ * Ждём не дольше ATTR_YM_WAIT.
  */
-export function ymClientId(wait = ATTR_YM_WAIT) {
+export function ymClientId() {
   return new Promise((resolve) => {
     let done = false;
     const finish = (id) => {
@@ -155,7 +154,7 @@ export function ymClientId(wait = ATTR_YM_WAIT) {
       resolve(/^\d{5,32}$/.test(s) ? s : ymCookieId());
     };
     if (typeof window.ym !== 'function') { finish(''); return; }
-    setTimeout(() => finish(''), wait);
+    setTimeout(() => finish(''), ATTR_YM_WAIT);
     try { window.ym(YM_COUNTER, 'getClientID', finish); } catch { finish(''); }
   });
 }

@@ -57,7 +57,7 @@ const SERVICE_ICONS = {
   therapy: 'tooth', implantation: 'implant', prosthetics: 'crown', orthodontics: 'braces',
   pediatric: 'kid', hygiene: 'sparkle', surgery: 'scalpel', whitening: 'shine'
 };
-export const SERVICES = SERVICE_SLUGS.map((slug) => ({ slug, icon: SERVICE_ICONS[slug], price: null, featured: true }));
+export const SERVICES = SERVICE_SLUGS.map((slug) => ({ slug, icon: SERVICE_ICONS[slug], price: null }));
 
 /* Связанные услуги для перелинковки */
 export const RELATED = {
