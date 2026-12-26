@@ -372,7 +372,6 @@ function init() {
     if (el.dataset.lang !== state.lang) navigate(el.getAttribute('href'));
   });
 
-  /* Выпадающий список языков */
   on('click', '.lang__toggle', (e, el) => {
     e.stopPropagation();
     const box = el.closest('.lang');
@@ -397,7 +396,6 @@ function init() {
      и прочие уже успели отменить переход, если он им не нужен. */
   document.addEventListener('click', interceptLinks);
 
-  /* Клавиатура */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (isModalOpen()) closeBooking();

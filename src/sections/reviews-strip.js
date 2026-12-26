@@ -10,7 +10,7 @@ import { REVIEWS, REVIEW_SOURCES } from '../data/clinic.js';
 import { longDate } from '../lib/content.js';
 import { btn, secHead, stars, avatar } from '../components/ui.js';
 
-/** Средняя оценка с одним знаком после запятой: 4,8 */
+/** Средняя оценка без округления (до «4,8» её приводит ratingText); отзывов нет — 0 */
 export function averageRating() {
   if (!REVIEWS.length) return 0;
   return REVIEWS.reduce((a, r) => a + (Number(r.rating) || 0), 0) / REVIEWS.length;

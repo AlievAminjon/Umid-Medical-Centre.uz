@@ -16,17 +16,17 @@ import { contactsSection } from '../sections/contacts-panel.js';
 
 export default function homePage() {
   return [
-    heroSection(),        /* 1. Первый экран */
-    aboutBand(),          /* 2. Клиника изнутри */
-    servicesSection(),    /* 3. Услуги */
-    technologySection(),  /* 4. Технологии (тёмная секция) */
-    whySection(),         /* 5. Почему UMID */
-    processSection(),     /* 6. План лечения */
-    pricesTeaser(),       /* 7. Цены */
-    doctorsSection(),     /* 8. Врачи */
-    reviewsSection(),     /* 9. Отзывы */
-    faqSection(),         /* 10. Частые вопросы */
-    bookingSection(),     /* 11. Удобная запись */
-    contactsSection()     /* 12. Контакты и карта */
+    heroSection(),        /* Первый экран */
+    aboutBand(),          /* Клиника изнутри */
+    servicesSection(),    /* Услуги */
+    technologySection(),  /* Технологии (тёмная секция) */
+    whySection(),         /* Почему UMID */
+    processSection(),     /* План лечения */
+    pricesTeaser(),       /* Цены */
+    doctorsSection(),     /* Врачи */
+    reviewsSection(),     /* Отзывы */
+    faqSection(),         /* Частые вопросы */
+    bookingSection(),     /* Удобная запись */
+    contactsSection()     /* Контакты и карта */
   ].join('');
 }
