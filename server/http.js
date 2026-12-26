@@ -84,10 +84,12 @@ export const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').sp
   || String(req.headers['x-real-ip'] || '')
   || (req.socket && req.socket.remoteAddress) || 'unknown';
 
+/** Домен, на который пришёл запрос. Прокси может дописать свой через запятую — нужен первый */
+export const requestHost = (req) => String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+
 /** Запрос с этого же сайта? Без Origin (не браузер или GET) — не мешаем */
 export function sameOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return true;
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-  try { return new URL(origin).host === host; } catch { return false; }
+  try { return new URL(origin).host === requestHost(req); } catch { return false; }
 }

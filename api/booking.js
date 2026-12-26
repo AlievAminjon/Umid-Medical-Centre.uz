@@ -20,7 +20,7 @@
    канал не принял заявку; 503 — функция не настроена.
    Персональные данные нигде не сохраняются и не пишутся в логи.
    ============================================================ */
-import { send, readJson } from '../server/http.js';
+import { send, readJson, requestHost, sameOrigin } from '../server/http.js';
 import { telegramConfigured, sendTelegram } from '../server/telegram.js';
 import { amocrmConfigured, createAmoLead } from '../server/amocrm.js';
 import { SITE_LANGS, PHONE_RE, ATTR_PARAMS } from '../src/data/schema.js';
@@ -178,20 +178,12 @@ export function formatPlain(d) {
 
 /** Страница, с которой отправили форму (только этот же сайт) — для amoCRM */
 function formPage(req) {
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const host = requestHost(req);
   try {
     const u = new URL(String(req.headers.referer || ''));
     if (u.host === host && /^https?:$/.test(u.protocol)) return (u.origin + u.pathname).slice(0, 300);
   } catch { /* нет или чужой Referer */ }
   return host ? `https://${host}` : '';
-}
-
-/** Запрос пришёл с этого же сайта? Без заголовка Origin (не браузер) — не мешаем. */
-function sameOrigin(req) {
-  const origin = req.headers.origin;
-  if (!origin) return true;
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  try { return new URL(origin).host === host; } catch { return false; }
 }
 
 /* ---------- Обработчик ---------- */
