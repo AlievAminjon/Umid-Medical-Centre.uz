@@ -27,9 +27,6 @@ function heroFloat(key, ic, mod) {
 
 /* ---------------- Видео первого экрана ---------------- */
 
-/** Ролики, доступные сборке. Пусто → первый экран покажет фотографию. */
-const clips = () => (Array.isArray(VIDEOS) ? VIDEOS : []);
-
 const posterAttr = (clip) => (clip && clip.poster ? `poster="${esc(assetUrl(clip.poster))}"` : '');
 
 /* Разметка роликов приходит без src: сначала виден только постер,
@@ -58,8 +55,7 @@ function videoThumb(clip, i, label) {
 
 /** Главный проигрыватель. Без роликов — прежняя фотография первого экрана. */
 function videoMain() {
-  const list = clips();
-  if (!list.length) {
+  if (!VIDEOS.length) {
     return `<div class="hero__player hero__player--photo parallax parallax--tilt">
       ${frame('hero', { fill: true, tint: true, eager: true, tag: 'UMID', title: t('about.gallery.0.t') })}
     </div>`;
@@ -67,7 +63,7 @@ function videoMain() {
   return `<div class="hero__player parallax parallax--tilt">
     <div class="vplayer" data-vplayer data-state="paused">
       <div class="vplayer__frame">
-        ${videoSlot(list[0], 0)}
+        ${videoSlot(VIDEOS[0], 0)}
         ${videoSlot(null, 1)}
         <span class="vplayer__veil" aria-hidden="true"></span>
         <span class="vplayer__shine" aria-hidden="true"></span>
@@ -84,7 +80,7 @@ function videoMain() {
 
 /** Ряд миниатюр под главным роликом. */
 function videoThumbs() {
-  const list = clips().slice(1, 1 + MAX_THUMBS);
+  const list = VIDEOS.slice(1, 1 + MAX_THUMBS);
   if (!list.length) return '';
   const label = t('home.hero.videoLabel');
   return `<div class="vthumbs" data-vthumbs data-reveal="up" data-reveal-delay="6">
@@ -204,9 +200,8 @@ function whenSettled(fn) {
 export function initHeroVideo() {
   if (videoCleanup) { videoCleanup(); videoCleanup = null; }
 
-  const list = clips();
   const player = document.querySelector('[data-vplayer]');
-  if (!player || !list.length) return;
+  if (!player) return;         /* роликов нет — на первом экране фотография */
 
   const slots = Array.from(player.querySelectorAll('[data-vslot]'));
   const toggle = player.querySelector('[data-video-toggle]');
@@ -215,7 +210,7 @@ export function initHeroVideo() {
   if (slots.length < 2) return;
 
   /* order[0] — главный ролик, дальше по миниатюрам слева направо */
-  const order = list.map((_, i) => i);
+  const order = VIDEOS.map((_, i) => i);
   let active = 0;              /* какой из двух слотов сейчас на экране */
   /* Save-Data и prefers-reduced-motion: сами ничего не качаем и не играем —
      остаётся постер. Кнопка Play и миниатюры по-прежнему работают. */
@@ -249,7 +244,7 @@ export function initHeroVideo() {
   function activate(clipIndex) {
     const next = slots[active === 0 ? 1 : 0];
     const prev = current();
-    const clip = list[clipIndex];
+    const clip = VIDEOS[clipIndex];
     busy = true;
 
     attach(next, clip, { preload: 'auto' });
@@ -278,7 +273,7 @@ export function initHeroVideo() {
   /** Перерисовка миниатюр под текущий порядок — без перестановки самих кнопок. */
   function paintThumbs() {
     thumbs.forEach((btnEl, i) => {
-      const clip = list[order[i + 1]];
+      const clip = VIDEOS[order[i + 1]];
       if (!clip) return;
       const v = btnEl.querySelector('video');
       if (!v || v.dataset.clip === String(order[i + 1])) return;
@@ -304,7 +299,7 @@ export function initHeroVideo() {
     if (primed || disposed) return;
     primed = true;
     const main = current();
-    const mainClip = list[order[0]];
+    const mainClip = VIDEOS[order[0]];
     if (wantPlay) {
       attach(main, mainClip, { preload: 'auto' });
       /* Пока ждали загрузки, сцену могли прокрутить — тогда стартуем при возвращении */
@@ -312,7 +307,7 @@ export function initHeroVideo() {
     }
     else if (!dataSaver && !mainClip.poster) attach(main, mainClip);
     thumbs.forEach((btnEl, i) => {
-      const clip = list[order[i + 1]];
+      const clip = VIDEOS[order[i + 1]];
       const v = btnEl.querySelector('video');
       if (clip && v && thumbNeedsFile(clip, false)) attach(v, clip, { small: true });
     });
@@ -333,7 +328,7 @@ export function initHeroVideo() {
     if (v.paused) {
       wantPlay = true;
       /* Явное нажатие Play загружает ролик даже при Save-Data */
-      if (!v.hasAttribute('src')) attach(v, list[order[0]], { preload: 'auto' });
+      if (!v.hasAttribute('src')) attach(v, VIDEOS[order[0]], { preload: 'auto' });
       tryPlay(v);
     } else { wantPlay = false; v.pause(); setState(false); }
   };
@@ -353,7 +348,7 @@ export function initHeroVideo() {
     const v = e.currentTarget.querySelector('video');
     if (!v) return;
     if (!v.hasAttribute('src')) {
-      const clip = list[Number(v.dataset.clip)];
+      const clip = VIDEOS[Number(v.dataset.clip)];
       if (dataSaver || !clip) return;
       attach(v, clip, { small: true });
     }
@@ -399,6 +394,6 @@ export function initHeroVideo() {
     if (thumbBox) thumbBox.removeEventListener('click', onThumb);
     if (hoverable) thumbs.forEach((b) => { b.removeEventListener('pointerenter', hoverIn); b.removeEventListener('pointerleave', hoverOut); });
     if (io) io.disconnect();
-    slots.forEach((v) => { try { v.pause(); } catch { /* элемент уже удалён */ } });
+    slots.forEach((v) => v.pause());
   };
 }

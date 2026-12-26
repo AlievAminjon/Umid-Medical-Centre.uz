@@ -146,7 +146,7 @@ const SVC_SIZES = '(max-width: 639px) 100vw, (max-width: 959px) 50vw, (max-width
 /** o.h — уровень заголовка карточки: h2 прямо под заголовком страницы, h3 внутри раздела */
 function svcCard(slug, o) {
   const s = SERVICES.find((x) => x.slug === slug);
-  const price = priceFrom(s?.price);
+  const price = priceFrom(s.price);
   const name = t(`services.items.${slug}.name`);
   const spare = o.fallback ? SERVICE_FALLBACK_PHOTO[slug] : null;
   const photo = servicePhoto(slug) || (spare && PHOTO_FILES[spare] ? spare : null);
@@ -155,7 +155,7 @@ function svcCard(slug, o) {
     : '';
   return `<a class="${cx('svc', photo && 'svc--photo')}" href="${href('services', slug)}" data-reveal="rise">
     ${media}
-    <span class="icon-tile">${icon(s?.icon || 'tooth')}</span>
+    <span class="icon-tile">${icon(s.icon)}</span>
     <${o.h} class="svc__title">${esc(name)}</${o.h}>
     <span class="svc__desc">${esc(t(`services.items.${slug}.short`))}</span>
     <span class="svc__foot">

@@ -6,7 +6,7 @@ import { viewHead } from '../components.js';
 /** Поле цены: «250 000» с разделителями, пустое = «по запросу» */
 function priceInput(value, onValue, label) {
   const input = h('input', { class: 'input', inputmode: 'numeric', autocomplete: 'off', placeholder: 'по запросу', 'aria-label': label, value: value != null ? formatMoney(value) : '' });
-  const wrap = h('div', { class: 'input-group' }, input, h('span', { class: 'addon' }, store.labels.currency || 'сум'));
+  const wrap = h('div', { class: 'input-group' }, input, h('span', { class: 'addon' }, store.labels.currency));
   input.addEventListener('input', () => {
     const digits = input.value.replace(/\D/g, '').slice(0, 12);
     const n = digits ? Number(digits) : null;
@@ -15,7 +15,7 @@ function priceInput(value, onValue, label) {
     const fromEnd = input.value.length - (input.selectionStart || 0);
     input.value = n != null ? formatMoney(n) : '';
     const pos = Math.max(0, input.value.length - fromEnd);
-    try { input.setSelectionRange(pos, pos); } catch { /* тип не поддерживает */ }
+    input.setSelectionRange(pos, pos);
   });
   return wrap;
 }

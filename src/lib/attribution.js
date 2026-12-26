@@ -100,8 +100,7 @@ export function captureAttribution() {
   const now = Date.now();
   const ls = attrStorage('localStorage');
   const ss = attrStorage('sessionStorage');
-  let q;
-  try { q = new URLSearchParams(window.location.search); } catch { q = new URLSearchParams(''); }
+  const q = new URLSearchParams(window.location.search);
   const marks = {};
   let found = false;
   for (const k of ATTR_PARAMS) {
@@ -159,10 +158,5 @@ export function ymClientId() {
   });
 }
 
-/** Всё про источник для заявки. Не бросает исключений и держит отправку не дольше ATTR_YM_WAIT. */
-export async function bookingAttribution() {
-  let a;
-  try { a = storedAttribution(); } catch { a = emptyAttribution(); }
-  a.ym_client_id = await ymClientId().catch(() => '');
-  return a;
-}
+/** Всё про источник для заявки. Держит отправку не дольше ATTR_YM_WAIT. */
+export const bookingAttribution = async () => ({ ...storedAttribution(), ym_client_id: await ymClientId() });

@@ -25,11 +25,10 @@ export const SERVICE_SLOTS = SERVICE_SLUGS.map(servicePhotoKey);
 /** Подписи места: название, где его видно на сайте, ориентация снимка */
 export function slotInfo(key) {
   if (SLOT_INFO[key]) return SLOT_INFO[key];
-  const slug = SERVICE_SLUGS.find((s) => servicePhotoKey(s) === key) || key;
-  const name = (store.labels && store.labels.services && store.labels.services[slug]) || slug;
+  const slug = SERVICE_SLUGS.find((s) => servicePhotoKey(s) === key);
   const fallback = SERVICE_FALLBACK_PHOTO[slug];
   return {
-    title: name,
+    title: store.labels.services[slug],
     where: 'Карточка услуги на главной и в разделе «Услуги», а также страница этой услуги.',
     orient: 'горизонтальное',
     frame: 'Снимок 4:3, лучше 2000×1500: слева на карточке текст, фото видно в овале справа',

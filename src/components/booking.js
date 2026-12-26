@@ -163,20 +163,20 @@ export async function submitBooking(data) {
     await new Promise((r) => setTimeout(r, 500));
     return { delivered: false };
   }
-  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), SUBMIT_TIMEOUT) : null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), SUBMIT_TIMEOUT);
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(data),
-      signal: ctrl ? ctrl.signal : undefined
+      signal: ctrl.signal
     });
     return { delivered: res.ok };
   } catch {
     return { delivered: false };
   } finally {
-    if (timer) clearTimeout(timer);
+    clearTimeout(timer);
   }
 }
 

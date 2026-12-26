@@ -11,8 +11,7 @@ let dbPromise = null;
 function open() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
-      let req;
-      try { req = indexedDB.open(DB, 1); } catch (e) { reject(e); return; }
+      const req = indexedDB.open(DB, 1);
       req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -26,7 +25,7 @@ function tx(mode, fn) {
     const t = db.transaction(STORE, mode);
     const store = t.objectStore(STORE);
     const req = fn(store);
-    t.oncomplete = () => resolve(req && 'result' in req ? req.result : undefined);
+    t.oncomplete = () => resolve(req.result);
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   }));

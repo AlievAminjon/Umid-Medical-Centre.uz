@@ -22,15 +22,14 @@ function liveField({ label, hint, value, placeholder, path, normalize, show, onV
   const preview = h('div', { class: 'field__ok' });
   const f = field({ label, hint, input, extra: preview });
   const refresh = () => {
-    const raw = input.value;
-    const v = normalize ? normalize(raw) : raw.trim();
-    fill(preview, v && show ? show(v) : null);
+    const v = normalize(input.value);
+    fill(preview, v ? show(v) : null);
     setFieldError(f, errorFor(path));
   };
   input.addEventListener('input', () => { onValue(input.value); refresh(); });
   input.addEventListener('blur', () => {
     /* Приводим к виду, в котором значение сохранится */
-    const v = normalize ? normalize(input.value) : input.value.trim();
+    const v = normalize(input.value);
     if (v !== input.value) { input.value = v; onValue(v); refresh(); }
   });
   refresh();

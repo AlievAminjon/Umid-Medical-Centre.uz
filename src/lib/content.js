@@ -61,10 +61,10 @@ export function doctorExperience(d) {
 
 /** Число со словом в нужной форме: «5 лет», «2 отзыва». key — формы слова в словаре. */
 export function countText(n, key) {
-  const forms = t(key) || {};
-  let cat = 'other';
-  try { cat = new Intl.PluralRules(langMeta(state.lang).htmlLang).select(n); } catch { /* старый браузер */ }
-  return `${n} ${forms[cat] || forms.other || ''}`.trim();
+  const forms = t(key);
+  const form = new Intl.PluralRules(langMeta(state.lang).htmlLang).select(n);
+  /* Браузер без узбекского берёт правила своего языка, а форм few и many в узбекском словаре нет */
+  return `${n} ${forms[form] || forms.other}`;
 }
 
 /* Названия языков приёма — свои, а не из браузера: в Chrome нет узбекских названий,

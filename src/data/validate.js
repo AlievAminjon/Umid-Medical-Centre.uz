@@ -70,7 +70,7 @@ export function normalizeSocial(id, v) {
   const s = str(v);
   if (!s) return '';
   const base = SOCIAL_BASE[id];
-  if (base && /^@?[A-Za-z0-9._-]{2,60}$/.test(s) && !s.includes('..') && !/\.(com|be|uz|ru)$/i.test(s)) {
+  if (/^@?[A-Za-z0-9._-]{2,60}$/.test(s) && !s.includes('..') && !/\.(com|be|uz|ru)$/i.test(s)) {
     return base.url(s.replace(/^@/, ''));
   }
   return withHttps(s).replace(/^http:\/\//i, 'https://');
@@ -247,11 +247,11 @@ export function validateContent(input) {
   const socials = {};
   SOCIAL_IDS.forEach((id) => {
     const url = httpsOrEmpty(normalizeSocial(id, socialsIn[id]), `socials.${id}`, id[0].toUpperCase() + id.slice(1));
-    const hosts = (SOCIAL_BASE[id] || {}).hosts || [];
+    const { hosts } = SOCIAL_BASE[id];
     if (url) {
       let host = '';
       try { host = new URL(url).hostname.replace(/^(www|m)\./, ''); } catch { /* проверено выше */ }
-      if (hosts.length && !hosts.some((h) => host === h || host.endsWith('.' + h))) {
+      if (!hosts.some((h) => host === h || host.endsWith('.' + h))) {
         err(`socials.${id}`, `Ссылка не похожа на ${id[0].toUpperCase() + id.slice(1)} (${hosts.join(', ')})`);
       }
     }

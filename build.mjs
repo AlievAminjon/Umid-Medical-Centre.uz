@@ -512,8 +512,6 @@ function currentCommit() {
    8. Админка: src/admin → dist/admin, плюс общий код проверки данных
    и подписи на русском из словаря (названия услуг, позиций прайса…)
    ============================================================ */
-const ADMIN_SRC = 'src/admin';
-
 function copyTree(fromRel, toAbs) {
   const from = join(root, fromRel);
   for (const name of readdirSync(from)) {
@@ -525,18 +523,16 @@ function copyTree(fromRel, toAbs) {
 }
 
 function buildAdmin(published, commit) {
-  if (!existsSync(join(root, ADMIN_SRC))) return ['  admin: папки src/admin нет — админка не собирается'];
   const out = join(root, 'dist/admin');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'js/shared'), { recursive: true });
-  copyTree(ADMIN_SRC, out);
+  copyTree('src/admin', out);
   /* Тот же код схемы и проверки данных, что у сборки и сервера */
   copyFileSync(join(root, 'src/data/schema.js'), join(out, 'js/shared/schema.js'));
   copyFileSync(join(root, 'src/data/validate.js'), join(out, 'js/shared/validate.js'));
 
   const { ru } = DICT;
-  let dn = null;
-  try { dn = new Intl.DisplayNames(['ru'], { type: 'language' }); } catch { /* без ICU */ }
+  const langNames = new Intl.DisplayNames(['ru'], { type: 'language' });
   const labels = {
     services: Object.fromEntries(SERVICE_SLUGS.map((s) => [s, ru.services.items[s].name])),
     priceCategories: PRICE_CATEGORIES.map((c) => ({
@@ -547,7 +543,7 @@ function buildAdmin(published, commit) {
     documents: DOCUMENT_LIST.map((d) => ({ id: d.id, route: d.route || null, title: ru.patients.documents[d.id].t, desc: ru.patients.documents[d.id].d })),
     reviewSources: Object.fromEntries(REVIEW_SOURCE_IDS.map((id) => [id, ru.reviews.sources[id]])),
     doctorLangs: Object.fromEntries(DOCTOR_LANG_CODES.map((c) => {
-      const name = dn ? dn.of(c) : c;
+      const name = langNames.of(c);
       return [c, name.charAt(0).toUpperCase() + name.slice(1)];
     })),
     currency: ru.common.currency

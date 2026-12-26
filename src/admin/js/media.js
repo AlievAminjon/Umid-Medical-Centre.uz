@@ -55,7 +55,7 @@ export async function processImage(file, { maxSide }) {
 
   let side = maxSide;
   let q = 0.88;
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 1; ; attempt++) {
     const scale = Math.min(1, side / Math.max(w0, h0));
     const w = Math.max(1, Math.round(w0 * scale));
     const hgt = Math.max(1, Math.round(h0 * scale));
@@ -68,14 +68,13 @@ export async function processImage(file, { maxSide }) {
     ctx.drawImage(img, 0, 0, w, hgt);
     const { blob, ext } = await encode(canvas, q);
     if (!blob) throw new Error('Браузер не смог подготовить фото');
-    if (blob.size <= MAX_UPLOAD_PHOTO || attempt === 4) {
+    if (blob.size <= MAX_UPLOAD_PHOTO || attempt === 5) {
       if (img.close) img.close();
       return { blob, width: w, height: hgt, ext, type: blob.type, original: { width: w0, height: h0, size: file.size } };
     }
     side = Math.round(side * 0.8);
     q = Math.max(0.7, q - 0.06);
   }
-  throw new Error('Не удалось уменьшить фото');
 }
 
 /**
@@ -158,7 +157,7 @@ export async function uploadBlob(blob, kind, chunkBytes, onProgress) {
       }
     }
     if (lastErr) throw lastErr;
-    if (onProgress) onProgress(i + 1, total);
+    onProgress(i + 1, total);
   }
   return shas;
 }

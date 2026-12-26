@@ -46,7 +46,8 @@ function checklist() {
   const missing = docs.filter((d) => !docPath(d.id));
   add(!missing.length, 'Документы', missing.length ? `Не загружены и на сайте не показаны: ${missing.map((d) => d.title.toLowerCase()).join(', ')}` : 'Все загружены', 'documents');
 
-  add(!!(store.status && store.status.configured.telegram), 'Заявки в Telegram', store.status && store.status.configured.telegram ? 'Заявки с сайта приходят в Telegram' : 'Не настроено — заявки с сайта не доставляются', 'settings');
+  const { telegram } = store.status.configured;
+  add(telegram, 'Заявки в Telegram', telegram ? 'Заявки с сайта приходят в Telegram' : 'Не настроено — заявки с сайта не доставляются', 'settings');
   return items;
 }
 
@@ -59,7 +60,7 @@ export default {
     const done = items.filter((i) => i.done).length;
     const pct = Math.round((done / items.length) * 100);
     const changed = [...changedSections()];
-    const b = store.base || {};
+    const b = store.base;
 
     const todo = h('div', { class: 'todo' }, items
       .sort((a, b2) => Number(a.done) - Number(b2.done))
@@ -79,7 +80,7 @@ export default {
           h('div', {}, h('b', {}, changed.length ? 'Есть неопубликованные правки' : 'Всё опубликовано'),
             h('span', { class: 'muted small' }, changed.length ? changed.map(sectionName).join(', ') : (b.updatedAt ? `последнее изменение ${formatDate(b.updatedAt)}` : '')))),
         h('div', { class: 'card stat' }, h('div', { class: 'stat__ico' }, icon('telegram')),
-          h('div', {}, h('b', {}, 'Заявки с сайта'), h('span', { class: 'muted small' }, store.status && store.status.configured.telegram ? 'приходят в Telegram' : 'не настроены')))),
+          h('div', {}, h('b', {}, 'Заявки с сайта'), h('span', { class: 'muted small' }, store.status.configured.telegram ? 'приходят в Telegram' : 'не настроены')))),
       h('div', { class: 'card', style: { marginTop: '16px' } },
         h('div', { class: 'card__head' }, h('div', {}, h('h2', {}, 'Что стоит заполнить'), h('p', { class: 'muted small' }, 'Чем полнее сайт, тем больше ему доверяют пациенты и поисковики.'))),
         todo),

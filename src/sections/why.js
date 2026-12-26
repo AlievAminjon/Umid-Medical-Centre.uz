@@ -11,7 +11,7 @@ const WHY_ICONS = ['microscope', 'wallet', 'shield', 'users', 'language', 'clock
 /** Карточка преимущества — на главной и в «О клинике»; i — номер в about.values */
 export function whyItem(v, i, reveal = i % 2 ? 'up' : 'up-sm') {
   return `<div class="why__item" data-reveal="${reveal}">
-    <span class="icon-tile icon-tile--sm">${icon(WHY_ICONS[i] || 'check')}</span>
+    <span class="icon-tile icon-tile--sm">${icon(WHY_ICONS[i])}</span>
     <div><b>${esc(v.t)}</b><span>${esc(v.d)}</span></div>
   </div>`;
 }

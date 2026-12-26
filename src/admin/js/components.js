@@ -168,7 +168,7 @@ export function sortable(list, onMove) {
   let from = null;
   [...list.children].forEach((item, i) => {
     item.draggable = true;
-    item.addEventListener('dragstart', (e) => { from = i; item.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(i)); } catch { /* старый браузер */ } });
+    item.addEventListener('dragstart', (e) => { from = i; item.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); });
     item.addEventListener('dragend', () => { item.classList.remove('is-dragging'); [...list.children].forEach((x) => x.classList.remove('is-drop')); });
     item.addEventListener('dragover', (e) => { if (from === null) return; e.preventDefault(); item.classList.add('is-drop'); });
     item.addEventListener('dragleave', () => item.classList.remove('is-drop'));

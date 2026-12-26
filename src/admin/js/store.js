@@ -49,8 +49,8 @@ export function setBase(state) {
 /* Черновик из браузера начат на данных, которые с тех пор уже
    опубликовали заново (с другого устройства или прямо в GitHub).
    Публикация тогда спросит, что оставить, а не затрёт сайт молча. */
-const draftBaseSha = () => store.draftBase || (store.base && store.base.contentSha);
-export const draftIsStale = () => !!(store.draftBase && store.base && store.draftBase !== store.base.contentSha);
+const draftBaseSha = () => store.draftBase || store.base.contentSha;
+export const draftIsStale = () => draftBaseSha() !== store.base.contentSha;
 
 /** Восстанавливает черновик после перезагрузки страницы */
 export async function restoreDraft() {
@@ -203,9 +203,9 @@ export function startUpload(path) {
   e.status = 'uploading';
   e.error = '';
   e.done = 0;
-  e.total = Math.max(1, Math.ceil(blob.size / ((store.base && store.base.chunkBytes) || 3.5 * 1048576)));
+  e.total = Math.max(1, Math.ceil(blob.size / store.base.chunkBytes));
   notify();
-  uploadBlob(blob, uploadKind(path), (store.base && store.base.chunkBytes) || 3.5 * 1048576, (done, total) => {
+  uploadBlob(blob, uploadKind(path), store.base.chunkBytes, (done, total) => {
     if (e.cancelled) return;
     e.done = done;
     e.total = total;
@@ -269,7 +269,7 @@ export function changedSections() {
 }
 
 function fileDiffPaths() {
-  const base = (store.base && store.base.files) || {};
+  const base = store.base.files;
   const paths = new Set([...Object.keys(base), ...Object.keys(store.files)]);
   return [...paths].filter((p) => {
     const a = base[p];
@@ -282,15 +282,11 @@ function fileDiffPaths() {
 export const hasChanges = () => changedSections().size > 0;
 
 /** Список изменений файлов для публикации */
-export function fileChanges() {
-  const base = (store.base && store.base.files) || {};
-  return fileDiffPaths().map((path) => {
-    const b = store.files[path];
-    if (!b) return { path, delete: true };
-    if (b.local) return { path, chunks: b.chunks };
-    return { path, chunks: [b.sha] };
-  }).filter((f) => f.delete ? !!base[f.path] : true);
-}
+export const fileChanges = () => fileDiffPaths().map((path) => {
+  const f = store.files[path];
+  if (!f) return { path, delete: true };
+  return { path, chunks: f.local ? f.chunks : [f.sha] };
+});
 
 const SECTION_NAMES = { contacts: 'контакты и ссылки', doctors: 'врачи', photos: 'фото', videos: 'видео', prices: 'цены', reviews: 'отзывы', documents: 'документы' };
 export const sectionName = (s) => SECTION_NAMES[s] || s;

@@ -96,7 +96,7 @@ function showLogin(message) {
 
 async function logout() {
   try { await api.logout(); } catch { /* всё равно на экран входа */ }
-  store.status && (store.status.authed = false);
+  store.status.authed = false;
   showLogin();
 }
 

@@ -25,8 +25,8 @@ export function servicePage(slug) {
   const stages = tl(`${base}.stages`);
   const factors = tl(`${base}.factors`);
   const faq = tl(`${base}.faq`);
-  const price = priceFrom(s?.price);
-  const related = (RELATED[slug] || []).slice(0, 3);
+  const price = priceFrom(s.price);
+  const related = RELATED[slug].slice(0, 3);
 
   return `
   <section class="phero">
@@ -35,7 +35,7 @@ export function servicePage(slug) {
     <div class="container">
       <div class="phero__inner">
         ${crumbs()}
-        <div class="mb-3" data-reveal="scale"><span class="icon-tile icon-tile--ink icon-tile--lg">${icon(s?.icon || 'tooth')}</span></div>
+        <div class="mb-3" data-reveal="scale"><span class="icon-tile icon-tile--ink icon-tile--lg">${icon(s.icon)}</span></div>
         <h1 data-reveal="fade">${maskLine(esc(name))}</h1>
         <p class="lead mt-3" data-reveal="up" data-reveal-delay="2">${esc(t(`${base}.short`))}</p>
         <div class="phero__meta" data-reveal="up" data-reveal-delay="3">

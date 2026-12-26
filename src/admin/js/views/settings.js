@@ -18,14 +18,13 @@ export default {
     url.addEventListener('input', () => { changeQuiet((d) => { d.site.url = url.value; }); setFieldError(fUrl, errorFor('site.url')); });
     url.addEventListener('blur', () => { const v = normalizeSiteUrl(url.value); if (v && v !== url.value) { url.value = v; changeQuiet((d) => { d.site.url = v; }); setFieldError(fUrl, errorFor('site.url')); } });
 
-    const tgOk = !!(store.status && store.status.configured.telegram);
+    const { telegram: tgOk, amocrm: amoOk } = store.status.configured;
     const testBtn = button('Отправить тестовое сообщение', { icon: 'send', disabled: !tgOk });
     testBtn.addEventListener('click', () => busy(testBtn, async () => {
       try { await api.telegram(); toast('Сообщение отправлено — проверьте чат в Telegram'); }
       catch (e) { toast(e.message, 'err', 9000); }
     }));
 
-    const amoOk = !!(store.status && store.status.configured.amocrm);
     /* Поля для меток рекламы (UTM, gclid, yclid, ClientID Метрики) и «Страница входа» */
     const marksNote = (m) => {
       if (!m) return null;
@@ -66,7 +65,7 @@ export default {
       }
     }));
 
-    const b = store.base || {};
+    const b = store.base;
     return h('div', {},
       viewHead('Настройки'),
       h('div', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', {}, 'Сайт')), fUrl),
